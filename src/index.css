@@ -1,0 +1,15 @@
+:root {
+  --bg: #1e1f24;
+  --panel: #2b2d33;
+  --text: #e8e8ea;
+  --accent: #3da5ff;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+.app { display: grid; grid-template-rows: 44px 1fr; height: 100%; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid #000; }
+.brand { font-weight: 700; font-size: 18px; }
+.viewport { position: relative; min-height: 0; }
