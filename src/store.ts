@@ -31,6 +31,8 @@ const HISTORY_LIMIT = 100
 
 interface State extends World {
   selectedId: string | null
+  /** Align mode (L): null = off; refId null = waiting for the guide object. */
+  align: { refId: string | null } | null
   tool: Tool
   gridOn: boolean
   gridStep: number
@@ -43,6 +45,7 @@ interface State extends World {
   update: (id: string, patch: Partial<SceneObject>) => void
   remove: (id: string) => void
   select: (id: string | null) => void
+  setAlign: (align: { refId: string | null } | null) => void
   setTool: (tool: Tool) => void
   setGrid: (on: boolean, step?: number) => void
   undo: () => void
@@ -62,10 +65,19 @@ function snapshot(s: State): Pick<State, 'past' | 'future'> {
   return { past, future: [] }
 }
 
+// After undo/redo: keep the selection (and align mode) only if still there.
+function keepSelection(s: State, w: World): Pick<State, 'selectedId' | 'align'> {
+  const selectedId = s.selectedId && w.objects[s.selectedId] ? s.selectedId : null
+  const refId = s.align?.refId
+  const align = selectedId && s.align && (!refId || w.objects[refId]) ? s.align : null
+  return { selectedId, align }
+}
+
 export const useStore = create<State>((set, get) => ({
   objects: {},
   order: [],
   selectedId: null,
+  align: null,
   tool: 'select',
   gridOn: true,
   gridStep: DEFAULT_GRID_STEP,
@@ -108,11 +120,13 @@ export const useStore = create<State>((set, get) => ({
       objects,
       order: s.order.filter((o) => o !== id),
       selectedId: s.selectedId === id ? null : s.selectedId,
+      align: s.selectedId === id || s.align?.refId === id ? null : s.align,
     })
   },
 
-  select: (id) => set({ selectedId: id }),
-  setTool: (tool) => set({ tool }),
+  select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
+  setAlign: (align) => set({ align }),
+  setTool: (tool) => set({ tool, align: null }),
   setGrid: (on, step) => set((s) => ({ gridOn: on, gridStep: step ?? s.gridStep })),
 
   undo: () => {
@@ -123,7 +137,7 @@ export const useStore = create<State>((set, get) => ({
       past: s.past.slice(0, -1),
       future: [{ objects: s.objects, order: s.order }, ...s.future],
       ...prev,
-      selectedId: s.selectedId && prev.objects[s.selectedId] ? s.selectedId : null,
+      ...keepSelection(s, prev),
     })
   },
 
@@ -135,12 +149,12 @@ export const useStore = create<State>((set, get) => ({
       past: [...s.past, { objects: s.objects, order: s.order }],
       future: s.future.slice(1),
       ...next,
-      selectedId: s.selectedId && next.objects[s.selectedId] ? s.selectedId : null,
+      ...keepSelection(s, next),
     })
   },
 
-  loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null }),
-  replaceWorld: (world) => set((s) => ({ ...snapshot(s), ...world, selectedId: null })),
+  loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null, align: null }),
+  replaceWorld: (world) => set((s) => ({ ...snapshot(s), ...world, selectedId: null, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
 }))

@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import type { PartShape, Tool } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
-import { addModel, addPart, deleteSelected, duplicateSelected } from '../actions'
+import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
 import { exportWorld, importWorld, newWorld } from '../persistence'
 import type { SceneObject, Vec3 } from '../store'
@@ -244,6 +244,7 @@ export function Toolbox() {
 export function Properties() {
   const obj = useStore((s) => (s.selectedId ? s.objects[s.selectedId] : null))
   const update = useStore((s) => s.update)
+  const aligning = useStore((s) => s.align !== null)
   if (!obj) {
     return (
       <aside className="panel props">
@@ -305,6 +306,9 @@ export function Properties() {
         🔒 Travar (não deixa mover sem querer)
       </label>
       <div className="row">
+        <button className={aligning ? 'active' : ''} title="Alinhar com outro objeto (L)" onClick={toggleAlign}>
+          📏 {aligning ? 'Parar de alinhar' : 'Alinhar (L)'}
+        </button>
         <button onClick={duplicateSelected}>Duplicar (Ctrl+D)</button>
         <button className="danger" onClick={deleteSelected}>
           Apagar (Del)

@@ -81,3 +81,15 @@ export function focusSelected() {
   cam.position.copy(center).addScaledVector(dir, -Math.max(radius * 2.5, 6))
   sceneApi.invalidate()
 }
+
+/** L: start align mode (pick a guide object), or leave it. */
+export function toggleAlign() {
+  const s = useStore.getState()
+  if (s.align) return s.setAlign(null)
+  const obj = s.selectedId ? s.objects[s.selectedId] : null
+  if (!obj) return s.showToast('Primeiro clique no objeto que você quer alinhar.')
+  if (obj.anchored) return s.showToast('Esse objeto está travado 🔒. Destrave para alinhar.')
+  if (s.order.length < 2) return s.showToast('Coloque outro objeto no mundo para alinhar com ele.')
+  if (s.tool === 'sketch') s.setTool('select')
+  s.setAlign({ refId: null })
+}

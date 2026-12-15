@@ -12,6 +12,7 @@ import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
 import { SketchTool } from './SketchTool'
 import { setHintElement } from './hint'
+import { AlignTool } from './AlignTool'
 
 export const DND_PART = 'application/x-ablab-part'
 export const DND_MODEL = 'application/x-ablab-model'
@@ -77,6 +78,7 @@ export function Viewport() {
         <WorldObjects />
         <Selection />
         <SketchTool />
+        <AlignTool />
         <StudioCamera />
       </Canvas>
       <div className="readout" ref={setReadoutElement} />
