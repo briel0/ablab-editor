@@ -99,3 +99,4 @@ button, input, select { font: inherit; color: inherit; }
 .thumb-img { width: 64px; height: 64px; object-fit: contain; pointer-events: none; }
 
 .sketch-hint { display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 90%; background: rgba(20, 22, 28, 0.85); color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 13px; pointer-events: none; text-align: center; z-index: 5; }
+.readout small { display: block; margin-top: 3px; font-size: 11px; color: #9ad0ff; }

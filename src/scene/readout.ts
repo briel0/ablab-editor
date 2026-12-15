@@ -61,6 +61,7 @@ export function showReadout(
   start: TransformStart,
   axisHint: string | null = null,
   rotDeltaDeg?: number,
+  note?: string,
 ) {
   if (!el) return
   let html = ''
@@ -92,6 +93,7 @@ export function showReadout(
     })
     html = `<b>Tamanho</b>${rows.join('')}`
   }
+  if (note) html += `<small>${note}</small>`
   el.innerHTML = html
   place(o)
   el.style.display = 'block'

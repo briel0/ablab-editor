@@ -294,6 +294,7 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
       const center0 = frame.current.center.clone()
       const base = (t.userData.baseSize as Vector3 | undefined) ?? new Vector3(1, 1, 1)
       const size0 = base.clone().multiply(t.scale)
+      const bottom0 = box.setFromObject(t).min.y
       const dir =
         kind === 'scale'
           ? UNIT[hd.axis].clone().applyQuaternion(t.getWorldQuaternion(new Quaternion())).multiplyScalar(hd.sign)
@@ -317,8 +318,15 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
       let prevAngle = angleOf(ray0)
       let turned = 0
 
+      let lastEv: PointerEvent = e
+      let shift = e.shiftKey
       const onMove = (ev: PointerEvent) => {
-        const ray = rayFrom(ev)
+        lastEv = ev
+        shift = ev.shiftKey
+        apply()
+      }
+      const apply = () => {
+        const ray = rayFrom(lastEv)
         if (kind === 'move') {
           const t1 = closestT(center0, dir, ray)
           if (t1 === null) return
@@ -328,11 +336,33 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
         } else if (kind === 'scale') {
           const t1 = closestT(center0, dir, ray)
           if (t1 === null) return
-          const want = Math.max(MIN_SIZE, snap(size0[hd.axis] + (t1 - t0), step))
+          let want = Math.max(MIN_SIZE, snap(size0[hd.axis] + (t1 - t0), step))
+          if (shift) {
+            // Shift: keep proportions (Tinkercad-style). The dragged side's
+            // opposite face stays put; no side may go under MIN_SIZE.
+            const minK = MIN_SIZE / Math.min(size0.x, size0.y, size0.z)
+            const k = Math.max(minK, want / size0[hd.axis])
+            want = size0[hd.axis] * k
+            t.scale.copy(start.scale).multiplyScalar(k)
+          } else {
+            t.scale.copy(start.scale)
+            t.scale[hd.axis] = want / base[hd.axis]
+          }
           const grown = want - size0[hd.axis]
-          t.scale[hd.axis] = want / base[hd.axis]
           t.position.copy(start.position).addScaledVector(dir, grown / 2)
-          showReadout(t, 'scale', start, hd.axis.toUpperCase())
+          if (shift && Math.abs(dir.y) < 0.5) {
+            // Growing sideways must not sink the object into the floor.
+            box.setFromObject(t)
+            t.position.y += bottom0 - box.min.y
+          }
+          showReadout(
+            t,
+            'scale',
+            start,
+            shift ? null : hd.axis.toUpperCase(),
+            undefined,
+            shift ? '⇧ proporção mantida' : '⇧ Shift: manter proporção',
+          )
         } else {
           const a1 = angleOf(ray)
           if (a1 === null || prevAngle === null) return
@@ -345,9 +375,17 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
         }
         invalidate()
       }
+      // Pressing/releasing Shift mid-drag switches mode right away.
+      const onShift = (ev: KeyboardEvent) => {
+        if (ev.key !== 'Shift' || kind !== 'scale' || shift === ev.shiftKey) return
+        shift = ev.shiftKey
+        apply()
+      }
       const onUp = () => {
         window.removeEventListener('pointermove', onMove)
         window.removeEventListener('pointerup', onUp)
+        window.removeEventListener('keydown', onShift)
+        window.removeEventListener('keyup', onShift)
         dragging = false
         el.style.cursor = ''
         hideReadout()
@@ -360,6 +398,8 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
       }
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)
+      window.addEventListener('keydown', onShift)
+      window.addEventListener('keyup', onShift)
     }
 
     el.addEventListener('pointerdown', onDown, { capture: true })

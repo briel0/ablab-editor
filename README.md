@@ -22,6 +22,7 @@ npm run build      # gera dist/
 | Andar / subir e descer | W A S D / Q E |
 | Focar no selecionado | F |
 | Ferramentas | 1 Selecionar · 2 Mover · 3 Girar · 4 Escalar · 5 Desenhar |
+| Escalar mantendo a proporção | Shift + puxar a bolinha |
 | Duplicar / apagar | Ctrl+D / Delete |
 | Desfazer / refazer | Ctrl+Z / Ctrl+Y |
 

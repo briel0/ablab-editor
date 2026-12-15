@@ -57,7 +57,8 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - Baseplate inicial. Um mundo salvo por navegador.
 - Números ao vivo estilo Tinkercad durante mover/girar/escalar (etiqueta
   flutuante escrita direto no DOM) + posição/rotação/tamanho editáveis no
-  painel (digita e Enter; setas ↑↓ ajustam; vírgula ou ponto). Rotação usa ordem Euler `YXZ`.
+  painel (digita e Enter; setas ↑↓ ajustam; vírgula ou ponto). Escalar com
+  Shift mantém a proporção (base continua no chão). Rotação usa ordem Euler `YXZ`.
 
 - ✏️ Desenhar (tecla 5): clica pontos no chão ou no topo de um objeto
   (gruda na grade), fecha no ponto verde ou Enter, mexe o mouse pra dar
