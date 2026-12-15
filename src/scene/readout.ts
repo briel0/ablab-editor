@@ -55,7 +55,13 @@ function axesFor(o: Object3D, mode: ReadoutMode, start: TransformStart, hint: st
   return mode === 'drag' ? AXES.filter((a) => a !== 'y') : AXES
 }
 
-export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStart, axisHint: string | null = null) {
+export function showReadout(
+  o: Object3D,
+  mode: ReadoutMode,
+  start: TransformStart,
+  axisHint: string | null = null,
+  rotDeltaDeg?: number,
+) {
   if (!el) return
   let html = ''
   const axes = axesFor(o, mode, start, axisHint)
@@ -69,7 +75,10 @@ export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStar
   } else if (mode === 'rotate') {
     const rows = axes.map((a) => {
       // Wrap to (-180, 180] so crossing the ±180 seam doesn't read as a jump.
-      const d = ((((deg(o.rotation[a]) - deg(start.rotation[a])) % 360) + 540) % 360) - 180
+      const d =
+        rotDeltaDeg !== undefined
+          ? Math.round(rotDeltaDeg)
+          : ((((deg(o.rotation[a]) - deg(start.rotation[a])) % 360) + 540) % 360) - 180
       const delta = d !== 0 ? ` <em>(${d > 0 ? '+' : ''}${d}°)</em>` : ''
       return `<div>${span(a, `${deg(o.rotation[a])}°`)}${delta}</div>`
     })

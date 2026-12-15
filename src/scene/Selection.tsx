@@ -7,7 +7,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Object3D } from 'three'
 import { useStore } from '../store'
 import { registry } from './sceneApi'
-import { Gizmo } from './Gizmo'
+import { Handles } from './Handles'
 
 const SELECT_COLOR = '#3da5ff'
 const LOCKED_COLOR = '#ffb020'
@@ -79,7 +79,7 @@ export function Selection() {
   return (
     <>
       <primitive object={outline.line} />
-      {showGizmo && <Gizmo target={target} id={selectedId} tool={tool} />}
+      {showGizmo && <Handles target={target} id={selectedId} tool={tool} />}
     </>
   )
 }

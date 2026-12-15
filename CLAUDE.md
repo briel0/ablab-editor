@@ -35,10 +35,9 @@ Regras obrigatórias:
 
 ## Stack
 
-Vite + TypeScript + React + React Three Fiber + Zustand. O gizmo é o
-`TransformControls` do próprio three (`src/scene/Gizmo.tsx`), com alças
-engrossadas e sem giro livre (`thickGizmo.ts`) — não usar o do drei, que é
-uma versão antiga com linhas de 1px.
+Vite + TypeScript + React + React Three Fiber + Zustand. As alças de
+mover/girar/escalar são nossas (`src/scene/Handles.tsx`), estilo Studio: por
+fora do objeto, tamanho constante na tela, picking em espaço de tela.
 Persistência: IndexedDB (`idb-keyval`) com autosave + exportar/importar `.json`.
 Hospedagem: Vercel (site estático) + Vercel Web Analytics (só tráfego, sem
 cookies). Eventos de uso passam por `track()` em `src/analytics.ts`, hoje um
