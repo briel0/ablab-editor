@@ -28,15 +28,17 @@ Regras obrigatórias:
 7. **Modelos leves**: só low-poly (GLB, idealmente < 200 KB cada). Modelos
    carregam sob demanda (só quando a criança coloca no mundo). Miniaturas são
    imagens estáticas pré-geradas, nunca canvases 3D vivos.
-8. **Bundle enxuto**: importar do drei só o necessário; nada de libs grandes
-   para coisas pequenas.
+8. **Bundle enxuto**: nada de libs grandes para coisas pequenas.
 9. Antes de adicionar qualquer recurso, perguntar: "isso roda num PC de escola
    de 10 anos atrás?". Medir (FPS, draw calls via `renderer.info`) quando em
    dúvida.
 
 ## Stack
 
-Vite + TypeScript + React + React Three Fiber + drei + Zustand.
+Vite + TypeScript + React + React Three Fiber + Zustand. O gizmo é o
+`TransformControls` do próprio three (`src/scene/Gizmo.tsx`), com alças
+engrossadas e sem giro livre (`thickGizmo.ts`) — não usar o do drei, que é
+uma versão antiga com linhas de 1px.
 Persistência: IndexedDB (`idb-keyval`) com autosave + exportar/importar `.json`.
 Hospedagem: Vercel (site estático) + Vercel Web Analytics (só tráfego, sem
 cookies). Eventos de uso passam por `track()` em `src/analytics.ts`, hoje um

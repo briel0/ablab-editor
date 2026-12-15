@@ -1,15 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { TransformControls } from '@react-three/drei'
-import { Box3, MathUtils, Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Object3D } from 'three'
 import { useStore } from '../store'
-import { registry, sceneApi } from './sceneApi'
-import { captureStart, hideReadout, showReadout } from './readout'
-import type { TransformStart } from './readout'
+import { registry } from './sceneApi'
+import { Gizmo } from './Gizmo'
 
 const SELECT_COLOR = '#3da5ff'
 const LOCKED_COLOR = '#ffb020'
@@ -34,12 +32,8 @@ export function Selection() {
   const selectedId = useStore((s) => s.selectedId)
   const anchored = useStore((s) => (s.selectedId ? s.objects[s.selectedId]?.anchored : false))
   const tool = useStore((s) => s.tool)
-  const gridOn = useStore((s) => s.gridOn)
-  const gridStep = useStore((s) => s.gridStep)
-  const rotateStepDeg = useStore((s) => s.rotateStepDeg)
   const invalidate = useThree((s) => s.invalidate)
   const [target, setTarget] = useState<Object3D | null>(null)
-  const start = useRef<TransformStart | null>(null)
 
   useEffect(() => invalidate(), [selectedId, invalidate])
 
@@ -80,41 +74,12 @@ export function Selection() {
     outline.line.geometry.setPositions(outline.pts)
   })
 
-  const commit = () => {
-    hideReadout()
-    start.current = null
-    if (!target || !selectedId) return
-    const { position: p, rotation: r, scale: s } = target
-    useStore.getState().update(selectedId, {
-      position: [p.x, p.y, p.z],
-      rotation: [r.x, r.y, r.z],
-      scale: [Math.max(s.x, 0.05), Math.max(s.y, 0.05), Math.max(s.z, 0.05)],
-    })
-  }
-
-  const showGizmo = target && !anchored && tool !== 'select'
+  const showGizmo = target && selectedId && !anchored && tool !== 'select'
 
   return (
     <>
       <primitive object={outline.line} />
-      {showGizmo && (
-        <TransformControls
-          ref={(c) => { sceneApi.gizmo = c as unknown as { axis: string | null } | null }}
-          object={target}
-          mode={tool === 'move' ? 'translate' : tool === 'rotate' ? 'rotate' : 'scale'}
-          translationSnap={gridOn ? gridStep : null}
-          rotationSnap={gridOn ? MathUtils.degToRad(rotateStepDeg) : null}
-          scaleSnap={gridOn ? 0.5 : null}
-          onChange={() => invalidate()}
-          onMouseDown={() => {
-            if (target) start.current = captureStart(target)
-          }}
-          onObjectChange={() => {
-            if (target && start.current) showReadout(target, tool as 'move' | 'rotate' | 'scale', start.current)
-          }}
-          onMouseUp={commit}
-        />
-      )}
+      {showGizmo && <Gizmo target={target} id={selectedId} tool={tool} />}
     </>
   )
 }

@@ -40,18 +40,34 @@ export function sizeOf(o: Object3D): Vector3 {
 
 export type ReadoutMode = 'move' | 'rotate' | 'scale' | 'drag'
 
-export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStart) {
+/**
+ * Which axes to show: the gizmo handle's own axes when it is a single axis
+ * or plane (e.g. 'Y', 'XZ'); otherwise only the axes that actually changed.
+ */
+function axesFor(o: Object3D, mode: ReadoutMode, start: TransformStart, hint: string | null) {
+  if (hint && /^[XYZ]{1,2}$/.test(hint)) return AXES.filter((a) => hint.includes(a.toUpperCase()))
+  const changed = AXES.filter((a) => {
+    if (mode === 'rotate') return deg(o.rotation[a]) !== deg(start.rotation[a])
+    if (mode === 'scale') return Math.abs(o.scale[a] - start.scale[a]) > 1e-4
+    return Math.abs(o.position[a] - start.position[a]) > 0.005
+  })
+  if (changed.length) return changed
+  return mode === 'drag' ? AXES.filter((a) => a !== 'y') : AXES
+}
+
+export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStart, axisHint: string | null = null) {
   if (!el) return
   let html = ''
+  const axes = axesFor(o, mode, start, axisHint)
   if (mode === 'move' || mode === 'drag') {
-    const rows = AXES.map((a) => {
+    const rows = axes.map((a) => {
       const d = o.position[a] - start.position[a]
       const delta = Math.abs(d) > 0.005 ? ` <em>(${signed(d)})</em>` : ''
       return `<div>${span(a, fmt(o.position[a]))}${delta}</div>`
     })
     html = `<b>Posição</b>${rows.join('')}`
   } else if (mode === 'rotate') {
-    const rows = AXES.map((a) => {
+    const rows = axes.map((a) => {
       // Wrap to (-180, 180] so crossing the ±180 seam doesn't read as a jump.
       const d = ((((deg(o.rotation[a]) - deg(start.rotation[a])) % 360) + 540) % 360) - 180
       const delta = d !== 0 ? ` <em>(${d > 0 ? '+' : ''}${d}°)</em>` : ''
@@ -60,7 +76,7 @@ export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStar
     html = `<b>Rotação</b>${rows.join('')}`
   } else {
     const size = sizeOf(o)
-    const rows = AXES.map((a) => {
+    const rows = axes.map((a) => {
       const pct = Math.round((o.scale[a] / start.scale[a]) * 100)
       const delta = pct !== 100 ? ` <em>(${pct}%)</em>` : ''
       return `<div>${span(a, fmt(size[a]))}${delta}</div>`
