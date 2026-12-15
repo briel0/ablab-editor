@@ -6,10 +6,12 @@ import { focusSelected } from '../actions'
 import { Raycaster } from 'three'
 
 // Roblox Studio-style fly camera.
-// Right drag: look around. WASD/QE: fly. Wheel: zoom toward cursor. F: focus.
+// Right drag: look around. Middle drag: pan (like Tinkercad). WASD/QE: fly.
+// Wheel: zoom toward cursor. F: focus.
 // Renders only on demand: the key loop runs only while a key is held.
 const SPEED = 24
 const LOOK = 0.004
+export const FOV_DEG = 70
 const MOVE_KEYS = new Set(['w', 'a', 's', 'd', 'q', 'e'])
 
 const isTyping = (t: EventTarget | null) =>
@@ -27,11 +29,11 @@ export function StudioCamera() {
     camera.lookAt(0, 0, 0)
     let yaw = camera.rotation.y
     let pitch = camera.rotation.x
-    let looking = false
+    let drag: 'look' | 'pan' | null = null
     const held = new Set<string>()
     let raf = 0
     let last = 0
-    const fwd = new Vector3(), right = new Vector3(), up = new Vector3(0, 1, 0)
+    const fwd = new Vector3(), right = new Vector3(), up = new Vector3(0, 1, 0), camUp = new Vector3()
     const ray = new Raycaster()
 
     const apply = () => {
@@ -67,21 +69,43 @@ export function StudioCamera() {
     const onKeyUp = (e: KeyboardEvent) => held.delete(e.key.toLowerCase())
     const onBlur = () => held.clear()
 
+    // World units per screen pixel at the distance of what we are looking at,
+    // so panning keeps the ground "glued" to the cursor.
+    const panScale = () => {
+      camera.getWorldDirection(fwd)
+      const d = fwd.y < -0.05 ? camera.position.y / -fwd.y : 30
+      const h = el.clientHeight || 600
+      return (2 * Math.min(Math.max(d, 2), 300) * Math.tan((FOV_DEG * Math.PI) / 360)) / h
+    }
+
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 2) return
-      looking = true
+      if (e.button === 2) drag = 'look'
+      else if (e.button === 1) {
+        e.preventDefault() // no browser autoscroll on middle click
+        drag = 'pan'
+      } else return
       el.setPointerCapture(e.pointerId)
     }
     const onPointerMove = (e: PointerEvent) => {
-      if (!looking) return
-      yaw -= e.movementX * LOOK
-      pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * LOOK))
-      apply()
+      if (drag === 'look') {
+        yaw -= e.movementX * LOOK
+        pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * LOOK))
+        apply()
+      } else if (drag === 'pan') {
+        const k = panScale()
+        right.setFromMatrixColumn(camera.matrixWorld, 0)
+        camUp.setFromMatrixColumn(camera.matrixWorld, 1)
+        camera.position.addScaledVector(right, -e.movementX * k).addScaledVector(camUp, e.movementY * k)
+        invalidate()
+      }
     }
     const onPointerUp = (e: PointerEvent) => {
-      if (e.button !== 2) return
-      looking = false
+      if (!drag || (e.button !== 2 && e.button !== 1)) return
+      drag = null
       el.releasePointerCapture(e.pointerId)
+    }
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button === 1) e.preventDefault()
     }
     const onContextMenu = (e: Event) => e.preventDefault()
     const onWheel = (e: WheelEvent) => {
@@ -94,6 +118,7 @@ export function StudioCamera() {
     }
 
     el.addEventListener('pointerdown', onPointerDown)
+    el.addEventListener('mousedown', onMouseDown)
     el.addEventListener('pointermove', onPointerMove)
     el.addEventListener('pointerup', onPointerUp)
     el.addEventListener('contextmenu', onContextMenu)
@@ -107,6 +132,7 @@ export function StudioCamera() {
       cancelAnimationFrame(first)
       cancelAnimationFrame(raf)
       el.removeEventListener('pointerdown', onPointerDown)
+      el.removeEventListener('mousedown', onMouseDown)
       el.removeEventListener('pointermove', onPointerMove)
       el.removeEventListener('pointerup', onPointerUp)
       el.removeEventListener('contextmenu', onContextMenu)

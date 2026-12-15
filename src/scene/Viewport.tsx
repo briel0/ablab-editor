@@ -6,7 +6,7 @@ import { useStore } from '../store'
 import type { PartShape } from '../store'
 import { addPart } from '../actions'
 import { gizmoHovered, sceneApi } from './sceneApi'
-import { StudioCamera } from './StudioCamera'
+import { FOV_DEG, StudioCamera } from './StudioCamera'
 import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
 
@@ -58,7 +58,7 @@ export function Viewport() {
         frameloop="demand"
         dpr={DPR}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
-        camera={{ fov: 70, near: 0.1, far: 1000 }}
+        camera={{ fov: FOV_DEG, near: 0.1, far: 1000 }}
         onPointerMissed={(e) => {
           if (e.button === 0 && !gizmoHovered()) useStore.getState().select(null)
         }}
