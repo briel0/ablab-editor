@@ -9,6 +9,8 @@ import { instantiateModel } from './models'
 import { sketchGeometry } from './sketchGeometry'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
+import { addEdges, EDGE_MATERIAL, edgesFor, noRaycast, removeEdges } from './edges'
+import type { BufferGeometry, Material } from 'three'
 import { captureStart, hideReadout, showReadout } from './readout'
 import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
 
@@ -92,10 +94,10 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       onPointerDown={onPointerDown}
     >
       {obj.kind === 'part' && obj.shape === 'sketch' && obj.points && (
-        <mesh geometry={sketchGeometry(obj.points)} material={materialFor(obj.color)} />
+        <PartMesh geometry={sketchGeometry(obj.points)} material={materialFor(obj.color)} />
       )}
       {obj.kind === 'part' && obj.shape && obj.shape !== 'sketch' && (
-        <mesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
+        <PartMesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
       )}
       {obj.kind === 'model' && obj.modelId && <ModelView modelId={obj.modelId} holder={ref} />}
     </group>
@@ -103,6 +105,19 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
 })
 
 const placeholderMat = materialFor('#c9ccd3')
+
+// A part's mesh, plus its black edge lines in the "Com arestas" view.
+// dispose={null}: geometries are shared caches, never freed per object.
+function PartMesh({ geometry, material }: { geometry: BufferGeometry; material: Material }) {
+  const edges = useStore((s) => s.viewMode === 'edges')
+  return (
+    <mesh geometry={geometry} material={material}>
+      {edges && (
+        <lineSegments geometry={edgesFor(geometry)} material={EDGE_MATERIAL} raycast={noRaycast} dispose={null} />
+      )}
+    </mesh>
+  )
+}
 
 // Loads the catalog model on demand; shows a light box of the right size
 // meanwhile so placement, selection and handles work right away.
@@ -127,8 +142,23 @@ function ModelView({ modelId, holder }: { modelId: string; holder: React.RefObje
 
   useEffect(() => invalidate(), [model, invalidate])
 
+  const edges = useStore((s) => s.viewMode === 'edges')
+  useEffect(() => {
+    if (!model || !edges) return
+    addEdges(model)
+    invalidate()
+    return () => {
+      removeEdges(model)
+      invalidate()
+    }
+  }, [model, edges, invalidate])
+
   if (model) return <primitive object={model} />
   // Not in the catalog (anymore): a plain box keeps it visible and selectable.
-  if (!info) return <mesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
-  return <mesh geometry={PART_GEOMETRY.block} material={placeholderMat} scale={info.size} />
+  if (!info) return <PartMesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
+  return (
+    <group scale={info.size}>
+      <PartMesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
+    </group>
+  )
 }

@@ -38,7 +38,8 @@ function Baseplate() {
     <>
       <mesh ref={ref} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[BASEPLATE_SIZE, BASEPLATE_SIZE]} />
-        <meshLambertMaterial color="#5b9e4a" />
+        {/* polygonOffset: edge lines on the floor line stay solid ("Com arestas") */}
+        <meshLambertMaterial color="#5b9e4a" polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
       </mesh>
       {gridOn && (
         <gridHelper

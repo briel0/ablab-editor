@@ -5,6 +5,8 @@ import { track } from './analytics'
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'sketch'
+/** How objects are drawn (like Fusion's visual styles). */
+export type ViewMode = 'shaded' | 'edges'
 /** Drawn outline, normalized to a unit square: [x, z] pairs in [-0.5, 0.5]. */
 export type SketchPoints = [number, number][]
 
@@ -40,6 +42,7 @@ interface State extends World {
   /** Align mode (L): null = off; refId null = waiting for the guide object. */
   align: { refId: string | null } | null
   tool: Tool
+  viewMode: ViewMode
   gridOn: boolean
   gridStep: number
   rotateStepDeg: number
@@ -55,6 +58,7 @@ interface State extends World {
   select: (id: string | null) => void
   setAlign: (align: { refId: string | null } | null) => void
   setTool: (tool: Tool) => void
+  setViewMode: (mode: ViewMode) => void
   setGrid: (on: boolean, step?: number) => void
   undo: () => void
   redo: () => void
@@ -88,6 +92,7 @@ export const useStore = create<State>((set, get) => ({
   selectedId: null,
   align: null,
   tool: 'select',
+  viewMode: 'shaded',
   gridOn: true,
   gridStep: DEFAULT_GRID_STEP,
   rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,
@@ -137,6 +142,7 @@ export const useStore = create<State>((set, get) => ({
   select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
   setAlign: (align) => set({ align }),
   setTool: (tool) => set({ tool, align: null }),
+  setViewMode: (viewMode) => set({ viewMode }),
   setGrid: (on, step) => set((s) => ({ gridOn: on, gridStep: step ?? s.gridStep })),
 
   undo: () => {

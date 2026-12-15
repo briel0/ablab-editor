@@ -49,7 +49,8 @@ const materials = new Map<string, MeshLambertMaterial>()
 export function materialFor(color: string): MeshLambertMaterial {
   let m = materials.get(color)
   if (!m) {
-    m = new MeshLambertMaterial({ color })
+    // polygonOffset: keeps the edge lines of the "Com arestas" view crisp.
+    m = new MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
     materials.set(color, m)
   }
   return m

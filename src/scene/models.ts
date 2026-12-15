@@ -21,6 +21,9 @@ function toLambert(m: Material): Material {
     opacity: s.opacity,
     side: s.side,
     vertexColors: s.vertexColors,
+    polygonOffset: true, // edge lines stay crisp ("Com arestas" view)
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
   })
   l.name = s.name
   return l

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import type { PartShape, Tool } from '../store'
+import type { PartShape, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
@@ -107,6 +107,8 @@ export function Toolbar() {
   const gridOn = useStore((s) => s.gridOn)
   const gridStep = useStore((s) => s.gridStep)
   const setGrid = useStore((s) => s.setGrid)
+  const viewMode = useStore((s) => s.viewMode)
+  const setViewMode = useStore((s) => s.setViewMode)
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
   return (
@@ -132,6 +134,14 @@ export function Toolbar() {
           </option>
         ))}
       </select>
+      <span className="sep" />
+      <label className="grid-toggle" title="Jeito de mostrar os objetos (como no Fusion)">
+        👁️ Visual
+        <select value={viewMode} onChange={(e) => setViewMode(e.target.value as ViewMode)}>
+          <option value="shaded">Normal</option>
+          <option value="edges">Com arestas</option>
+        </select>
+      </label>
       <span className="sep" />
       <button disabled={!canUndo} title="Desfazer (Ctrl+Z)" onClick={() => useStore.getState().undo()}>
         ↶
