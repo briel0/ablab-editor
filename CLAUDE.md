@@ -46,7 +46,8 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 ## Escopo da v1
 
 - Só montar: colocar, mover, girar, escalar, duplicar, apagar.
-- Câmera estilo Studio: botão direito gira, WASD/QE move, roda = zoom, F foca.
+- Câmera: botão direito orbita em volta do que está no centro da tela
+  (estilo Tinkercad), roda apertada arrasta, WASD/QE anda, roda = zoom, F foca.
 - Barra: Selecionar / Mover / Girar / Escalar + grade liga/desliga com passo
   (padrão 1 unidade, 15°). Objeto se apoia na superfície sob o mouse.
 - Ctrl+D duplica, Delete apaga, Ctrl+Z/Ctrl+Y desfaz/refaz.
@@ -55,10 +56,10 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - Propriedades: nome, cor (Parts), travar (Anchored).
 - Baseplate inicial. Um mundo salvo por navegador.
 - Números ao vivo estilo Tinkercad durante mover/girar/escalar (etiqueta
-  flutuante escrita direto no DOM) + posição/rotação/tamanho (só leitura)
-  no painel. Rotação usa ordem Euler `YXZ`.
+  flutuante escrita direto no DOM) + posição/rotação/tamanho editáveis no
+  painel (digita e Enter; setas ↑↓ ajustam; vírgula ou ponto). Rotação usa ordem Euler `YXZ`.
 
-**Fora da v1:** seleção múltipla/agrupar, Explorer, digitar valores numéricos, vários
+**Fora da v1:** seleção múltipla/agrupar, Explorer, vários
 mundos, modo Play, comportamentos/scripts.
 
 **Fase 2:** aba "buscar mais" no Poly Pizza via proxy serverless no Vercel

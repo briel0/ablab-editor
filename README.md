@@ -16,7 +16,7 @@ npm run build      # gera dist/
 
 | Ação | Como |
 |---|---|
-| Olhar em volta | botão direito + arrastar |
+| Girar em volta | botão direito + arrastar |
 | Mover a câmera de lado | roda apertada + arrastar |
 | Zoom | roda do mouse |
 | Andar / subir e descer | W A S D / Q E |

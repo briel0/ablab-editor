@@ -82,7 +82,12 @@ button, input, select { font: inherit; color: inherit; }
 .ax-x { background: #e0453a; }
 .ax-y { background: #3fb24a; }
 .ax-z { background: #2f7fe0; }
-.xyz { display: flex; gap: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.xyz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.num { display: flex; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.num:focus-within { border-color: var(--accent); }
+.num .ax { border-radius: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.num input { width: 100%; min-width: 0; background: none; border: 0; padding: 5px 4px; font-variant-numeric: tabular-nums; font-size: 13px; outline: none; }
+.unit { color: var(--muted); font-size: 12px; }
 
 .file-menu { margin-left: auto; }
 

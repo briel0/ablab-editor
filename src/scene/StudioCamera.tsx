@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
-import { Vector3 } from 'three'
-import { ndcFromClient } from './sceneApi'
+import { Spherical, Vector2, Vector3 } from 'three'
+import { ndcFromClient, raycastWorld } from './sceneApi'
 import { focusSelected } from '../actions'
 import { Raycaster } from 'three'
 
 // Roblox Studio-style fly camera.
-// Right drag: look around. Middle drag: pan (like Tinkercad). WASD/QE: fly.
+// Right drag: orbit around what's at the screen center (like Tinkercad).
+// Middle drag: pan. WASD/QE: fly.
 // Wheel: zoom toward cursor. F: focus.
 // Renders only on demand: the key loop runs only while a key is held.
 const SPEED = 24
@@ -27,19 +28,15 @@ export function StudioCamera() {
     camera.rotation.order = 'YXZ'
     camera.position.set(10, 8, 10)
     camera.lookAt(0, 0, 0)
-    let yaw = camera.rotation.y
-    let pitch = camera.rotation.x
-    let drag: 'look' | 'pan' | null = null
+    let drag: 'orbit' | 'pan' | null = null
+    const pivot = new Vector3(), offset = new Vector3(), sph = new Spherical()
+    const screenCenter = new Vector2(0, 0)
     const held = new Set<string>()
     let raf = 0
     let last = 0
     const fwd = new Vector3(), right = new Vector3(), up = new Vector3(0, 1, 0), camUp = new Vector3()
     const ray = new Raycaster()
 
-    const apply = () => {
-      camera.rotation.set(pitch, yaw, 0)
-      invalidate()
-    }
 
     const tick = (t: number) => {
       const dt = Math.min((t - (last || t)) / 1000, 0.05)
@@ -79,7 +76,14 @@ export function StudioCamera() {
     }
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button === 2) drag = 'look'
+      if (e.button === 2) {
+        drag = 'orbit'
+        // Pivot on whatever is at the screen center, or a point ahead of us.
+        const hit = raycastWorld(screenCenter)
+        camera.getWorldDirection(fwd)
+        if (hit) pivot.copy(hit.point)
+        else pivot.copy(camera.position).addScaledVector(fwd, 20)
+      }
       else if (e.button === 1) {
         e.preventDefault() // no browser autoscroll on middle click
         drag = 'pan'
@@ -87,10 +91,14 @@ export function StudioCamera() {
       el.setPointerCapture(e.pointerId)
     }
     const onPointerMove = (e: PointerEvent) => {
-      if (drag === 'look') {
-        yaw -= e.movementX * LOOK
-        pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * LOOK))
-        apply()
+      if (drag === 'orbit') {
+        offset.copy(camera.position).sub(pivot)
+        sph.setFromVector3(offset)
+        sph.theta -= e.movementX * LOOK * 1.5
+        sph.phi = Math.max(0.05, Math.min(1.55, sph.phi - e.movementY * LOOK * 1.5))
+        camera.position.copy(pivot).add(offset.setFromSpherical(sph))
+        camera.lookAt(pivot)
+        invalidate()
       } else if (drag === 'pan') {
         const k = panScale()
         right.setFromMatrixColumn(camera.matrixWorld, 0)

@@ -11,26 +11,87 @@ import type { SceneObject, Vec3 } from '../store'
 const num = (n: number, digits = 2) =>
   (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-function Numbers({ label, v, unit = '', digits = 2 }: { label: string; v: Vec3; unit?: string; digits?: number }) {
+const AX = ['x', 'y', 'z'] as const
+
+const parseNum = (t: string) => Number(t.trim().replace(',', '.'))
+
+// One number box: type and press Enter (or leave the box) to apply; Esc
+// cancels; arrow keys nudge by `step`. Accepts "1,5" and "1.5".
+function NumberField({
+  value, digits, step, min, onCommit, axis,
+}: { value: number; digits: number; step: number; min?: number; onCommit: (v: number) => void; axis: string }) {
+  const shown = num(value, digits)
+  const commit = (el: HTMLInputElement) => {
+    let v = parseNum(el.value)
+    if (!Number.isFinite(v)) return void (el.value = shown)
+    if (min !== undefined) v = Math.max(min, v)
+    if (num(v, digits) !== shown) onCommit(v)
+    else el.value = shown
+  }
+  return (
+    <label className="num">
+      <span className={`ax ax-${axis}`}>{axis.toUpperCase()}</span>
+      <input
+        key={shown}
+        defaultValue={shown}
+        inputMode="decimal"
+        onFocus={(e) => e.target.select()}
+        onBlur={(e) => commit(e.target)}
+        onKeyDown={(e) => {
+          const el = e.target as HTMLInputElement
+          if (e.key === 'Enter') el.blur()
+          else if (e.key === 'Escape') {
+            el.value = shown
+            el.blur()
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault()
+            const cur = parseNum(el.value)
+            el.value = num((Number.isFinite(cur) ? cur : value) + (e.key === 'ArrowUp' ? step : -step), digits)
+          }
+        }}
+      />
+    </label>
+  )
+}
+
+function Numbers({
+  label, v, unit = '', digits = 2, step = 1, min, onChange,
+}: { label: string; v: Vec3; unit?: string; digits?: number; step?: number; min?: number; onChange: (v: Vec3) => void }) {
   return (
     <div className="field">
-      {label}
+      <span>
+        {label}
+        {unit && <span className="unit"> ({unit})</span>}
+      </span>
       <div className="xyz">
-        {(['x', 'y', 'z'] as const).map((a, i) => (
-          <span key={a}>
-            <span className={`ax ax-${a}`}>{a.toUpperCase()}</span> {num(v[i], digits)}
-            {unit}
-          </span>
+        {AX.map((a, i) => (
+          <NumberField
+            key={a}
+            axis={a}
+            value={v[i]}
+            digits={digits}
+            step={step}
+            min={min}
+            onCommit={(n) => {
+              const next = [...v] as Vec3
+              next[i] = n
+              onChange(next)
+            }}
+          />
         ))}
       </div>
     </div>
   )
 }
 function sizeOf(o: SceneObject): Vec3 {
-  const base = o.kind === 'model' ? (MODEL_BY_ID.get(o.modelId ?? '')?.size ?? [1, 1, 1]) : [1, 1, 1]
+  const base = baseOf(o)
   return [base[0] * o.scale[0], base[1] * o.scale[1], base[2] * o.scale[2]]
 }
 const toDeg = (v: Vec3): Vec3 => v.map((r) => (r * 180) / Math.PI) as Vec3
+const toRad = (v: Vec3): Vec3 => v.map((d) => (d * Math.PI) / 180) as Vec3
+function baseOf(o: SceneObject): Vec3 {
+  return o.kind === 'model' ? (MODEL_BY_ID.get(o.modelId ?? '')?.size ?? [1, 1, 1]) : [1, 1, 1]
+}
 
 const TOOLS: { id: Tool; label: string; icon: string; key: string }[] = [
   { id: 'select', label: 'Selecionar', icon: '🖱️', key: '1' },
@@ -203,9 +264,25 @@ export function Properties() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
-      <Numbers label="Posição" v={obj.position} />
-      <Numbers label="Rotação" v={toDeg(obj.rotation)} unit="°" digits={0} />
-      <Numbers label="Tamanho" v={sizeOf(obj)} />
+      <Numbers label="Posição" v={obj.position} step={1} onChange={(position) => update(obj.id, { position })} />
+      <Numbers
+        label="Rotação"
+        unit="graus"
+        v={toDeg(obj.rotation)}
+        digits={0}
+        step={15}
+        onChange={(d) => update(obj.id, { rotation: toRad(d) })}
+      />
+      <Numbers
+        label="Tamanho"
+        v={sizeOf(obj)}
+        step={1}
+        min={0.05}
+        onChange={(size) => {
+          const b = baseOf(obj)
+          update(obj.id, { scale: [size[0] / b[0], size[1] / b[1], size[2] / b[2]] })
+        }}
+      />
       {obj.kind === 'part' && (
         <div className="field">
           Cor
