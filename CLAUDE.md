@@ -53,8 +53,11 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - Parts: bloco, esfera, cilindro, cunha, com paleta de cores.
 - Propriedades: nome, cor (Parts), travar (Anchored).
 - Baseplate inicial. Um mundo salvo por navegador.
+- Números ao vivo estilo Tinkercad durante mover/girar/escalar (etiqueta
+  flutuante escrita direto no DOM) + posição/rotação/tamanho (só leitura)
+  no painel. Rotação usa ordem Euler `YXZ`.
 
-**Fora da v1:** seleção múltipla/agrupar, Explorer, valores numéricos, vários
+**Fora da v1:** seleção múltipla/agrupar, Explorer, digitar valores numéricos, vários
 mundos, modo Play, comportamentos/scripts.
 
 **Fase 2:** aba "buscar mais" no Poly Pizza via proxy serverless no Vercel
