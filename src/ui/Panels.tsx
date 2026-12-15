@@ -98,6 +98,7 @@ const TOOLS: { id: Tool; label: string; icon: string; key: string }[] = [
   { id: 'move', label: 'Mover', icon: '✥', key: '2' },
   { id: 'rotate', label: 'Girar', icon: '⟳', key: '3' },
   { id: 'scale', label: 'Escalar', icon: '⤢', key: '4' },
+  { id: 'sketch', label: 'Desenhar', icon: '✏️', key: '5' },
 ]
 
 export function Toolbar() {

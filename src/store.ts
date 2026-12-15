@@ -4,12 +4,15 @@ import { track } from './analytics'
 
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
-export type Tool = 'select' | 'move' | 'rotate' | 'scale'
+export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'sketch'
+/** Drawn outline, normalized to a unit square: [x, z] pairs in [-0.5, 0.5]. */
+export type SketchPoints = [number, number][]
 
 export interface SceneObject {
   id: string
   kind: 'part' | 'model'
-  shape?: PartShape
+  shape?: PartShape | 'sketch'
+  points?: SketchPoints
   modelId?: string
   name: string
   color: string

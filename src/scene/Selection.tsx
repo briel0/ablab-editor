@@ -74,7 +74,7 @@ export function Selection() {
     outline.line.geometry.setPositions(outline.pts)
   })
 
-  const showGizmo = target && selectedId && !anchored && tool !== 'select'
+  const showGizmo = target && selectedId && !anchored && (tool === 'move' || tool === 'rotate' || tool === 'scale')
 
   return (
     <>

@@ -4,6 +4,7 @@ import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
 import { MODEL_BY_ID } from './catalog/catalog'
+import { validUnitPoints } from './scene/sketchGeometry'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
 // shape changes, so files kids saved keep opening.
@@ -45,7 +46,9 @@ export function parseWorld(data: unknown): { objects: Record<string, SceneObject
     const o = raw as Partial<SceneObject>
     const id = typeof o.id === 'string' && o.id.length <= 64 ? o.id : Math.random().toString(36).slice(2)
     if (objects[id]) continue
-    if (o.kind === 'part' && !SHAPES.includes(o.shape as PartShape)) continue
+    const sketch = o.kind === 'part' && o.shape === 'sketch'
+    if (sketch && !validUnitPoints(o.points)) continue
+    if (o.kind === 'part' && !sketch && !SHAPES.includes(o.shape as PartShape)) continue
     if (o.kind !== 'part' && !(o.kind === 'model' && typeof o.modelId === 'string' && MODEL_BY_ID.has(o.modelId))) continue
     const scale = vec(o.scale, [1, 1, 1]).map((s) => Math.min(Math.max(s, 0.05), 512)) as Vec3
     objects[id] = {
@@ -53,6 +56,7 @@ export function parseWorld(data: unknown): { objects: Record<string, SceneObject
       kind: o.kind,
       shape: o.kind === 'part' ? o.shape : undefined,
       modelId: o.kind === 'model' ? o.modelId : undefined,
+      points: sketch ? o.points!.map(([x, z]) => [x, z] as [number, number]) : undefined,
       name: typeof o.name === 'string' && o.name.trim() ? o.name.slice(0, 40) : 'Objeto',
       color: typeof o.color === 'string' && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#a3a2a5',
       position: vec(o.position, [0, 0, 0]),

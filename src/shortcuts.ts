@@ -3,7 +3,7 @@ import { useStore } from './store'
 import type { Tool } from './store'
 import { deleteSelected, duplicateSelected } from './actions'
 
-const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale' }
+const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale', '5': 'sketch' }
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)

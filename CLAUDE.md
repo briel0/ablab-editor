@@ -59,6 +59,12 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
   flutuante escrita direto no DOM) + posição/rotação/tamanho editáveis no
   painel (digita e Enter; setas ↑↓ ajustam; vírgula ou ponto). Rotação usa ordem Euler `YXZ`.
 
+- ✏️ Desenhar (tecla 5): clica pontos no chão ou no topo de um objeto
+  (gruda na grade), fecha no ponto verde ou Enter, mexe o mouse pra dar
+  altura e clica. Vira uma Part `shape: 'sketch'` com `points` normalizados
+  no quadrado unitário (o tamanho real fica no `scale`). **Só o simples:**
+  só linhas retas, sem curvas, sem furos, sem somar/subtrair formas (CSG).
+
 **Fora da v1:** seleção múltipla/agrupar, Explorer, vários
 mundos, modo Play, comportamentos/scripts.
 

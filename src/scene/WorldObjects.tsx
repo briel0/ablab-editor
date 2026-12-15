@@ -6,6 +6,7 @@ import { Vector3 } from 'three'
 import type { Group, Object3D } from 'three'
 import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
+import { sketchGeometry } from './sketchGeometry'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
 import { captureStart, hideReadout, showReadout } from './readout'
@@ -90,7 +91,10 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       scale={obj.scale}
       onPointerDown={onPointerDown}
     >
-      {obj.kind === 'part' && obj.shape && (
+      {obj.kind === 'part' && obj.shape === 'sketch' && obj.points && (
+        <mesh geometry={sketchGeometry(obj.points)} material={materialFor(obj.color)} />
+      )}
+      {obj.kind === 'part' && obj.shape && obj.shape !== 'sketch' && (
         <mesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
       )}
       {obj.kind === 'model' && obj.modelId && <ModelView modelId={obj.modelId} holder={ref} />}

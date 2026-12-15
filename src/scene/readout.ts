@@ -10,7 +10,7 @@ export function setReadoutElement(e: HTMLDivElement | null) {
   el = e
 }
 
-const fmt = (n: number, digits = 2) =>
+export const fmt = (n: number, digits = 2) =>
   (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const signed = (n: number, digits = 2) => (n > 0.005 ? '+' : '') + fmt(n, digits)
 const deg = (r: number) => Math.round(MathUtils.radToDeg(r))
@@ -95,6 +95,20 @@ export function showReadout(
   el.innerHTML = html
   place(o)
   el.style.display = 'block'
+}
+
+/** Free-form label next to a world point (used by the draw tool). */
+export function showReadoutAt(html: string, at: Vector3) {
+  const cam = sceneApi.camera
+  const canvas = sceneApi.canvas
+  if (!el || !cam || !canvas) return
+  el.innerHTML = html
+  el.style.display = 'block'
+  p.copy(at).project(cam)
+  const w = canvas.clientWidth, h = canvas.clientHeight
+  const x = Math.min(((p.x + 1) / 2) * w + 18, w - el.offsetWidth - 8)
+  const y = Math.max(8, Math.min(((1 - p.y) / 2) * h - el.offsetHeight / 2, h - el.offsetHeight - 8))
+  el.style.transform = `translate(${Math.max(8, x)}px, ${y}px)`
 }
 
 export function hideReadout() {
