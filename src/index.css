@@ -83,3 +83,5 @@ button, input, select { font: inherit; color: inherit; }
 .ax-y { background: #3fb24a; }
 .ax-z { background: #2f7fe0; }
 .xyz { display: flex; gap: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+.file-menu { margin-left: auto; }

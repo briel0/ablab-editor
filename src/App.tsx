@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/react'
 import { Viewport } from './scene/Viewport'
-import { Properties, Toast, Toolbar, Toolbox } from './ui/Panels'
+import { FileMenu, Properties, Toast, Toolbar, Toolbox } from './ui/Panels'
 import { useShortcuts } from './shortcuts'
 
 export default function App() {
@@ -10,6 +10,7 @@ export default function App() {
       <header className="topbar">
         <span className="brand">🧪 AbLab</span>
         <Toolbar />
+        <FileMenu />
       </header>
       <Toolbox />
       <main className="viewport">

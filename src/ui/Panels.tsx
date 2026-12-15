@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useStore } from '../store'
 import type { PartShape, Tool } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_PART } from '../scene/Viewport'
 import { addPart, deleteSelected, duplicateSelected } from '../actions'
+import { exportWorld, importWorld, newWorld } from '../persistence'
 import type { Vec3 } from '../store'
 
 const num = (n: number, digits = 2) =>
@@ -77,6 +78,35 @@ export function Toolbar() {
 
 const SHAPES: PartShape[] = ['block', 'sphere', 'cylinder', 'wedge']
 const SHAPE_ICON: Record<PartShape, string> = { block: '🟫', sphere: '⚪', cylinder: '🛢️', wedge: '📐' }
+
+export function FileMenu() {
+  const input = useRef<HTMLInputElement>(null)
+  const empty = useStore((s) => s.order.length === 0)
+  return (
+    <div className="toolbar file-menu">
+      <button title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
+        📄 Novo
+      </button>
+      <button title="Abrir um mundo salvo no computador" onClick={() => input.current?.click()}>
+        📂 Abrir
+      </button>
+      <button title="Baixar o mundo como arquivo" onClick={exportWorld}>
+        💾 Salvar
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) importWorld(f)
+          e.target.value = ''
+        }}
+      />
+    </div>
+  )
+}
 
 export function Toolbox() {
   return (

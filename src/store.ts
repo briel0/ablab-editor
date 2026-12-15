@@ -45,6 +45,8 @@ interface State extends World {
   undo: () => void
   redo: () => void
   loadWorld: (world: World) => void
+  /** Like loadWorld, but undoable (Ctrl+Z brings the old world back). */
+  replaceWorld: (world: World) => void
   showToast: (msg: string | null) => void
 }
 
@@ -135,6 +137,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null }),
+  replaceWorld: (world) => set((s) => ({ ...snapshot(s), ...world, selectedId: null })),
 
   showToast: (msg) => set({ toast: msg }),
 }))
