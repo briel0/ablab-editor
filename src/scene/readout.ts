@@ -1,0 +1,99 @@
+import { Box3, MathUtils, Vector3 } from 'three'
+import type { Object3D } from 'three'
+import { sceneApi } from './sceneApi'
+
+// Tinkercad-style live numbers next to the object while it is being changed.
+// Writes straight to a DOM element: no React state per frame (performance rule 6).
+
+let el: HTMLDivElement | null = null
+export function setReadoutElement(e: HTMLDivElement | null) {
+  el = e
+}
+
+const fmt = (n: number, digits = 2) =>
+  (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+const signed = (n: number, digits = 2) => (n > 0.005 ? '+' : '') + fmt(n, digits)
+const deg = (r: number) => Math.round(MathUtils.radToDeg(r))
+
+const AXES = ['x', 'y', 'z'] as const
+const span = (axis: string, text: string) => `<span class="ax ax-${axis}">${axis.toUpperCase()}</span> ${text}`
+
+export interface TransformStart {
+  position: Vector3
+  rotation: Vector3
+  scale: Vector3
+}
+
+export function captureStart(o: Object3D): TransformStart {
+  return {
+    position: o.position.clone(),
+    rotation: new Vector3(o.rotation.x, o.rotation.y, o.rotation.z),
+    scale: o.scale.clone(),
+  }
+}
+
+/** Size of the object in world units: unit base size (userData.baseSize) × scale. */
+export function sizeOf(o: Object3D): Vector3 {
+  const base = (o.userData.baseSize as Vector3 | undefined) ?? new Vector3(1, 1, 1)
+  return base.clone().multiply(o.scale)
+}
+
+export type ReadoutMode = 'move' | 'rotate' | 'scale' | 'drag'
+
+export function showReadout(o: Object3D, mode: ReadoutMode, start: TransformStart) {
+  if (!el) return
+  let html = ''
+  if (mode === 'move' || mode === 'drag') {
+    const rows = AXES.map((a) => {
+      const d = o.position[a] - start.position[a]
+      const delta = Math.abs(d) > 0.005 ? ` <em>(${signed(d)})</em>` : ''
+      return `<div>${span(a, fmt(o.position[a]))}${delta}</div>`
+    })
+    html = `<b>Posição</b>${rows.join('')}`
+  } else if (mode === 'rotate') {
+    const rows = AXES.map((a) => {
+      // Wrap to (-180, 180] so crossing the ±180 seam doesn't read as a jump.
+      const d = ((((deg(o.rotation[a]) - deg(start.rotation[a])) % 360) + 540) % 360) - 180
+      const delta = d !== 0 ? ` <em>(${d > 0 ? '+' : ''}${d}°)</em>` : ''
+      return `<div>${span(a, `${deg(o.rotation[a])}°`)}${delta}</div>`
+    })
+    html = `<b>Rotação</b>${rows.join('')}`
+  } else {
+    const size = sizeOf(o)
+    const rows = AXES.map((a) => {
+      const pct = Math.round((o.scale[a] / start.scale[a]) * 100)
+      const delta = pct !== 100 ? ` <em>(${pct}%)</em>` : ''
+      return `<div>${span(a, fmt(size[a]))}${delta}</div>`
+    })
+    html = `<b>Tamanho</b>${rows.join('')}`
+  }
+  el.innerHTML = html
+  place(o)
+  el.style.display = 'block'
+}
+
+export function hideReadout() {
+  if (el) el.style.display = 'none'
+}
+
+const box = new Box3()
+const p = new Vector3()
+
+// Pin the label just right of the object's on-screen bounds.
+function place(o: Object3D) {
+  const cam = sceneApi.camera
+  const canvas = sceneApi.canvas
+  if (!el || !cam || !canvas) return
+  box.setFromObject(o)
+  let maxX = -Infinity, minY = Infinity, maxY = -Infinity
+  for (let i = 0; i < 8; i++) {
+    p.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(cam)
+    maxX = Math.max(maxX, p.x)
+    minY = Math.min(minY, p.y)
+    maxY = Math.max(maxY, p.y)
+  }
+  const w = canvas.clientWidth, h = canvas.clientHeight
+  const x = Math.min(((maxX + 1) / 2) * w + 16, w - el.offsetWidth - 8)
+  const y = Math.max(8, Math.min(((1 - (maxY + minY) / 2) / 2) * h - el.offsetHeight / 2, h - el.offsetHeight - 8))
+  el.style.transform = `translate(${Math.max(8, x)}px, ${y}px)`
+}

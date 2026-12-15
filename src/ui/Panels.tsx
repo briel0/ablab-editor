@@ -4,6 +4,27 @@ import type { PartShape, Tool } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_PART } from '../scene/Viewport'
 import { addPart, deleteSelected, duplicateSelected } from '../actions'
+import type { Vec3 } from '../store'
+
+const num = (n: number, digits = 2) =>
+  (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+function Numbers({ label, v, unit = '', digits = 2 }: { label: string; v: Vec3; unit?: string; digits?: number }) {
+  return (
+    <div className="field">
+      {label}
+      <div className="xyz">
+        {(['x', 'y', 'z'] as const).map((a, i) => (
+          <span key={a}>
+            <span className={`ax ax-${a}`}>{a.toUpperCase()}</span> {num(v[i], digits)}
+            {unit}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+const toDeg = (v: Vec3): Vec3 => v.map((r) => (r * 180) / Math.PI) as Vec3
 
 const TOOLS: { id: Tool; label: string; icon: string; key: string }[] = [
   { id: 'select', label: 'Selecionar', icon: '🖱️', key: '1' },
@@ -114,6 +135,9 @@ export function Properties() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </label>
+      <Numbers label="Posição" v={obj.position} />
+      <Numbers label="Rotação" v={toDeg(obj.rotation)} unit="°" digits={0} />
+      {obj.kind === 'part' && <Numbers label="Tamanho" v={obj.scale} />}
       {obj.kind === 'part' && (
         <div className="field">
           Cor

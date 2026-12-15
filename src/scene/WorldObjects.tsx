@@ -6,6 +6,7 @@ import { Vector3 } from 'three'
 import type { Group } from 'three'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
+import { captureStart, hideReadout, showReadout } from './readout'
 import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
 
 export function WorldObjects() {
@@ -55,6 +56,7 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     b.getSize(half).multiplyScalar(0.5)
     const halfSize = half.clone()
     let moved = false
+    const start = captureStart(g)
     const el = gl.domElement
 
     const onMove = (ev: PointerEvent) => {
@@ -65,11 +67,13 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       const pos = restingPosition(hit, pivotToBottom, halfSize, st.gridOn ? st.gridStep : null)
       g.position.set(pos[0], pos[1], pos[2])
       moved = true
+      showReadout(g, 'drag', start)
       invalidate()
     }
     const onUp = () => {
       el.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
+      hideReadout()
       if (moved) useStore.getState().update(id, { position: [g.position.x, g.position.y, g.position.z] })
     }
     el.addEventListener('pointermove', onMove)
@@ -80,7 +84,7 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     <group
       ref={ref}
       position={obj.position}
-      rotation={obj.rotation}
+      rotation={[obj.rotation[0], obj.rotation[1], obj.rotation[2], 'YXZ']}
       scale={obj.scale}
       onPointerDown={onPointerDown}
     >

@@ -7,6 +7,7 @@ import type { PartShape } from '../store'
 import { addPart } from '../actions'
 import { gizmoHovered, sceneApi } from './sceneApi'
 import { FOV_DEG, StudioCamera } from './StudioCamera'
+import { setReadoutElement } from './readout'
 import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
 
@@ -72,6 +73,7 @@ export function Viewport() {
         <Selection />
         <StudioCamera />
       </Canvas>
+      <div className="readout" ref={setReadoutElement} />
     </div>
   )
 }

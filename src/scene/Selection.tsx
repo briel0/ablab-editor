@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { TransformControls } from '@react-three/drei'
 import { Box3, MathUtils, Vector3 } from 'three'
@@ -8,6 +8,8 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { Object3D } from 'three'
 import { useStore } from '../store'
 import { registry, sceneApi } from './sceneApi'
+import { captureStart, hideReadout, showReadout } from './readout'
+import type { TransformStart } from './readout'
 
 const SELECT_COLOR = '#3da5ff'
 const LOCKED_COLOR = '#ffb020'
@@ -37,6 +39,7 @@ export function Selection() {
   const rotateStepDeg = useStore((s) => s.rotateStepDeg)
   const invalidate = useThree((s) => s.invalidate)
   const [target, setTarget] = useState<Object3D | null>(null)
+  const start = useRef<TransformStart | null>(null)
 
   useEffect(() => invalidate(), [selectedId, invalidate])
 
@@ -78,6 +81,8 @@ export function Selection() {
   })
 
   const commit = () => {
+    hideReadout()
+    start.current = null
     if (!target || !selectedId) return
     const { position: p, rotation: r, scale: s } = target
     useStore.getState().update(selectedId, {
@@ -101,6 +106,12 @@ export function Selection() {
           rotationSnap={gridOn ? MathUtils.degToRad(rotateStepDeg) : null}
           scaleSnap={gridOn ? 0.5 : null}
           onChange={() => invalidate()}
+          onMouseDown={() => {
+            if (target) start.current = captureStart(target)
+          }}
+          onObjectChange={() => {
+            if (target && start.current) showReadout(target, tool as 'move' | 'rotate' | 'scale', start.current)
+          }}
           onMouseUp={commit}
         />
       )}
