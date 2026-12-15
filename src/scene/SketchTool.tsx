@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
-import { BufferGeometry, Float32BufferAttribute, Group, Mesh, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Vector3 } from 'three'
+import { BufferGeometry, MathUtils, Float32BufferAttribute, Group, Mesh, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Vector3 } from 'three'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
@@ -8,6 +8,8 @@ import { useStore } from '../store'
 import { ndcFromClient, raycastWorld } from './sceneApi'
 import { materialFor } from './parts'
 import { hideReadout, showReadoutAt, fmt } from './readout'
+import { hint } from './hint'
+import { cameraPhi, orbitTo, TOP_PHI, viewPivot, viewTop } from './cameraViews'
 import { normalizeSketch, sketchGeometry, sketchProblem, SKETCH_MAX_POINTS } from './sketchGeometry'
 
 // ✏️ Draw tool: click points on the ground (or on top of an object), close the
@@ -18,15 +20,6 @@ const CLOSE_PX = 14
 const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
 
-let hintEl: HTMLDivElement | null = null
-export function setSketchHintElement(e: HTMLDivElement | null) {
-  hintEl = e
-}
-function hint(text: string | null) {
-  if (!hintEl) return
-  hintEl.textContent = text ?? ''
-  hintEl.style.display = text ? 'block' : 'none'
-}
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')
@@ -44,6 +37,12 @@ function SketchSession() {
     const store = useStore.getState
     store().select(null)
     canvas.style.cursor = 'crosshair'
+
+    // Draw from above (like Fusion/Tinkercad); tilt back for the height step,
+    // since height can't be seen from the top. `tilt` is the child's own angle.
+    const phi0 = cameraPhi()
+    const tilt = MathUtils.clamp(phi0 < 0.3 ? 0.95 : phi0, 0.6, 1.25)
+    viewTop()
 
     // ---- preview objects ----
     const group = new Group()
@@ -184,6 +183,7 @@ function SketchSession() {
       preview.geometry = sketchGeometry(shape.points)
       phase = 'height'
       closing = false
+      orbitTo(new Vector3(shape.cx, baseY, shape.cz), tilt)
       height = startHeight = step() ?? 1
       startClientY = lastClientY
       drawHint()
@@ -272,8 +272,10 @@ function SketchSession() {
           redraw()
         }
       } else if (k === 'Escape') {
-        if (pts.length || phase === 'height') reset()
+        const wasHeight = phase === 'height'
+        if (pts.length || wasHeight) reset()
         else store().setTool('select')
+        if (wasHeight) viewTop()
       } else return
       e.preventDefault()
       e.stopImmediatePropagation() // keep global Delete/Esc shortcuts out of it
@@ -298,6 +300,8 @@ function SketchSession() {
       firstMat.dispose()
       hideReadout()
       hint(null)
+      // Left while still looking from the top: tilt back to a 3D view.
+      if (cameraPhi() < TOP_PHI + 0.2) orbitTo(viewPivot(), tilt)
       invalidate()
     }
   }, [scene, camera, gl, invalidate])

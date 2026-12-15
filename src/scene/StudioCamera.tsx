@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { Spherical, Vector2, Vector3 } from 'three'
 import { ndcFromClient, raycastWorld } from './sceneApi'
 import { focusSelected } from '../actions'
+import { stopCameraAnim } from './cameraViews'
 import { Raycaster } from 'three'
 
 // Roblox Studio-style fly camera.
@@ -60,6 +61,7 @@ export function StudioCamera() {
       const k = e.key.toLowerCase()
       if (k === 'f') return focusSelected()
       if (!MOVE_KEYS.has(k)) return
+      stopCameraAnim()
       held.add(k)
       if (!raf) raf = requestAnimationFrame(tick)
     }
@@ -76,6 +78,7 @@ export function StudioCamera() {
     }
 
     const onPointerDown = (e: PointerEvent) => {
+      if (e.button === 1 || e.button === 2) stopCameraAnim() // the child takes over
       if (e.button === 2) {
         drag = 'orbit'
         // Pivot on whatever is at the screen center, or a point ahead of us.
@@ -118,6 +121,7 @@ export function StudioCamera() {
     const onContextMenu = (e: Event) => e.preventDefault()
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
+      stopCameraAnim()
       const p = ndcFromClient(e.clientX, e.clientY)
       if (!p) return
       ray.setFromCamera(p, camera)

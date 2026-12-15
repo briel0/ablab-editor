@@ -4,6 +4,7 @@ import type { PartShape, Vec3 } from './store'
 import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
 import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
+import { stopCameraAnim } from './scene/cameraViews'
 
 const CENTER = new Vector2(0, 0)
 const half = new Vector3()
@@ -72,6 +73,7 @@ export function focusSelected() {
   const root = s.selectedId ? registry.get(s.selectedId) : null
   const cam = sceneApi.camera
   if (!root || !cam) return
+  stopCameraAnim()
   const b = boundsOf(root)
   const center = b.getCenter(new Vector3())
   const radius = b.getSize(new Vector3()).length() / 2

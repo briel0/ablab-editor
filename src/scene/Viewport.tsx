@@ -10,7 +10,8 @@ import { FOV_DEG, StudioCamera } from './StudioCamera'
 import { setReadoutElement } from './readout'
 import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
-import { setSketchHintElement, SketchTool } from './SketchTool'
+import { SketchTool } from './SketchTool'
+import { setHintElement } from './hint'
 
 export const DND_PART = 'application/x-ablab-part'
 export const DND_MODEL = 'application/x-ablab-model'
@@ -79,7 +80,7 @@ export function Viewport() {
         <StudioCamera />
       </Canvas>
       <div className="readout" ref={setReadoutElement} />
-      <div className="sketch-hint" ref={setSketchHintElement} />
+      <div className="sketch-hint" ref={setHintElement} />
     </div>
   )
 }
