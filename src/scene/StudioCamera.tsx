@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
-import { Vector3 } from 'three'
-import { ndcFromClient } from './sceneApi'
+import { Spherical, Vector2, Vector3 } from 'three'
+import { ndcFromClient, raycastWorld } from './sceneApi'
+import { useStore } from '../store'
 import { focusSelected } from '../actions'
 import { Raycaster } from 'three'
 
 // Roblox Studio-style fly camera.
-// Right drag: look around. Middle drag: pan (like Tinkercad). WASD/QE: fly.
+// Right drag: look around (studio mode) or orbit the point at the screen
+// center (orbit mode, like Tinkercad). Middle drag: pan (like Tinkercad). WASD/QE: fly.
 // Wheel: zoom toward cursor. F: focus.
 // Renders only on demand: the key loop runs only while a key is held.
 const SPEED = 24
@@ -29,7 +31,8 @@ export function StudioCamera() {
     camera.lookAt(0, 0, 0)
     let yaw = camera.rotation.y
     let pitch = camera.rotation.x
-    let drag: 'look' | 'pan' | null = null
+    let drag: 'look' | 'orbit' | 'pan' | null = null
+    const pivot = new Vector3(), offset = new Vector3(), sph = new Spherical()
     const held = new Set<string>()
     let raf = 0
     let last = 0
@@ -79,7 +82,15 @@ export function StudioCamera() {
     }
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button === 2) drag = 'look'
+      if (e.button === 2) {
+        drag = useStore.getState().cameraMode === 'orbit' ? 'orbit' : 'look'
+        if (drag === 'orbit') {
+          const hit = raycastWorld(new Vector2(0, 0))
+          camera.getWorldDirection(fwd)
+          if (hit) pivot.copy(hit.point)
+          else pivot.copy(camera.position).addScaledVector(fwd, 20)
+        }
+      }
       else if (e.button === 1) {
         e.preventDefault() // no browser autoscroll on middle click
         drag = 'pan'
@@ -87,7 +98,17 @@ export function StudioCamera() {
       el.setPointerCapture(e.pointerId)
     }
     const onPointerMove = (e: PointerEvent) => {
-      if (drag === 'look') {
+      if (drag === 'orbit') {
+        offset.copy(camera.position).sub(pivot)
+        sph.setFromVector3(offset)
+        sph.theta -= e.movementX * LOOK * 1.5
+        sph.phi = Math.max(0.05, Math.min(1.55, sph.phi - e.movementY * LOOK * 1.5))
+        camera.position.copy(pivot).add(offset.setFromSpherical(sph))
+        camera.lookAt(pivot)
+        yaw = camera.rotation.y
+        pitch = camera.rotation.x
+        invalidate()
+      } else if (drag === 'look') {
         yaw -= e.movementX * LOOK
         pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * LOOK))
         apply()

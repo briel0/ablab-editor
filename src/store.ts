@@ -5,6 +5,7 @@ import { track } from './analytics'
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
 export type Tool = 'select' | 'move' | 'rotate' | 'scale'
+export type CameraMode = 'studio' | 'orbit'
 
 export interface SceneObject {
   id: string
@@ -35,6 +36,7 @@ interface State extends World {
   past: World[]
   future: World[]
   toast: string | null
+  cameraMode: CameraMode
 
   add: (obj: Omit<SceneObject, 'id'>) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
@@ -46,6 +48,7 @@ interface State extends World {
   redo: () => void
   loadWorld: (world: World) => void
   showToast: (msg: string | null) => void
+  setCameraMode: (mode: CameraMode) => void
 }
 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -68,6 +71,7 @@ export const useStore = create<State>((set, get) => ({
   past: [],
   future: [],
   toast: null,
+  cameraMode: 'studio',
 
   add: (obj) => {
     const s = get()
@@ -137,4 +141,5 @@ export const useStore = create<State>((set, get) => ({
   loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null }),
 
   showToast: (msg) => set({ toast: msg }),
+  setCameraMode: (cameraMode) => set({ cameraMode }),
 }))
