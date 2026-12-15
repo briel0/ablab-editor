@@ -1,0 +1,60 @@
+import { Vector2, Vector3 } from 'three'
+import { useStore } from './store'
+import type { PartShape, Vec3 } from './store'
+import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
+import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
+
+const CENTER = new Vector2(0, 0)
+const half = new Vector3()
+
+const stepOf = () => {
+  const s = useStore.getState()
+  return s.gridOn ? s.gridStep : null
+}
+
+/** Adds a part where the screen point (or screen center) hits the world. */
+export function addPart(shape: PartShape, clientX?: number, clientY?: number) {
+  const point = clientX !== undefined && clientY !== undefined ? ndcFromClient(clientX, clientY) : CENTER
+  const scale = PART_DEFAULT_SCALE[shape]
+  const hit = point ? raycastWorld(point) : null
+  half.set(scale[0] / 2, scale[1] / 2, scale[2] / 2)
+  const position: Vec3 = hit ? restingPosition(hit, half.y, half, stepOf()) : [0, half.y, 0]
+  useStore.getState().add({
+    kind: 'part',
+    shape,
+    name: PART_LABEL[shape],
+    color: '#a3a2a5',
+    position,
+    rotation: [0, 0, 0],
+    scale: [...scale],
+    anchored: false,
+  })
+}
+
+export function duplicateSelected() {
+  const s = useStore.getState()
+  const obj = s.selectedId ? s.objects[s.selectedId] : null
+  const root = obj && registry.get(obj.id)
+  if (!obj || !root) return
+  const size = boundsOf(root).getSize(half)
+  const { id: _id, ...rest } = obj
+  s.add({ ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false })
+}
+
+export function deleteSelected() {
+  const s = useStore.getState()
+  if (s.selectedId) s.remove(s.selectedId)
+}
+
+export function focusSelected() {
+  const s = useStore.getState()
+  const root = s.selectedId ? registry.get(s.selectedId) : null
+  const cam = sceneApi.camera
+  if (!root || !cam) return
+  const b = boundsOf(root)
+  const center = b.getCenter(new Vector3())
+  const radius = b.getSize(new Vector3()).length() / 2
+  const dir = cam.getWorldDirection(new Vector3())
+  cam.position.copy(center).addScaledVector(dir, -Math.max(radius * 2.5, 6))
+  sceneApi.invalidate()
+}

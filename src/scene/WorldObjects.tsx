@@ -1,0 +1,92 @@
+import { memo, useEffect, useRef } from 'react'
+import { useThree } from '@react-three/fiber'
+import type { ThreeEvent } from '@react-three/fiber'
+import { useShallow } from 'zustand/react/shallow'
+import { Vector3 } from 'three'
+import type { Group } from 'three'
+import { useStore } from '../store'
+import { PART_GEOMETRY, materialFor } from './parts'
+import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
+
+export function WorldObjects() {
+  const order = useStore(useShallow((s) => s.order))
+  return (
+    <>
+      {order.map((id) => (
+        <ObjectView key={id} id={id} />
+      ))}
+    </>
+  )
+}
+
+const half = new Vector3()
+
+// Each object subscribes only to its own record (performance rule 6).
+const ObjectView = memo(function ObjectView({ id }: { id: string }) {
+  const obj = useStore((s) => s.objects[id])
+  const ref = useRef<Group>(null)
+  const invalidate = useThree((s) => s.invalidate)
+  const gl = useThree((s) => s.gl)
+
+  useEffect(() => {
+    const g = ref.current
+    if (!g) return
+    registry.set(id, g)
+    invalidate()
+    return () => {
+      registry.delete(id)
+      invalidate()
+    }
+  }, [id, invalidate])
+
+  if (!obj) return null
+
+  const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (e.button !== 0 || gizmoHovered()) return
+    e.stopPropagation()
+    const s = useStore.getState()
+    s.select(id)
+    if (s.tool !== 'select' || obj.anchored || !ref.current) return
+
+    // Surface drag: move the Object3D directly, commit to the store on release.
+    const g = ref.current
+    const b = boundsOf(g)
+    const pivotToBottom = g.position.y - b.min.y
+    b.getSize(half).multiplyScalar(0.5)
+    const halfSize = half.clone()
+    let moved = false
+    const el = gl.domElement
+
+    const onMove = (ev: PointerEvent) => {
+      const p = ndcFromClient(ev.clientX, ev.clientY)
+      const hit = p && raycastWorld(p, id)
+      if (!hit) return
+      const st = useStore.getState()
+      const pos = restingPosition(hit, pivotToBottom, halfSize, st.gridOn ? st.gridStep : null)
+      g.position.set(pos[0], pos[1], pos[2])
+      moved = true
+      invalidate()
+    }
+    const onUp = () => {
+      el.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      if (moved) useStore.getState().update(id, { position: [g.position.x, g.position.y, g.position.z] })
+    }
+    el.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  return (
+    <group
+      ref={ref}
+      position={obj.position}
+      rotation={obj.rotation}
+      scale={obj.scale}
+      onPointerDown={onPointerDown}
+    >
+      {obj.kind === 'part' && obj.shape && (
+        <mesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
+      )}
+    </group>
+  )
+})

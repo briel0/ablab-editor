@@ -1,0 +1,140 @@
+import { create } from 'zustand'
+import { MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './config'
+import { track } from './analytics'
+
+export type Vec3 = [number, number, number]
+export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
+export type Tool = 'select' | 'move' | 'rotate' | 'scale'
+
+export interface SceneObject {
+  id: string
+  kind: 'part' | 'model'
+  shape?: PartShape
+  modelId?: string
+  name: string
+  color: string
+  position: Vec3
+  rotation: Vec3
+  scale: Vec3
+  anchored: boolean
+}
+
+interface World {
+  objects: Record<string, SceneObject>
+  order: string[]
+}
+
+const HISTORY_LIMIT = 100
+
+interface State extends World {
+  selectedId: string | null
+  tool: Tool
+  gridOn: boolean
+  gridStep: number
+  rotateStepDeg: number
+  past: World[]
+  future: World[]
+  toast: string | null
+
+  add: (obj: Omit<SceneObject, 'id'>) => string | null
+  update: (id: string, patch: Partial<SceneObject>) => void
+  remove: (id: string) => void
+  select: (id: string | null) => void
+  setTool: (tool: Tool) => void
+  setGrid: (on: boolean, step?: number) => void
+  undo: () => void
+  redo: () => void
+  loadWorld: (world: World) => void
+  showToast: (msg: string | null) => void
+}
+
+const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+
+// Snapshots are cheap: updates are immutable, so we keep references.
+function snapshot(s: State): Pick<State, 'past' | 'future'> {
+  const past = [...s.past, { objects: s.objects, order: s.order }]
+  if (past.length > HISTORY_LIMIT) past.shift()
+  return { past, future: [] }
+}
+
+export const useStore = create<State>((set, get) => ({
+  objects: {},
+  order: [],
+  selectedId: null,
+  tool: 'select',
+  gridOn: true,
+  gridStep: DEFAULT_GRID_STEP,
+  rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,
+  past: [],
+  future: [],
+  toast: null,
+
+  add: (obj) => {
+    const s = get()
+    if (s.order.length >= MAX_OBJECTS) {
+      s.showToast(`Seu mundo já tem ${MAX_OBJECTS} objetos! Apague alguns para colocar mais.`)
+      return null
+    }
+    const id = newId()
+    set({
+      ...snapshot(s),
+      objects: { ...s.objects, [id]: { ...obj, id } },
+      order: [...s.order, id],
+      selectedId: id,
+    })
+    track('object_added', { kind: obj.kind })
+    return id
+  },
+
+  update: (id, patch) => {
+    const s = get()
+    const cur = s.objects[id]
+    if (!cur) return
+    set({ ...snapshot(s), objects: { ...s.objects, [id]: { ...cur, ...patch } } })
+  },
+
+  remove: (id) => {
+    const s = get()
+    if (!s.objects[id]) return
+    const objects = { ...s.objects }
+    delete objects[id]
+    set({
+      ...snapshot(s),
+      objects,
+      order: s.order.filter((o) => o !== id),
+      selectedId: s.selectedId === id ? null : s.selectedId,
+    })
+  },
+
+  select: (id) => set({ selectedId: id }),
+  setTool: (tool) => set({ tool }),
+  setGrid: (on, step) => set((s) => ({ gridOn: on, gridStep: step ?? s.gridStep })),
+
+  undo: () => {
+    const s = get()
+    const prev = s.past[s.past.length - 1]
+    if (!prev) return
+    set({
+      past: s.past.slice(0, -1),
+      future: [{ objects: s.objects, order: s.order }, ...s.future],
+      ...prev,
+      selectedId: s.selectedId && prev.objects[s.selectedId] ? s.selectedId : null,
+    })
+  },
+
+  redo: () => {
+    const s = get()
+    const next = s.future[0]
+    if (!next) return
+    set({
+      past: [...s.past, { objects: s.objects, order: s.order }],
+      future: s.future.slice(1),
+      ...next,
+      selectedId: s.selectedId && next.objects[s.selectedId] ? s.selectedId : null,
+    })
+  },
+
+  loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null }),
+
+  showToast: (msg) => set({ toast: msg }),
+}))

@@ -1,25 +1,77 @@
-import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { useEffect, useRef } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import type { Mesh } from 'three'
 import { BASEPLATE_SIZE, DPR } from '../config'
+import { useStore } from '../store'
+import type { PartShape } from '../store'
+import { addPart } from '../actions'
+import { gizmoHovered, sceneApi } from './sceneApi'
+import { StudioCamera } from './StudioCamera'
+import { WorldObjects } from './WorldObjects'
+import { Selection } from './Selection'
 
-// Regras de desempenho: frameloop="demand", dpr limitado, sem sombras.
-export function Viewport() {
+export const DND_PART = 'application/x-ablab-part'
+
+function SceneBridge() {
+  const { camera, scene, gl, invalidate } = useThree()
+  useEffect(() => {
+    Object.assign(sceneApi, { camera, scene, canvas: gl.domElement, invalidate })
+    if (import.meta.env.DEV) Object.assign(window, { __ablab: { sceneApi, gl, useStore } })
+  }, [camera, scene, gl, invalidate])
+  return null
+}
+
+function Baseplate() {
+  const ref = useRef<Mesh>(null)
+  useEffect(() => {
+    sceneApi.ground = ref.current
+  }, [])
   return (
-    <Canvas
-      frameloop="demand"
-      dpr={DPR}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
-      camera={{ position: [12, 10, 12], fov: 60, near: 0.1, far: 1000 }}
-    >
-      <color attach="background" args={['#9fd3ff']} />
-      <hemisphereLight args={['#ffffff', '#7a8a6a', 1.2]} />
-      <directionalLight position={[20, 40, 10]} intensity={1.5} />
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.5}>
+    <>
+      <mesh ref={ref} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[BASEPLATE_SIZE, BASEPLATE_SIZE]} />
         <meshLambertMaterial color="#5b9e4a" />
       </mesh>
-      <gridHelper args={[BASEPLATE_SIZE, BASEPLATE_SIZE, '#4a8a3a', '#4f9340']} position-y={-0.49} />
-      <OrbitControls makeDefault />
-    </Canvas>
+      <gridHelper
+        args={[BASEPLATE_SIZE, BASEPLATE_SIZE / 2, '#4a8a3a', '#4f9340']}
+        position-y={0.01}
+        raycast={() => null}
+      />
+    </>
+  )
+}
+
+// Performance rules: frameloop="demand", capped dpr, no shadows, no antialias.
+export function Viewport() {
+  return (
+    <div
+      className="viewport-inner"
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes(DND_PART)) e.preventDefault()
+      }}
+      onDrop={(e) => {
+        const shape = e.dataTransfer.getData(DND_PART) as PartShape
+        if (shape) addPart(shape, e.clientX, e.clientY)
+      }}
+    >
+      <Canvas
+        frameloop="demand"
+        dpr={DPR}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        camera={{ fov: 70, near: 0.1, far: 1000 }}
+        onPointerMissed={(e) => {
+          if (e.button === 0 && !gizmoHovered()) useStore.getState().select(null)
+        }}
+      >
+        <SceneBridge />
+        <color attach="background" args={['#9fd3ff']} />
+        <hemisphereLight args={['#ffffff', '#7a8a6a', 1.6]} />
+        <directionalLight position={[20, 40, 10]} intensity={1.6} />
+        <Baseplate />
+        <WorldObjects />
+        <Selection />
+        <StudioCamera />
+      </Canvas>
+    </div>
   )
 }

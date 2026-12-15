@@ -1,0 +1,28 @@
+import { useEffect } from 'react'
+import { useStore } from './store'
+import type { Tool } from './store'
+import { deleteSelected, duplicateSelected } from './actions'
+
+const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale' }
+
+const isTyping = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+
+export function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e.target)) return
+      const s = useStore.getState()
+      const k = e.key.toLowerCase()
+      const ctrl = e.ctrlKey || e.metaKey
+      if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); s.undo() }
+      else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); s.redo() }
+      else if (ctrl && k === 'd') { e.preventDefault(); duplicateSelected() }
+      else if (k === 'delete' || k === 'backspace') { e.preventDefault(); deleteSelected() }
+      else if (!ctrl && TOOL_KEYS[k]) s.setTool(TOOL_KEYS[k])
+      else if (k === 'escape') s.select(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+}
