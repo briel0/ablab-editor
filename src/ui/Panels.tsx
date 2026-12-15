@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useStore } from '../store'
 import type { PartShape, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
@@ -7,6 +8,8 @@ import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } fro
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
 import { downloadBackup, exportWorld, importWorld, newWorld } from '../persistence'
 import type { SceneObject, Vec3 } from '../store'
+import { CATEGORY_ICONS, Icon, SHAPE_ICONS } from './icons'
+import logo from './logo.svg'
 
 const num = (n: number, digits = 2) =>
   (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -93,22 +96,18 @@ function baseOf(o: SceneObject): Vec3 {
   return o.kind === 'model' ? (MODEL_BY_ID.get(o.modelId ?? '')?.size ?? [1, 1, 1]) : [1, 1, 1]
 }
 
-const TOOLS: { id: Tool; label: string; icon: string; key: string }[] = [
-  { id: 'select', label: 'Selecionar', icon: '🖱️', key: '1' },
-  { id: 'move', label: 'Mover', icon: '✥', key: '2' },
-  { id: 'rotate', label: 'Girar', icon: '⟳', key: '3' },
-  { id: 'scale', label: 'Escalar', icon: '⤢', key: '4' },
-  { id: 'sketch', label: 'Desenhar', icon: '✏️', key: '5' },
+const TOOLS: { id: Tool; label: string; Icon: () => ReactNode; key: string }[] = [
+  { id: 'select', label: 'Selecionar', Icon: Icon.Selecionar, key: '1' },
+  { id: 'move', label: 'Mover', Icon: Icon.Mover, key: '2' },
+  { id: 'rotate', label: 'Girar', Icon: Icon.Girar, key: '3' },
+  { id: 'scale', label: 'Escalar', Icon: Icon.Escalar, key: '4' },
+  { id: 'sketch', label: 'Desenhar', Icon: Icon.Desenhar, key: '5' },
 ]
+
 
 export function Toolbar() {
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
-  const gridOn = useStore((s) => s.gridOn)
-  const gridStep = useStore((s) => s.gridStep)
-  const setGrid = useStore((s) => s.setGrid)
-  const viewMode = useStore((s) => s.viewMode)
-  const setViewMode = useStore((s) => s.setViewMode)
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
   return (
@@ -116,45 +115,121 @@ export function Toolbar() {
       {TOOLS.map((t) => (
         <button
           key={t.id}
-          className={tool === t.id ? 'active' : ''}
-          title={`${t.label} (${t.key})`}
+          className={tool === t.id ? 'tool active' : 'tool'}
+          title={`${t.label} (tecla ${t.key})`}
           onClick={() => setTool(t.id)}
         >
-          <span className="icon">{t.icon}</span> {t.label}
+          <t.Icon />
+          {t.label}
         </button>
       ))}
       <span className="sep" />
-      <label className="grid-toggle" title="Grade: encaixa os objetos em passos">
-        <input type="checkbox" checked={gridOn} onChange={(e) => setGrid(e.target.checked)} /> Grade
-      </label>
-      <select value={gridStep} disabled={!gridOn} onChange={(e) => setGrid(true, Number(e.target.value))}>
-        {[0.5, 1, 2, 4].map((v) => (
-          <option key={v} value={v}>
-            {v}
-          </option>
-        ))}
-      </select>
-      <span className="sep" />
-      <label className="grid-toggle" title="Jeito de mostrar os objetos (como no Fusion)">
-        👁️ Visual
-        <select value={viewMode} onChange={(e) => setViewMode(e.target.value as ViewMode)}>
-          <option value="shaded">Normal</option>
-          <option value="edges">Com arestas</option>
-        </select>
-      </label>
-      <span className="sep" />
-      <button disabled={!canUndo} title="Desfazer (Ctrl+Z)" onClick={() => useStore.getState().undo()}>
-        ↶
+      <button className="tool" disabled={!canUndo} title="Desfazer (Ctrl+Z)" onClick={() => useStore.getState().undo()}>
+        <Icon.Desfazer />
+        Desfazer
       </button>
-      <button disabled={!canRedo} title="Refazer (Ctrl+Y)" onClick={() => useStore.getState().redo()}>
-        ↷
+      <button className="tool" disabled={!canRedo} title="Refazer (Ctrl+Y)" onClick={() => useStore.getState().redo()}>
+        <Icon.Refazer />
+        Refazer
+      </button>
+    </div>
+  )
+}
+
+const GRID_STEPS = [0.5, 1, 2, 4]
+const fmtStep = (v: number) => String(v).replace('.', ',')
+const VIEW_MODES: { id: ViewMode; label: string }[] = [
+  { id: 'shaded', label: 'Normal' },
+  { id: 'edges', label: 'Com arestas' },
+]
+
+const VIEWBAR_KEY = 'ablab3d:viewbar-open'
+function readViewBarOpen(): boolean {
+  try {
+    return localStorage.getItem(VIEWBAR_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
+// Ajustes do mundo num canto da vista, como no Tinkercad, e não na barra de
+// ferramentas. Poucas opções (2 a 5) ficam lado a lado em vez de menu suspenso:
+// todas à vista, um clique só. "Sem" desliga a grade (guarda o último passo).
+export function ViewBar() {
+  const gridOn = useStore((s) => s.gridOn)
+  const gridStep = useStore((s) => s.gridStep)
+  const setGrid = useStore((s) => s.setGrid)
+  const viewMode = useStore((s) => s.viewMode)
+  const setViewMode = useStore((s) => s.setViewMode)
+  const [open, setOpen] = useState(readViewBarOpen)
+  const toggle = (v: boolean) => {
+    setOpen(v)
+    try {
+      localStorage.setItem(VIEWBAR_KEY, v ? '1' : '0')
+    } catch {
+      /* navegador sem armazenamento: só não lembra */
+    }
+  }
+  if (!open) {
+    // Recolhida: um botão só, mas ainda mostrando como está a grade e o visual.
+    return (
+      <button className="viewbar closed" title="Mostrar os ajustes de grade e visual" onClick={() => toggle(true)}>
+        <Icon.Grade />
+        {gridOn ? fmtStep(gridStep) : 'Sem'}
+        <Icon.Olho />
+        {VIEW_MODES.find((m) => m.id === viewMode)?.label}
+        <span className="chevron" aria-hidden="true">
+          ‹
+        </span>
+      </button>
+    )
+  }
+  return (
+    <div className="viewbar">
+      <div className="seg-group" role="radiogroup" aria-label="Grade" title="Grade: encaixa os objetos em passos">
+        <Icon.Grade />
+        <span className="seg-label">Grade</span>
+        <div className="seg">
+          <button role="radio" aria-checked={!gridOn} className={!gridOn ? 'on' : ''} onClick={() => setGrid(false)}>
+            Sem
+          </button>
+          {GRID_STEPS.map((v) => {
+            const on = gridOn && gridStep === v
+            return (
+              <button key={v} role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => setGrid(true, v)}>
+                {fmtStep(v)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="seg-group" role="radiogroup" aria-label="Visual" title="Jeito de mostrar os objetos (como no Fusion)">
+        <Icon.Olho />
+        <span className="seg-label">Visual</span>
+        <div className="seg">
+          {VIEW_MODES.map((m) => (
+            <button
+              key={m.id}
+              role="radio"
+              aria-checked={viewMode === m.id}
+              className={viewMode === m.id ? 'on' : ''}
+              onClick={() => setViewMode(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button className="collapse" title="Recolher" aria-label="Recolher os ajustes" onClick={() => toggle(false)}>
+        <span className="chevron" aria-hidden="true">
+          ›
+        </span>
       </button>
     </div>
   )
 }
 
 const SHAPES: PartShape[] = ['block', 'sphere', 'cylinder', 'wedge']
-const SHAPE_ICON: Record<PartShape, string> = { block: '🟫', sphere: '⚪', cylinder: '🛢️', wedge: '📐' }
 
 export function FileMenu() {
   const input = useRef<HTMLInputElement>(null)
@@ -164,22 +239,25 @@ export function FileMenu() {
     <div className="toolbar file-menu">
       {notice?.kind === 'off' && (
         <span className="save-notice" title={notice.text}>
-          ⚠️ Não está salvando sozinho
+          <Icon.Aviso /> Não está salvando sozinho
         </span>
       )}
       {notice?.kind === 'backup' && (
         <button className="save-notice" title={notice.text} onClick={downloadBackup}>
-          ⚠️ Baixar cópia do mundo antigo
+          <Icon.Aviso /> Baixar cópia do mundo antigo
         </button>
       )}
-      <button title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
-        📄 Novo
+      <button className="tool" title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
+        <Icon.Novo />
+        Novo
       </button>
-      <button title="Abrir um mundo salvo no computador" onClick={() => input.current?.click()}>
-        📂 Abrir
+      <button className="tool" title="Abrir um mundo salvo no computador" onClick={() => input.current?.click()}>
+        <Icon.Abrir />
+        Abrir
       </button>
-      <button title="Baixar o mundo como arquivo" onClick={exportWorld}>
-        💾 Salvar
+      <button className="tool" title="Baixar o mundo como arquivo" onClick={exportWorld}>
+        <Icon.Salvar />
+        Salvar
       </button>
       <input
         ref={input}
@@ -210,23 +288,30 @@ export function Toolbox() {
   return (
     <aside className="panel toolbox">
       <h2>Caixa de ferramentas</h2>
-      <input
-        className="search"
-        type="search"
-        placeholder="🔍 Buscar (ex.: árvore)"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <label className="search">
+        <Icon.Buscar />
+        <input
+          type="search"
+          placeholder="Buscar (ex.: árvore)"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
       {!searching && (
         <div className="tabs">
           <button className={tab === 'parts' ? 'active' : ''} onClick={() => setTab('parts')}>
-            🧱 Parts
+            <Icon.Pecas />
+            Parts
           </button>
-          {CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => (
-            <button key={c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
-              {c.icon} {c.name}
-            </button>
-          ))}
+          {CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => {
+            const CatIcon = CATEGORY_ICONS[c.id]
+            return (
+              <button key={c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
+                {CatIcon ? <CatIcon /> : <span className="emoji">{c.icon}</span>}
+                {c.name}
+              </button>
+            )
+          })}
         </div>
       )}
       <div className="grid">
@@ -239,7 +324,7 @@ export function Toolbox() {
             onDragStart={(e) => e.dataTransfer.setData(DND_PART, shape)}
             onClick={() => addPart(shape)}
           >
-            <span className="thumb">{SHAPE_ICON[shape]}</span>
+            <span className="thumb">{SHAPE_ICONS[shape]()}</span>
             {PART_LABEL[shape]}
           </button>
         ))}
@@ -270,7 +355,10 @@ export function Properties() {
     return (
       <aside className="panel props">
         <h2>Propriedades</h2>
-        <p className="hint">Clique em um objeto para ver e mudar as propriedades dele.</p>
+        <div className="empty">
+          <img src={logo} alt="" width={72} height={72} />
+          <p className="hint">Clique em um objeto para ver e mudar as propriedades dele.</p>
+        </div>
       </aside>
     )
   }
@@ -324,15 +412,26 @@ export function Properties() {
       )}
       <label className="field check">
         <input type="checkbox" checked={obj.anchored} onChange={(e) => update(obj.id, { anchored: e.target.checked })} />
-        🔒 Travar (não deixa mover sem querer)
+        <Icon.Cadeado />
+        <span>
+          Travar <small>(não deixa mover sem querer)</small>
+        </span>
       </label>
       <div className="row">
         <button className={aligning ? 'active' : ''} title="Alinhar com outro objeto (L)" onClick={toggleAlign}>
-          📏 {aligning ? 'Parar de alinhar' : 'Alinhar (L)'}
+          <Icon.Regua />
+          {aligning ? 'Parar de alinhar' : 'Alinhar'}
+          <kbd>L</kbd>
         </button>
-        <button onClick={duplicateSelected}>Duplicar (Ctrl+D)</button>
-        <button className="danger" onClick={deleteSelected}>
-          Apagar (Del)
+        <button title="Duplicar (Ctrl+D)" onClick={duplicateSelected}>
+          <Icon.Duplicar />
+          Duplicar
+          <kbd>Ctrl+D</kbd>
+        </button>
+        <button className="danger" title="Apagar (Delete)" onClick={deleteSelected}>
+          <Icon.Lixeira />
+          Apagar
+          <kbd>Del</kbd>
         </button>
       </div>
     </aside>
@@ -347,5 +446,10 @@ export function Toast() {
     const t = setTimeout(() => showToast(null), 3500)
     return () => clearTimeout(t)
   }, [toast, showToast])
-  return toast ? <div className="toast">{toast}</div> : null
+  return toast ? (
+    <div className="toast" role="status">
+      <img src={logo} alt="" width={40} height={40} />
+      {toast}
+    </div>
+  ) : null
 }
