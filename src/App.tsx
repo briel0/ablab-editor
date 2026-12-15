@@ -8,7 +8,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">🧪 AbLab</span>
+        <span className="brand">🧪 AbLab3D</span>
         <Toolbar />
         <FileMenu />
       </header>

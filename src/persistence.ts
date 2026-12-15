@@ -121,7 +121,7 @@ export function exportWorld() {
 
 export function importWorld(file: File) {
   const s = useStore.getState()
-  if (file.size > 5_000_000) return s.showToast('Esse arquivo é grande demais para ser um mundo do AbLab.')
+  if (file.size > 5_000_000) return s.showToast('Esse arquivo é grande demais para ser um mundo do AbLab3D.')
   file
     .text()
     .then((text) => {
@@ -131,7 +131,7 @@ export function importWorld(file: File) {
       s.showToast(`Mundo aberto! (${world.order.length} objetos) — Ctrl+Z volta ao anterior.`)
       track('world_imported', { objects: world.order.length })
     })
-    .catch(() => s.showToast('Não consegui abrir esse arquivo. Ele é um mundo do AbLab (.json)?'))
+    .catch(() => s.showToast('Não consegui abrir esse arquivo. Ele é um mundo do AbLab3D (.json)?'))
 }
 
 export function newWorld() {
