@@ -37,4 +37,6 @@ e **📂 Abrir** carrega um.
 4. Com `npm run dev` rodando, abra http://localhost:5173/tools/thumbs.html
    para gerar as miniaturas e o `src/catalog/catalog.json`.
 
+Site: https://ablab-eight.vercel.app
+
 Créditos dos modelos em [`catalog/CREDITS.md`](catalog/CREDITS.md).
