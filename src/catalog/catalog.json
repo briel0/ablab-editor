@@ -1,0 +1,244 @@
+{
+ "categories": [
+  {
+   "id": "natureza",
+   "name": "Natureza",
+   "icon": "🌳"
+  },
+  {
+   "id": "casas",
+   "name": "Casas",
+   "icon": "🏠"
+  },
+  {
+   "id": "moveis",
+   "name": "Móveis",
+   "icon": "🛋️"
+  },
+  {
+   "id": "veiculos",
+   "name": "Veículos",
+   "icon": "🚗"
+  },
+  {
+   "id": "seres",
+   "name": "Pessoas e Animais",
+   "icon": "🐶"
+  },
+  {
+   "id": "objetos",
+   "name": "Objetos",
+   "icon": "📦"
+  }
+ ],
+ "models": [
+  {
+   "id": "arvore",
+   "name": "Árvore",
+   "category": "natureza",
+   "url": "/models/natureza/arvore.glb",
+   "thumb": "/thumbs/arvore.png",
+   "scale": 4,
+   "size": [
+    3.02,
+    6.83,
+    2.62
+   ]
+  },
+  {
+   "id": "carvalho",
+   "name": "Carvalho",
+   "category": "natureza",
+   "url": "/models/natureza/carvalho.glb",
+   "thumb": "/thumbs/carvalho.png",
+   "scale": 4,
+   "size": [
+    2.56,
+    4.9,
+    2.96
+   ]
+  },
+  {
+   "id": "pinheiro",
+   "name": "Pinheiro",
+   "category": "natureza",
+   "url": "/models/natureza/pinheiro.glb",
+   "thumb": "/thumbs/pinheiro.png",
+   "scale": 4,
+   "size": [
+    1.55,
+    6.12,
+    1.57
+   ]
+  },
+  {
+   "id": "coqueiro",
+   "name": "Coqueiro",
+   "category": "natureza",
+   "url": "/models/natureza/coqueiro.glb",
+   "thumb": "/thumbs/coqueiro.png",
+   "scale": 4,
+   "size": [
+    4.14,
+    5.42,
+    4.14
+   ]
+  },
+  {
+   "id": "arvore-outono",
+   "name": "Árvore de outono",
+   "category": "natureza",
+   "url": "/models/natureza/arvore-outono.glb",
+   "thumb": "/thumbs/arvore-outono.png",
+   "scale": 4,
+   "size": [
+    3.02,
+    4.6,
+    2.62
+   ]
+  },
+  {
+   "id": "pedra",
+   "name": "Pedra",
+   "category": "natureza",
+   "url": "/models/natureza/pedra.glb",
+   "thumb": "/thumbs/pedra.png",
+   "scale": 4,
+   "size": [
+    3.14,
+    1.04,
+    4.06
+   ]
+  },
+  {
+   "id": "flores",
+   "name": "Flores",
+   "category": "natureza",
+   "url": "/models/natureza/flores.glb",
+   "thumb": "/thumbs/flores.png",
+   "scale": 4,
+   "size": [
+    0.64,
+    1.17,
+    0.72
+   ]
+  },
+  {
+   "id": "cogumelo",
+   "name": "Cogumelo",
+   "category": "natureza",
+   "url": "/models/natureza/cogumelo.glb",
+   "thumb": "/thumbs/cogumelo.png",
+   "scale": 4,
+   "size": [
+    0.7,
+    0.81,
+    0.8
+   ]
+  },
+  {
+   "id": "arbusto",
+   "name": "Arbusto",
+   "category": "natureza",
+   "url": "/models/natureza/arbusto.glb",
+   "thumb": "/thumbs/arbusto.png",
+   "scale": 4,
+   "size": [
+    1.58,
+    0.98,
+    1.58
+   ]
+  },
+  {
+   "id": "tronco",
+   "name": "Tronco",
+   "category": "natureza",
+   "url": "/models/natureza/tronco.glb",
+   "thumb": "/thumbs/tronco.png",
+   "scale": 4,
+   "size": [
+    0.94,
+    0.69,
+    2.84
+   ]
+  },
+  {
+   "id": "cacto",
+   "name": "Cacto",
+   "category": "natureza",
+   "url": "/models/natureza/cacto.glb",
+   "thumb": "/thumbs/cacto.png",
+   "scale": 4,
+   "size": [
+    1.58,
+    3,
+    1.36
+   ]
+  },
+  {
+   "id": "fogueira",
+   "name": "Fogueira",
+   "category": "natureza",
+   "url": "/models/natureza/fogueira.glb",
+   "thumb": "/thumbs/fogueira.png",
+   "scale": 4,
+   "size": [
+    2.16,
+    0.31,
+    2.06
+   ]
+  },
+  {
+   "id": "barraca",
+   "name": "Barraca",
+   "category": "objetos",
+   "url": "/models/objetos/barraca.glb",
+   "thumb": "/thumbs/barraca.png",
+   "scale": 4,
+   "size": [
+    3.5,
+    2.24,
+    2.67
+   ]
+  },
+  {
+   "id": "cerca",
+   "name": "Cerca",
+   "category": "objetos",
+   "url": "/models/objetos/cerca.glb",
+   "thumb": "/thumbs/cerca.png",
+   "scale": 4,
+   "size": [
+    4,
+    1.38,
+    0.28
+   ]
+  },
+  {
+   "id": "placa",
+   "name": "Placa",
+   "category": "objetos",
+   "url": "/models/objetos/placa.glb",
+   "thumb": "/thumbs/placa.png",
+   "scale": 4,
+   "size": [
+    1.2,
+    1.64,
+    0.28
+   ]
+  },
+  {
+   "id": "ponte",
+   "name": "Ponte",
+   "category": "objetos",
+   "url": "/models/objetos/ponte.glb",
+   "thumb": "/thumbs/ponte.png",
+   "scale": 4,
+   "size": [
+    4.16,
+    1.6,
+    4.16
+   ]
+  }
+ ]
+}

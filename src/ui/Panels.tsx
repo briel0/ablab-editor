@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import type { PartShape, Tool } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
-import { DND_PART } from '../scene/Viewport'
-import { addPart, deleteSelected, duplicateSelected } from '../actions'
+import { DND_MODEL, DND_PART } from '../scene/Viewport'
+import { addModel, addPart, deleteSelected, duplicateSelected } from '../actions'
+import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
 import { exportWorld, importWorld, newWorld } from '../persistence'
-import type { Vec3 } from '../store'
+import type { SceneObject, Vec3 } from '../store'
 
 const num = (n: number, digits = 2) =>
   (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
@@ -24,6 +25,10 @@ function Numbers({ label, v, unit = '', digits = 2 }: { label: string; v: Vec3; 
       </div>
     </div>
   )
+}
+function sizeOf(o: SceneObject): Vec3 {
+  const base = o.kind === 'model' ? (MODEL_BY_ID.get(o.modelId ?? '')?.size ?? [1, 1, 1]) : [1, 1, 1]
+  return [base[0] * o.scale[0], base[1] * o.scale[1], base[2] * o.scale[2]]
 }
 const toDeg = (v: Vec3): Vec3 => v.map((r) => (r * 180) / Math.PI) as Vec3
 
@@ -109,12 +114,40 @@ export function FileMenu() {
 }
 
 export function Toolbox() {
+  const [tab, setTab] = useState<string>('parts')
+  const [query, setQuery] = useState('')
+  const searching = query.trim().length > 0
+  const models = searching ? searchModels(query) : MODELS.filter((m) => m.category === tab)
+  const showParts = searching
+    ? SHAPES.filter((s) => PART_LABEL[s].toLowerCase().includes(query.trim().toLowerCase()))
+    : tab === 'parts'
+      ? SHAPES
+      : []
+
   return (
     <aside className="panel toolbox">
       <h2>Caixa de ferramentas</h2>
-      <h3>Parts</h3>
+      <input
+        className="search"
+        type="search"
+        placeholder="🔍 Buscar (ex.: árvore)"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {!searching && (
+        <div className="tabs">
+          <button className={tab === 'parts' ? 'active' : ''} onClick={() => setTab('parts')}>
+            🧱 Parts
+          </button>
+          {CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => (
+            <button key={c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
+              {c.icon} {c.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid">
-        {SHAPES.map((shape) => (
+        {showParts.map((shape) => (
           <button
             key={shape}
             className="item"
@@ -127,8 +160,21 @@ export function Toolbox() {
             {PART_LABEL[shape]}
           </button>
         ))}
+        {models.map((m) => (
+          <button
+            key={m.id}
+            className="item"
+            draggable
+            title="Clique ou arraste para o mundo"
+            onDragStart={(e) => e.dataTransfer.setData(DND_MODEL, m.id)}
+            onClick={() => addModel(m.id)}
+          >
+            <img className="thumb-img" src={m.thumb} alt="" loading="lazy" draggable={false} />
+            {m.name}
+          </button>
+        ))}
       </div>
-      <p className="hint">Modelos prontos chegam em breve!</p>
+      {searching && !models.length && !showParts.length && <p className="hint">Nada encontrado com esse nome.</p>}
     </aside>
   )
 }
@@ -159,7 +205,7 @@ export function Properties() {
       </label>
       <Numbers label="Posição" v={obj.position} />
       <Numbers label="Rotação" v={toDeg(obj.rotation)} unit="°" digits={0} />
-      {obj.kind === 'part' && <Numbers label="Tamanho" v={obj.scale} />}
+      <Numbers label="Tamanho" v={sizeOf(obj)} />
       {obj.kind === 'part' && (
         <div className="field">
           Cor

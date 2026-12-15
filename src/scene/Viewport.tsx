@@ -4,7 +4,7 @@ import type { Mesh } from 'three'
 import { BASEPLATE_SIZE, DPR } from '../config'
 import { useStore } from '../store'
 import type { PartShape } from '../store'
-import { addPart } from '../actions'
+import { addModel, addPart } from '../actions'
 import { gizmoHovered, sceneApi } from './sceneApi'
 import { FOV_DEG, StudioCamera } from './StudioCamera'
 import { setReadoutElement } from './readout'
@@ -12,6 +12,7 @@ import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
 
 export const DND_PART = 'application/x-ablab-part'
+export const DND_MODEL = 'application/x-ablab-model'
 
 function SceneBridge() {
   const { camera, scene, gl, invalidate } = useThree()
@@ -48,11 +49,13 @@ export function Viewport() {
     <div
       className="viewport-inner"
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes(DND_PART)) e.preventDefault()
+        if (e.dataTransfer.types.includes(DND_PART) || e.dataTransfer.types.includes(DND_MODEL)) e.preventDefault()
       }}
       onDrop={(e) => {
         const shape = e.dataTransfer.getData(DND_PART) as PartShape
         if (shape) addPart(shape, e.clientX, e.clientY)
+        const model = e.dataTransfer.getData(DND_MODEL)
+        if (model) addModel(model, e.clientX, e.clientY)
       }}
     >
       <Canvas

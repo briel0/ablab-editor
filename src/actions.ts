@@ -2,6 +2,7 @@ import { Vector2, Vector3 } from 'three'
 import { useStore } from './store'
 import type { PartShape, Vec3 } from './store'
 import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
+import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
 
 const CENTER = new Vector2(0, 0)
@@ -27,6 +28,26 @@ export function addPart(shape: PartShape, clientX?: number, clientY?: number) {
     position,
     rotation: [0, 0, 0],
     scale: [...scale],
+    anchored: false,
+  })
+}
+
+/** Adds a catalog model where the screen point (or screen center) hits the world. */
+export function addModel(modelId: string, clientX?: number, clientY?: number) {
+  const info = MODEL_BY_ID.get(modelId)
+  if (!info) return
+  const point = clientX !== undefined && clientY !== undefined ? ndcFromClient(clientX, clientY) : CENTER
+  const hit = point ? raycastWorld(point) : null
+  half.set(info.size[0] / 2, info.size[1] / 2, info.size[2] / 2)
+  const position: Vec3 = hit ? restingPosition(hit, half.y, half, stepOf()) : [0, half.y, 0]
+  useStore.getState().add({
+    kind: 'model',
+    modelId,
+    name: info.name,
+    color: '#ffffff',
+    position,
+    rotation: [0, 0, 0],
+    scale: [1, 1, 1],
     anchored: false,
   })
 }

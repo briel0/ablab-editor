@@ -1,0 +1,32 @@
+{
+  "$comment": "Source of truth for the toolbox. Edit this, then run `npm run catalog:import -- <packs dir>` and open /tools/thumbs.html in the dev server.",
+  "categories": [
+    { "id": "natureza", "name": "Natureza", "icon": "🌳" },
+    { "id": "casas", "name": "Casas", "icon": "🏠" },
+    { "id": "moveis", "name": "Móveis", "icon": "🛋️" },
+    { "id": "veiculos", "name": "Veículos", "icon": "🚗" },
+    { "id": "seres", "name": "Pessoas e Animais", "icon": "🐶" },
+    { "id": "objetos", "name": "Objetos", "icon": "📦" }
+  ],
+  "packs": {
+    "nature-kit": { "dir": "nature-kit/Models/GLTF format", "scale": 4 }
+  },
+  "models": [
+    { "id": "arvore", "name": "Árvore", "category": "natureza", "pack": "nature-kit", "file": "tree_default" },
+    { "id": "carvalho", "name": "Carvalho", "category": "natureza", "pack": "nature-kit", "file": "tree_oak" },
+    { "id": "pinheiro", "name": "Pinheiro", "category": "natureza", "pack": "nature-kit", "file": "tree_pineTallA" },
+    { "id": "coqueiro", "name": "Coqueiro", "category": "natureza", "pack": "nature-kit", "file": "tree_palmTall" },
+    { "id": "arvore-outono", "name": "Árvore de outono", "category": "natureza", "pack": "nature-kit", "file": "tree_fat_fall" },
+    { "id": "pedra", "name": "Pedra", "category": "natureza", "pack": "nature-kit", "file": "rock_largeA" },
+    { "id": "flores", "name": "Flores", "category": "natureza", "pack": "nature-kit", "file": "flower_redA" },
+    { "id": "cogumelo", "name": "Cogumelo", "category": "natureza", "pack": "nature-kit", "file": "mushroom_red" },
+    { "id": "arbusto", "name": "Arbusto", "category": "natureza", "pack": "nature-kit", "file": "plant_bush" },
+    { "id": "tronco", "name": "Tronco", "category": "natureza", "pack": "nature-kit", "file": "log" },
+    { "id": "cacto", "name": "Cacto", "category": "natureza", "pack": "nature-kit", "file": "cactus_tall" },
+    { "id": "fogueira", "name": "Fogueira", "category": "natureza", "pack": "nature-kit", "file": "campfire_stones" },
+    { "id": "barraca", "name": "Barraca", "category": "objetos", "pack": "nature-kit", "file": "tent_detailedOpen" },
+    { "id": "cerca", "name": "Cerca", "category": "objetos", "pack": "nature-kit", "file": "fence_simple" },
+    { "id": "placa", "name": "Placa", "category": "objetos", "pack": "nature-kit", "file": "sign" },
+    { "id": "ponte", "name": "Ponte", "category": "objetos", "pack": "nature-kit", "file": "bridge_wood" }
+  ]
+}

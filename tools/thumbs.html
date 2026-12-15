@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AbLab · gerar catálogo</title>
+    <style>
+      body { font: 14px system-ui; background: #1e1f24; color: #eee; padding: 16px; }
+      #grid { display: flex; flex-wrap: wrap; gap: 8px; }
+      figure { margin: 0; width: 128px; text-align: center; font-size: 12px; }
+      img { width: 128px; height: 128px; background: #2b2d33; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Gerar catálogo</h1>
+    <p id="status">Gerando…</p>
+    <div id="grid"></div>
+    <script type="module" src="./thumbs.ts"></script>
+  </body>
+</html>

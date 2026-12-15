@@ -3,6 +3,7 @@ import { useStore } from './store'
 import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
+import { MODEL_BY_ID } from './catalog/catalog'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
 // shape changes, so files kids saved keep opening.
@@ -45,7 +46,7 @@ export function parseWorld(data: unknown): { objects: Record<string, SceneObject
     const id = typeof o.id === 'string' && o.id.length <= 64 ? o.id : Math.random().toString(36).slice(2)
     if (objects[id]) continue
     if (o.kind === 'part' && !SHAPES.includes(o.shape as PartShape)) continue
-    if (o.kind !== 'part' && !(o.kind === 'model' && typeof o.modelId === 'string')) continue
+    if (o.kind !== 'part' && !(o.kind === 'model' && typeof o.modelId === 'string' && MODEL_BY_ID.has(o.modelId))) continue
     const scale = vec(o.scale, [1, 1, 1]).map((s) => Math.min(Math.max(s, 0.05), 512)) as Vec3
     objects[id] = {
       id,

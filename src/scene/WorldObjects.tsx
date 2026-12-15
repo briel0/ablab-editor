@@ -1,9 +1,11 @@
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useShallow } from 'zustand/react/shallow'
 import { Vector3 } from 'three'
-import type { Group } from 'three'
+import type { Group, Object3D } from 'three'
+import { MODEL_BY_ID } from '../catalog/catalog'
+import { instantiateModel } from './models'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
 import { captureStart, hideReadout, showReadout } from './readout'
@@ -91,6 +93,37 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       {obj.kind === 'part' && obj.shape && (
         <mesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
       )}
+      {obj.kind === 'model' && obj.modelId && <ModelView modelId={obj.modelId} holder={ref} />}
     </group>
   )
 })
+
+const placeholderMat = materialFor('#c9ccd3')
+
+// Loads the catalog model on demand; shows a light box of the right size
+// meanwhile so placement, selection and handles work right away.
+function ModelView({ modelId, holder }: { modelId: string; holder: React.RefObject<Group | null> }) {
+  const [model, setModel] = useState<Object3D | null>(null)
+  const invalidate = useThree((s) => s.invalidate)
+  const info = MODEL_BY_ID.get(modelId)
+
+  useEffect(() => {
+    if (holder.current && info) holder.current.userData.baseSize = new Vector3(...info.size)
+  }, [holder, info])
+
+  useEffect(() => {
+    let alive = true
+    instantiateModel(modelId)
+      .then((m) => alive && setModel(m))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [modelId])
+
+  useEffect(() => invalidate(), [model, invalidate])
+
+  if (model) return <primitive object={model} />
+  if (!info) return null
+  return <mesh geometry={PART_GEOMETRY.block} material={placeholderMat} scale={info.size} />
+}

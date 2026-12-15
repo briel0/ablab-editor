@@ -85,3 +85,10 @@ button, input, select { font: inherit; color: inherit; }
 .xyz { display: flex; gap: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
 
 .file-menu { margin-left: auto; }
+
+.search { width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; margin-bottom: 8px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.tabs button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.toolbox .item { font-size: 12px; text-align: center; }
+.thumb-img { width: 64px; height: 64px; object-fit: contain; pointer-events: none; }
