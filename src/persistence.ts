@@ -3,7 +3,6 @@ import { useStore } from './store'
 import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
-import { MODEL_BY_ID } from './catalog/catalog'
 import { validUnitPoints } from './scene/sketchGeometry'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
@@ -34,26 +33,45 @@ const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 const vec = (v: unknown, fallback: Vec3): Vec3 =>
   Array.isArray(v) && v.length === 3 && v.every(isNum) ? [v[0], v[1], v[2]] : fallback
 
-/** Validates untrusted JSON (a file a kid picked) into a world, or null. */
-export function parseWorld(data: unknown): { objects: Record<string, SceneObject>; order: string[] } | null {
+const ID = /^[a-z0-9_-]{1,64}$/i
+const freshId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+
+export interface ParsedWorld {
+  objects: Record<string, SceneObject>
+  order: string[]
+  /** Entries that could not be read and were left out. */
+  dropped: number
+}
+
+/** Validates untrusted JSON (a file a kid picked, or the autosave) into a world, or null. */
+export function parseWorld(data: unknown): ParsedWorld | null {
   if (!data || typeof data !== 'object') return null
   const f = data as Partial<WorldFile>
   if (f.app !== 'ablab' || !isNum(f.version) || f.version > VERSION || !Array.isArray(f.objects)) return null
   const objects: Record<string, SceneObject> = {}
   const order: string[] = []
+  let dropped = Math.max(0, f.objects.length - MAX_OBJECTS)
   for (const raw of f.objects.slice(0, MAX_OBJECTS)) {
-    if (!raw || typeof raw !== 'object') continue
+    if (!raw || typeof raw !== 'object') {
+      dropped++
+      continue
+    }
     const o = raw as Partial<SceneObject>
-    const id = typeof o.id === 'string' && o.id.length <= 64 ? o.id : Math.random().toString(36).slice(2)
-    if (objects[id]) continue
+    // Odd or repeated ids get a new one instead of losing the object.
+    const id = typeof o.id === 'string' && ID.test(o.id) && !(o.id in objects) ? o.id : freshId()
     const sketch = o.kind === 'part' && o.shape === 'sketch'
-    if (sketch && !validUnitPoints(o.points)) continue
-    if (o.kind === 'part' && !sketch && !SHAPES.includes(o.shape as PartShape)) continue
-    if (o.kind !== 'part' && !(o.kind === 'model' && typeof o.modelId === 'string' && MODEL_BY_ID.has(o.modelId))) continue
+    const okPart = o.kind === 'part' && (sketch ? validUnitPoints(o.points) : SHAPES.includes(o.shape as PartShape))
+    // Models missing from the catalog are kept (shown as a box) so a catalog
+    // change never deletes them from a kid's world.
+    const okModel = o.kind === 'model' && typeof o.modelId === 'string' && ID.test(o.modelId)
+    if (!okPart && !okModel) {
+      dropped++
+      continue
+    }
     const scale = vec(o.scale, [1, 1, 1]).map((s) => Math.min(Math.max(s, 0.05), 512)) as Vec3
     objects[id] = {
       id,
-      kind: o.kind,
+      kind: o.kind!,
       shape: o.kind === 'part' ? o.shape : undefined,
       modelId: o.kind === 'model' ? o.modelId : undefined,
       points: sketch ? o.points!.map(([x, z]) => [x, z] as [number, number]) : undefined,
@@ -66,17 +84,28 @@ export function parseWorld(data: unknown): { objects: Record<string, SceneObject
     }
     order.push(id)
   }
-  return { objects, order }
+  return { objects, order, dropped }
 }
 
 // ---- autosave to IndexedDB ----
+//
+// Rule: never write over a saved world this tab did not fully read.
+//  - read error            -> no autosave this session
+//  - unreadable or partial -> keep the original under BACKUP_KEY first
+//  - another tab is open   -> only the first tab saves (Web Locks)
+
+const BACKUP_KEY = 'ablab:world:backup'
+const LOCK = 'ablab:world'
 
 let timer: ReturnType<typeof setTimeout> | undefined
-let ready = false
+let saving = false // autosave on
+let dirty = false // world changed in this tab since it was loaded
+let loading = false
 
 async function saveNow() {
   clearTimeout(timer)
   timer = undefined
+  if (!saving) return
   try {
     await set(DB_KEY, toFile())
   } catch {
@@ -84,17 +113,63 @@ async function saveNow() {
   }
 }
 
+const OTHER_TAB =
+  'O AbLab3D já está aberto em outra aba. Esta aba não salva sozinha: use 💾 Salvar ou feche uma das abas.'
+const READ_FAILED =
+  'Não consegui abrir o mundo salvo neste navegador. O que você fizer agora não é salvo sozinho: use 💾 Salvar.'
+
+/** Holds the world lock for the life of the tab. false = another tab has it. */
+function tryLock(): Promise<boolean> {
+  const locks = navigator.locks
+  if (!locks) return Promise.resolve(true) // old browser: behave as before
+  return new Promise((resolve) => {
+    locks
+      .request(LOCK, { ifAvailable: true }, (lock) => {
+        resolve(!!lock)
+        return lock ? new Promise<void>(() => {}) : undefined
+      })
+      .catch(() => resolve(true))
+  })
+}
+
+/** Reads the saved world into the store. false = could not read it. */
+async function loadSaved(): Promise<boolean> {
+  let raw: unknown
+  try {
+    raw = await get(DB_KEY)
+  } catch {
+    return false
+  }
+  if (raw === undefined) return true
+  const world = parseWorld(raw)
+  if (!world || world.dropped) {
+    // Keep the original before anything can write over it.
+    try {
+      await set(BACKUP_KEY, raw)
+    } catch {
+      return false
+    }
+    useStore.getState().setSaveNotice({
+      kind: 'backup',
+      text: world
+        ? `${world.dropped} coisa(s) do seu mundo não puderam ser abertas. Guardei uma cópia do mundo antigo.`
+        : 'Seu mundo salvo foi feito numa versão diferente do AbLab3D. Guardei uma cópia dele.',
+    })
+  }
+  if (world?.order.length) {
+    loading = true
+    useStore.getState().loadWorld({ objects: world.objects, order: world.order })
+    loading = false
+  }
+  return true
+}
+
 /** Loads the last world, then saves after every change. Call once at startup. */
 export async function startAutosave() {
-  try {
-    const world = parseWorld(await get(DB_KEY))
-    if (world && world.order.length) useStore.getState().loadWorld(world)
-  } catch {
-    // ignore: start with an empty world
-  }
-  ready = true
   useStore.subscribe((s, prev) => {
-    if (!ready || (s.objects === prev.objects && s.order === prev.order)) return
+    if (loading || (s.objects === prev.objects && s.order === prev.order)) return
+    dirty = true
+    if (!saving) return
     clearTimeout(timer)
     timer = setTimeout(saveNow, SAVE_DELAY_MS)
   })
@@ -102,20 +177,53 @@ export async function startAutosave() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && timer) void saveNow()
   })
+
+  const owner = await tryLock()
+  const read = await loadSaved()
+  const st = useStore.getState()
+  if (!read) return st.setSaveNotice({ kind: 'off', text: READ_FAILED })
+  if (owner) {
+    saving = true
+    return
+  }
+  st.setSaveNotice({ kind: 'off', text: OTHER_TAB })
+  // When the other tab closes, take over, but only if nothing was changed
+  // here (otherwise saving this tab would drop the other tab's work).
+  // If it can't take over, it lets the lock go so a new tab can save.
+  void navigator.locks.request(LOCK, async () => {
+    if (dirty || !(await loadSaved())) return
+    saving = true
+    if (useStore.getState().saveNotice?.text === OTHER_TAB) useStore.getState().setSaveNotice(null)
+    return new Promise<void>(() => {})
+  })
+}
+
+/** Downloads the copy kept aside when an old world couldn't be fully opened. */
+export async function downloadBackup() {
+  try {
+    const raw = await get(BACKUP_KEY)
+    if (raw !== undefined) download(JSON.stringify(raw, null, 1), 'mundo-antigo-ablab')
+  } catch {
+    useStore.getState().showToast('Não consegui pegar a cópia do mundo antigo.')
+  }
 }
 
 // ---- file buttons ----
 
-export function exportWorld() {
-  const blob = new Blob([JSON.stringify(toFile(), null, 1)], { type: 'application/json' })
+function download(json: string, baseName: string) {
+  const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   const d = new Date()
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   a.href = url
-  a.download = `meu-mundo-ablab-${stamp}.json`
+  a.download = `${baseName}-${stamp}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function exportWorld() {
+  download(JSON.stringify(toFile(), null, 1), 'meu-mundo-ablab')
   track('world_exported', { objects: useStore.getState().order.length })
 }
 
@@ -127,8 +235,9 @@ export function importWorld(file: File) {
     .then((text) => {
       const world = parseWorld(JSON.parse(text))
       if (!world) throw new Error('invalid')
-      s.replaceWorld(world)
-      s.showToast(`Mundo aberto! (${world.order.length} objetos) — Ctrl+Z volta ao anterior.`)
+      s.replaceWorld({ objects: world.objects, order: world.order })
+      const skipped = world.dropped ? ` ${world.dropped} coisa(s) não puderam ser abertas.` : ''
+      s.showToast(`Mundo aberto! (${world.order.length} objetos)${skipped} Ctrl+Z volta ao anterior.`)
       track('world_imported', { objects: world.order.length })
     })
     .catch(() => s.showToast('Não consegui abrir esse arquivo. Ele é um mundo do AbLab3D (.json)?'))

@@ -29,6 +29,12 @@ interface World {
 
 const HISTORY_LIMIT = 100
 
+/** 'off': autosave is off this session; 'backup': a copy of the old world was kept. */
+export interface SaveNotice {
+  kind: 'off' | 'backup'
+  text: string
+}
+
 interface State extends World {
   selectedId: string | null
   /** Align mode (L): null = off; refId null = waiting for the guide object. */
@@ -40,6 +46,8 @@ interface State extends World {
   past: World[]
   future: World[]
   toast: string | null
+  /** Lasting warning about saving (not saving, or an old world was kept aside). */
+  saveNotice: SaveNotice | null
 
   add: (obj: Omit<SceneObject, 'id'>) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
@@ -54,6 +62,7 @@ interface State extends World {
   /** Like loadWorld, but undoable (Ctrl+Z brings the old world back). */
   replaceWorld: (world: World) => void
   showToast: (msg: string | null) => void
+  setSaveNotice: (notice: SaveNotice | null) => void
 }
 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -85,6 +94,7 @@ export const useStore = create<State>((set, get) => ({
   past: [],
   future: [],
   toast: null,
+  saveNotice: null,
 
   add: (obj) => {
     const s = get()
@@ -157,4 +167,5 @@ export const useStore = create<State>((set, get) => ({
   replaceWorld: (world) => set((s) => ({ ...snapshot(s), ...world, selectedId: null, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
+  setSaveNotice: (saveNotice) => set({ saveNotice }),
 }))

@@ -90,6 +90,8 @@ button, input, select { font: inherit; color: inherit; }
 .unit { color: var(--muted); font-size: 12px; }
 
 .file-menu { margin-left: auto; }
+.save-notice { background: #6b4a12 !important; border: 1px solid #e0a03d; color: #ffe2a8; border-radius: 6px; padding: 4px 8px; font-size: 12px; white-space: nowrap; cursor: help; }
+button.save-notice { cursor: pointer; }
 
 .search { width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; margin-bottom: 8px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }

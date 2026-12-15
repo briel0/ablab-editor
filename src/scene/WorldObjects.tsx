@@ -128,6 +128,7 @@ function ModelView({ modelId, holder }: { modelId: string; holder: React.RefObje
   useEffect(() => invalidate(), [model, invalidate])
 
   if (model) return <primitive object={model} />
-  if (!info) return null
+  // Not in the catalog (anymore): a plain box keeps it visible and selectable.
+  if (!info) return <mesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
   return <mesh geometry={PART_GEOMETRY.block} material={placeholderMat} scale={info.size} />
 }

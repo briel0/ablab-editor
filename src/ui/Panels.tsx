@@ -5,7 +5,7 @@ import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
-import { exportWorld, importWorld, newWorld } from '../persistence'
+import { downloadBackup, exportWorld, importWorld, newWorld } from '../persistence'
 import type { SceneObject, Vec3 } from '../store'
 
 const num = (n: number, digits = 2) =>
@@ -149,8 +149,19 @@ const SHAPE_ICON: Record<PartShape, string> = { block: '🟫', sphere: '⚪', cy
 export function FileMenu() {
   const input = useRef<HTMLInputElement>(null)
   const empty = useStore((s) => s.order.length === 0)
+  const notice = useStore((s) => s.saveNotice)
   return (
     <div className="toolbar file-menu">
+      {notice?.kind === 'off' && (
+        <span className="save-notice" title={notice.text}>
+          ⚠️ Não está salvando sozinho
+        </span>
+      )}
+      {notice?.kind === 'backup' && (
+        <button className="save-notice" title={notice.text} onClick={downloadBackup}>
+          ⚠️ Baixar cópia do mundo antigo
+        </button>
+      )}
       <button title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
         📄 Novo
       </button>
