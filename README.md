@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# 🧪 AbLab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Editor 3D no navegador inspirado na caixa de ferramentas do Roblox Studio,
+feito para crianças de 9 a 12 anos montarem mundos com modelos prontos e
+peças básicas. Prioridade máxima: rodar bem em PC fraco de escola.
 
-Currently, two official plugins are available:
+## Rodar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # gera dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Controles
+
+| Ação | Como |
+|---|---|
+| Olhar em volta | botão direito + arrastar |
+| Mover a câmera de lado | roda apertada + arrastar |
+| Zoom | roda do mouse |
+| Andar / subir e descer | W A S D / Q E |
+| Focar no selecionado | F |
+| Ferramentas | 1 Selecionar · 2 Mover · 3 Girar · 4 Escalar |
+| Duplicar / apagar | Ctrl+D / Delete |
+| Desfazer / refazer | Ctrl+Z / Ctrl+Y |
+
+O mundo é salvo sozinho no navegador; **💾 Salvar** baixa um arquivo `.json`
+e **📂 Abrir** carrega um.
+
+## Adicionar modelos ao catálogo
+
+1. Baixe um pacote CC0 (ex.: kenney.nl) e extraia numa pasta fora do projeto.
+2. Adicione o pacote em `packs` e os modelos em `models` no
+   `catalog/selection.json`.
+3. `npm run catalog:import -- <pasta com os pacotes extraídos>`
+4. Com `npm run dev` rodando, abra http://localhost:5173/tools/thumbs.html
+   para gerar as miniaturas e o `src/catalog/catalog.json`.
+
+Créditos dos modelos em [`catalog/CREDITS.md`](catalog/CREDITS.md).
