@@ -11,7 +11,7 @@ export default function App() {
       <header className="topbar">
         <span className="brand">
           <img src={logo} alt="" width={36} height={36} />
-          AbLab<b>3D</b>
+          <span className="brand-name">AbLab<sup>3D</sup></span>
         </span>
         <Toolbar />
         <FileMenu />
