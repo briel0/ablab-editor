@@ -6,7 +6,7 @@ import { deleteSelected, duplicateSelected, toggleAlign } from './actions'
 const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale', '5': 'sketch' }
 
 const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+  t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
 
 export function useShortcuts() {
   useEffect(() => {

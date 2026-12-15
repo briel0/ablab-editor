@@ -17,7 +17,7 @@ export const FOV_DEG = 70
 const MOVE_KEYS = new Set(['w', 'a', 's', 'd', 'q', 'e'])
 
 const isTyping = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+  t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
 
 export function StudioCamera() {
   const camera = useThree((s) => s.camera)
