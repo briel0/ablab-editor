@@ -28,6 +28,9 @@ function SceneBridge() {
 
 function Baseplate() {
   const ref = useRef<Mesh>(null)
+  // The drawn grid matches the snap step (one cell = one step); hidden when off.
+  const gridOn = useStore((s) => s.gridOn)
+  const gridStep = useStore((s) => s.gridStep)
   useEffect(() => {
     sceneApi.ground = ref.current
   }, [])
@@ -37,11 +40,14 @@ function Baseplate() {
         <planeGeometry args={[BASEPLATE_SIZE, BASEPLATE_SIZE]} />
         <meshLambertMaterial color="#5b9e4a" />
       </mesh>
-      <gridHelper
-        args={[BASEPLATE_SIZE, BASEPLATE_SIZE / 2, '#4a8a3a', '#4f9340']}
-        position-y={0.01}
-        raycast={() => null}
-      />
+      {gridOn && (
+        <gridHelper
+          key={gridStep}
+          args={[BASEPLATE_SIZE, Math.round(BASEPLATE_SIZE / gridStep), '#4a8a3a', '#4f9340']}
+          position-y={0.01}
+          raycast={() => null}
+        />
+      )}
     </>
   )
 }
