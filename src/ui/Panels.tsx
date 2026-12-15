@@ -41,7 +41,6 @@ export function Toolbar() {
   const setGrid = useStore((s) => s.setGrid)
   const canUndo = useStore((s) => s.past.length > 0)
   const canRedo = useStore((s) => s.future.length > 0)
-  const cameraMode = useStore((s) => s.cameraMode)
   return (
     <div className="toolbar">
       {TOOLS.map((t) => (
@@ -71,13 +70,6 @@ export function Toolbar() {
       </button>
       <button disabled={!canRedo} title="Refazer (Ctrl+Y)" onClick={() => useStore.getState().redo()}>
         ↷
-      </button>
-      <span className="sep" />
-      <button
-        title="Muda o que o botão direito do mouse faz com a câmera"
-        onClick={() => useStore.getState().setCameraMode(cameraMode === 'studio' ? 'orbit' : 'studio')}
-      >
-        🎥 Câmera: {cameraMode === 'studio' ? 'Studio (olhar em volta)' : 'Órbita (girar em volta)'}
       </button>
     </div>
   )
