@@ -11,32 +11,17 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 ## Agora
 
-1. **Tamanho do JS inicial** (353,5 KB > 350 KB): já estava em 352,5 KB antes
-   da aula 1. Investigar o que pesa no bundle antes de subir o teto ou cortar
-   algo.
+1. **"Com arestas" estoura o orçamento** (medido em 16/12/2026)
+   - Cria uma linha de contorno por pedaço de cada objeto: dobra os draw calls
+     (384 → 766 no mundo de estresse) e as casas novas têm muitas arestas.
+   - Mesmo no PC dev sem limitar CPU: p95 52 ms e pior quadro 147 ms (o
+     Normal fica em 22 / 39 ms). Ver "Medições".
+   - Ideias, a medir: juntar as linhas de todos os objetos iguais; contorno
+     só no objeto selecionado; esconder arestas de objetos longe da câmera.
 
-2. **Catálogo novo** (aula 1, 16/12/2026). Pedidos:
-   - "Arbusto grandão"
-   - "Aba de animais"
-   - "Mais variedade"
-   - "Casa, janela, geladeira, coisas de dentro da casa (Aba de construções)"
-   - "Pessoas, bonecos (personalização)": por enquanto só os modelos;
-     personalizar boneco fica em **Depois**.
-   - "Árvore com neve"
-   - Fonte: pacotes CC0 do Kenney e do Quaternius, sempre pelo script do
-     pipeline (`npm run catalog:import`), nunca editando o índice à mão.
-   - Hoje há 16 modelos; a meta da v1 é ~60.
-   - Cada modelo: ≤ 200 KB e ≤ 3 mil triângulos.
-   - Abas decididas (16/12/2026): Natureza, Construções (casa + coisas de
-     dentro), Animais, Pessoas, Veículos, Objetos (+ Parts). "Casas" e
-     "Móveis" viram "Construções"; "Pessoas e Animais" se separa em duas.
-     Hoje só Natureza (12) e Objetos (4) têm modelos.
-   - Meta: ~10 modelos por aba.
-   - "Arbusto grandão": já existe um Arbusto. Ver se a criança só não sabia
-     usar o Escalar; talvez baste um arbusto maior *e* mostrar o Escalar.
-   - **Ao terminar: medir de novo** no mundo de estresse (que usa todos os
-     modelos do catálogo), também no modo "Com arestas". Se passar de 400 draw
-     calls, ver "Otimizações possíveis".
+2. **Tamanho do JS inicial** (355,4 KB > 350 KB): já estava em 352,5 KB antes
+   da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle).
+   Investigar o que pesa antes de subir o teto ou cortar algo.
 
 ## Próximos
 
@@ -96,6 +81,23 @@ por pedaço (o dobro). Todos os materiais são opacos e simples.
 10. **Servidorzinho, ambiente pra todo mundo andar junto** (aula 1). Outro
     produto: multijogador, servidor, moderação, LGPD com crianças. Bem mais tarde.
 
+## Medições
+
+Mundo de estresse (`/?medir&estresse`, 300 objetos), botão "Girar 10 s".
+
+| Data | Onde | FPS médio | p95 | Draw calls (máx) | Triângulos (máx) | JS gzip |
+|---|---|---|---|---|---|---|
+| 16/12/2026 | PC dev, Chrome controlado pela automação, sem limitar CPU | 47,9* | 21,2 ms | **443** | 32 mil | **353,5 KB** |
+| 16/12/2026 | PC dev (Iris Xe, tela 48 Hz), Chrome normal, CPU 6× | 47,6† | 28,7 ms (pior 45) | **407** | 31 mil | **353,5 KB** |
+| 16/12/2026 | Catálogo novo (73 modelos), PC dev, automação, sem limitar CPU, Normal | 47,7* | 22,4 ms (pior 39) | 384 | 115 mil | **355,4 KB** |
+| 16/12/2026 | Idem, "Com arestas" | 41,7* | **51,8 ms (pior 147)** | **766** | 115 mil | **355,4 KB** |
+
+\* No Chrome da automação o FPS fica preso perto do limite da tela; vale o
+tempo de quadro e os draw calls, não o FPS.
+
+† A tela do PC dev roda a 48 Hz, então o FPS nunca passa de 48. Por isso o
+orçamento passou a usar tempo de quadro (p95 ≤ 33 ms, pior ≤ 50 ms).
+
 ## Feito
 
 Aula 1 (16/12/2026).
@@ -113,6 +115,14 @@ Aula 1 (16/12/2026).
   carrega"): caixa de linhas brancas finas até o modelo chegar.
 - **Cores mais vivas** `7fe729b` ("Cores muito desbotadas"): tone mapping desligado,
   luzes e grade reajustadas. Modos de cor: ver item 5.
+
+Catálogo (16/12/2026):
+
+- **Catálogo novo** `fb4daa4` ("Arbusto grandão", "Aba de animais", "Mais
+  variedade", "Casa, janela, geladeira...", "Pessoas, bonecos", "Árvore com
+  neve"): 16 → 73 modelos em 6 abas, todos CC0 do Kenney.
+- **Importação processa os modelos** `36eda8e`: tira animações, junta
+  pedaços (bichos e carros de 5–7 para 1 draw call), confere o orçamento.
 
 Desempenho (16/12/2026):
 
