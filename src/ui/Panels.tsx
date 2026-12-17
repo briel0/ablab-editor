@@ -318,7 +318,7 @@ export function FileMenu() {
         <Icon.Abrir />
         Abrir
       </button>
-      <button className="tool" title="Baixar o mundo como arquivo" onClick={saveWorld}>
+      <button className="tool" title="Baixar o mundo como arquivo" onClick={openSaveDialog}>
         <Icon.Salvar />
         Salvar
       </button>
@@ -333,50 +333,60 @@ export function FileMenu() {
           e.target.value = ''
         }}
       />
+      <SaveDialog />
     </div>
   )
 }
 
-// Nome do mundo como título do documento, ao lado da marca (como no Google
-// Docs e no Tinkercad): parece texto, o lápis mostra que dá para editar.
-// Vira o nome do arquivo ao clicar em Salvar.
-const WORLD_TITLE_ID = 'world-title'
-const UNNAMED = 'Dê um nome ao seu mundo'
-
-// Sem nome, salva assim mesmo, mas leva a criança ao campo: é quando o nome
-// faz sentido (vira o nome do arquivo).
-function saveWorld() {
-  const s = useStore.getState()
-  if (!s.worldName.trim()) {
-    document.getElementById(WORLD_TITLE_ID)?.focus()
-    s.showToast('Que tal dar um nome ao seu mundo? Ele vira o nome do arquivo na próxima vez que salvar.')
-  }
-  exportWorld()
+/**
+ * "Salvar" pergunta o nome do mundo, que vira o nome do arquivo. Só aqui:
+ * com um mundo por navegador, o nome não precisa ficar à vista o tempo todo.
+ * Vem preenchido com o último nome, então salvar de novo é só Enter.
+ * <dialog> nativo: Esc fecha e o foco fica preso nele, sem biblioteca.
+ */
+function openSaveDialog() {
+  const dialog = document.getElementById(SAVE_DIALOG_ID) as HTMLDialogElement | null
+  const input = dialog?.querySelector('input')
+  if (!dialog || !input) return
+  input.value = useStore.getState().worldName
+  dialog.showModal()
+  input.select()
 }
 
-export function WorldTitle() {
-  const name = useStore((s) => s.worldName)
-  const setName = useStore((s) => s.setWorldName)
-  const shown = name || UNNAMED
+const SAVE_DIALOG_ID = 'save-dialog'
+
+function SaveDialog() {
+  const input = useRef<HTMLInputElement>(null)
+  const close = () => (document.getElementById(SAVE_DIALOG_ID) as HTMLDialogElement).close()
   return (
-    <label className="world-title" title="Mudar o nome do mundo (vira o nome do arquivo quando você salva)">
-      {/* Mesmo texto, invisível: dá ao campo a largura exata do nome (o lápis fica colado). */}
-      <span className="world-title-fit">
-        <span className="sizer" aria-hidden="true">{shown}</span>
-        <input
-        id={WORLD_TITLE_ID}
-        aria-label="Nome do mundo"
-        value={name}
-        maxLength={WORLD_NAME_MAX}
-        placeholder={UNNAMED}
-        spellCheck={false}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && e.currentTarget.blur()}
-        />
-      </span>
-      {/* Sem nome, o convite já diz o que fazer; com nome, o lápis mostra que dá para mudar. */}
-      {name.trim() && <Icon.Desenhar />}
-    </label>
+    <dialog
+      id={SAVE_DIALOG_ID}
+      className="save-dialog"
+      aria-labelledby="save-dialog-title"
+      // Clique fora da janela (no fundo escuro) cancela.
+      onClick={(e) => e.target === e.currentTarget && close()}
+    >
+      <form
+        method="dialog"
+        onSubmit={() => {
+          useStore.getState().setWorldName((input.current?.value ?? '').trim())
+          exportWorld()
+        }}
+      >
+        <h2 id="save-dialog-title">Como se chama o seu mundo?</h2>
+        <input ref={input} aria-label="Nome do mundo" maxLength={WORLD_NAME_MAX} placeholder="Meu mundo" spellCheck={false} />
+        <p className="hint">Vira o nome do arquivo baixado.</p>
+        <div className="save-dialog-buttons">
+          <button type="button" onClick={close}>
+            Cancelar
+          </button>
+          <button type="submit" className="primary">
+            <Icon.Salvar />
+            Salvar
+          </button>
+        </div>
+      </form>
+    </dialog>
   )
 }
 

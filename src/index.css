@@ -55,27 +55,6 @@ kbd {
    0.7em dele = 0.35em do nome. line-height 0 pra não empurrar a linha. */
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; user-select: none; }
 .brand-name { font-weight: 700; font-size: 24px; line-height: 1; letter-spacing: -0.01em; color: var(--tinta); }
-.world-title {
-  display: flex; align-items: center; gap: 4px; flex: none; min-width: 0;
-  padding: 0 0 0 12px; border-left: 3px solid var(--linha); cursor: text;
-}
-.world-title-fit { display: inline-grid; max-width: 260px; }
-.world-title-fit > * { grid-area: 1 / 1; min-width: 0; }
-.world-title-fit .sizer {
-  visibility: hidden; white-space: pre; overflow: hidden;
-  padding: 0 10px; font-size: 17px; font-weight: 700; line-height: 36px;
-}
-.world-title input {
-  width: 0; min-width: 100%; height: 36px; padding: 0 8px; font: inherit; font-size: 17px; font-weight: 700;
-  color: var(--tinta); background: transparent; border: 2px solid transparent; border-radius: 10px; outline: none;
-  text-overflow: ellipsis;
-}
-.world-title input::placeholder { color: var(--suave); font-weight: 600; opacity: 1; }
-.world-title:hover input { border: 2px solid var(--linha); border-radius: 10px; background: var(--papel); }
-.world-title input:focus { border-color: var(--destaque); background: var(--papel); }
-.world-title .ico { width: 20px; height: 20px; opacity: 0.85; }
-.world-title:hover .ico { opacity: 1; }
-.world-title:focus-within .ico { display: none; }
 .brand-name sup {
   margin-left: 2px; font-size: 0.5em; line-height: 0; vertical-align: 0.7em;
   letter-spacing: 0.02em; color: var(--destaque-escuro);
@@ -235,10 +214,28 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .unit { color: var(--suave); font-size: 12px; }
 
 .file-menu { justify-self: end; }
-/* Ferramentas no centro da barra: o nome do mundo não empurra os botões.
-   Em 1366 px o logo + nome já ocupam quase a metade, então lá elas ficam
-   quase no centro e só andam com nomes compridos. */
-.topbar-left { display: flex; align-items: center; gap: 14px; }
+/* Ferramentas no centro da barra. */
+
+/* Janela do Salvar (pergunta o nome do mundo) */
+.save-dialog {
+  width: min(380px, 90vw); padding: 20px; color: var(--tinta);
+  background: var(--fundo); border: 3px solid var(--linha); border-radius: var(--raio);
+}
+.save-dialog::backdrop { background: rgb(43 45 66 / 0.35); }
+.save-dialog h2 { margin: 0 0 12px; font-size: 19px; }
+.save-dialog input {
+  width: 100%; height: 42px; padding: 0 12px; font: inherit; font-size: 17px; font-weight: 700;
+  color: var(--tinta); background: var(--papel); border: 2px solid var(--linha); border-radius: 12px; outline: none;
+}
+.save-dialog input:focus { border-color: var(--destaque); }
+.save-dialog .hint { margin: 6px 2px 16px; font-size: 13px; }
+.save-dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.save-dialog-buttons button {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; font-weight: 700;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: 12px; box-shadow: var(--sombra);
+}
+.save-dialog-buttons .ico { width: 20px; height: 20px; }
+.save-dialog-buttons .primary { color: #fff; background: var(--destaque); border-color: var(--destaque); }
 /* Reposicionar: só a casinha, no canto de baixo à esquerda da vista. */
 .home-view {
   position: absolute; left: 12px; bottom: 12px; z-index: 4;
