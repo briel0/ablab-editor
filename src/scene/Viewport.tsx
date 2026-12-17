@@ -9,6 +9,7 @@ import { gizmoHovered, sceneApi } from './sceneApi'
 import { FOV_DEG, StudioCamera } from './StudioCamera'
 import { setReadoutElement } from './readout'
 import { WorldObjects } from './WorldObjects'
+import { EdgeBatch } from './EdgeBatch'
 import { Selection } from './Selection'
 // The draw tool (and its 2D join/cut library) loads only when first used.
 const SketchTool = lazy(() => import('./SketchTool'))
@@ -99,6 +100,7 @@ export function Viewport() {
         <directionalLight position={[20, 40, 10]} intensity={1.5} />
         <Baseplate />
         <WorldObjects />
+        <EdgeBatch />
         <Selection />
         <SketchToolLoader />
         <AlignTool />

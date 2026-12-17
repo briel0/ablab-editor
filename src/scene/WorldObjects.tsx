@@ -9,7 +9,7 @@ import { instantiateModel } from './models'
 import { profileOf, sketchGeometry, sketchKey, sweepSketchGeometries } from './sketchGeometry'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
-import { addEdges, EDGE_MATERIAL, edgesFor, noRaycast, removeEdges } from './edges'
+import { edgesFor, noRaycast } from './edges'
 import type { BufferGeometry, Material } from 'three'
 import { captureStart, hideReadout, showReadout } from './readout'
 import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
@@ -139,17 +139,11 @@ const placeholderMat = materialFor('#c9ccd3')
 const loadingMat = new MeshBasicMaterial({ visible: false })
 const LOADING_LINE = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })
 
-// A part's mesh, plus its black edge lines in the "Com arestas" view.
+// A part's mesh. Its "Com arestas" lines are drawn by EdgeBatch, with every
+// other object's, in one draw call.
 // dispose={null}: geometries are shared caches, never freed per object.
 function PartMesh({ geometry, material }: { geometry: BufferGeometry; material: Material }) {
-  const edges = useStore((s) => s.viewMode === 'edges')
-  return (
-    <mesh geometry={geometry} material={material}>
-      {edges && (
-        <lineSegments geometry={edgesFor(geometry)} material={EDGE_MATERIAL} raycast={noRaycast} dispose={null} />
-      )}
-    </mesh>
-  )
+  return <mesh geometry={geometry} material={material} dispose={null} />
 }
 
 // Loads the catalog model on demand; shows a light box of the right size
@@ -174,17 +168,6 @@ function ModelView({ modelId, holder }: { modelId: string; holder: React.RefObje
   }, [modelId])
 
   useEffect(() => invalidate(), [model, invalidate])
-
-  const edges = useStore((s) => s.viewMode === 'edges')
-  useEffect(() => {
-    if (!model || !edges) return
-    addEdges(model)
-    invalidate()
-    return () => {
-      removeEdges(model)
-      invalidate()
-    }
-  }, [model, edges, invalidate])
 
   if (model) return <primitive object={model} />
   // Not in the catalog (anymore): a plain box keeps it visible and selectable.
