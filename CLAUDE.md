@@ -98,8 +98,8 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - Barra: Selecionar / Mover / Girar / Escalar + grade liga/desliga com passo
   (padrão 1 unidade, 15°). Objeto se apoia na superfície sob o mouse.
 - Ctrl+D duplica, Delete apaga, Ctrl+Z/Ctrl+Y desfaz/refaz.
-- Caixa de ferramentas: categorias + miniaturas + busca + arrastar pro mundo.
-- Parts: bloco, esfera, cilindro, cunha, com paleta de cores.
+- Painel "Adicionar ao mundo": categorias + miniaturas + busca + arrastar pro mundo.
+- Formas (aba "Formas"; no código, Parts): bloco, esfera, cilindro, cunha, com paleta de cores.
 - Propriedades: nome, cor (Parts), travar (Anchored).
 - Baseplate inicial. Um mundo salvo por navegador.
 - Números ao vivo estilo Tinkercad durante mover/girar/escalar (etiqueta
@@ -123,7 +123,7 @@ mundos, modo Play, comportamentos/scripts.
 
 Modelos CC0 do Kenney em `public/models/<categoria>/`, com miniaturas em
 `public/thumbs/` e índice em `src/catalog/catalog.json`. 73 modelos, 6 abas:
-Natureza, Construções, Animais, Pessoas, Veículos, Objetos (+ Parts).
+Natureza, Construções, Animais, Pessoas, Veículos, Objetos (+ Formas).
 Escala: 1 unidade ≈ 1 metro (escala por pacote em `catalog/selection.json`,
 com ajuste por modelo quando o pacote não tem tamanhos realistas).
 

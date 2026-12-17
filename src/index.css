@@ -63,11 +63,12 @@ kbd {
   color: var(--tinta); background: transparent; border: 2px solid transparent; border-radius: 10px; outline: none;
   text-overflow: ellipsis;
 }
-.world-title input::placeholder { color: var(--suave); opacity: 1; }
-.world-title:hover input { border-color: var(--linha); background: var(--papel); }
+.world-title input::placeholder { color: var(--suave); font-weight: 600; opacity: 1; }
+.world-title input:not(:focus) { border-bottom: 2px dashed var(--suave); border-radius: 0; }
+.world-title:hover input { border: 2px solid var(--linha); border-radius: 10px; background: var(--papel); }
 .world-title input:focus { border-color: var(--destaque); background: var(--papel); }
-.world-title .ico { width: 18px; height: 18px; opacity: 0.45; }
-.world-title:hover .ico { opacity: 0.8; }
+.world-title .ico { width: 20px; height: 20px; opacity: 0.85; }
+.world-title:hover .ico { opacity: 1; }
 .world-title:focus-within .ico { display: none; }
 .brand-name sup {
   margin-left: 2px; font-size: 0.5em; line-height: 0; vertical-align: 0.7em;
@@ -100,7 +101,7 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .hint { color: var(--suave); font-size: 14px; line-height: 1.4; }
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding-top: 24px; }
 
-/* Caixa de ferramentas */
+/* Adicionar ao mundo */
 .search {
   display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 0 10px;
   background: var(--papel); border: 2px solid var(--linha); border-radius: 12px;
@@ -108,13 +109,14 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .search:focus-within { border-color: var(--destaque); }
 .search .ico { width: 20px; height: 20px; }
 .search input { flex: 1; min-width: 0; height: 38px; border: 0; background: none; outline: none; }
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
 .tabs button {
-  display: flex; align-items: center; gap: 5px;
-  padding: 4px 10px 4px 6px; font-size: 13px;
-  background: var(--papel); border: 2px solid var(--linha); border-radius: 99px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
+  padding: 5px 0 4px; font-size: 10.5px; line-height: 1.1;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: 10px;
 }
-.tabs .ico { width: 20px; height: 20px; }
+.tabs button span { max-width: 100%; hyphens: manual; text-align: center; }
+.tabs .ico { width: 24px; height: 24px; }
 .tabs button:hover { border-color: #a6d4ff; }
 .tabs button.active { background: var(--destaque-claro); border-color: var(--destaque); color: var(--destaque-escuro); font-weight: 700; }
 .toolbox .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

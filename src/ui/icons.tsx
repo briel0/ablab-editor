@@ -254,14 +254,6 @@ const Casas = () => (
   </Svg>
 )
 
-const Moveis = () => (
-  <Svg>
-    <path d="M24 76 V88 M76 76 V88" fill="none" />
-    <rect x="18" y="22" width="64" height="38" rx="12" fill={ROXO} />
-    <rect x="8" y="50" width="84" height="26" rx="10" fill="#b98be3" />
-  </Svg>
-)
-
 const Veiculos = () => (
   <Svg>
     <path d="M8 62 V54 Q8 46 16 46 H24 L34 28 H66 L78 46 H84 Q92 46 92 54 V62 Q92 72 84 72 H16 Q8 72 8 62 Z" fill={AZUL} />
@@ -290,6 +282,13 @@ const Objetos = () => (
   </Svg>
 )
 
+const Pessoas = () => (
+  <Svg>
+    <circle cx="50" cy="28" r="17" fill={AMARELO} />
+    <path d="M20 90 V72 Q20 52 40 52 H60 Q80 52 80 72 V90 Z" fill={AZUL} />
+  </Svg>
+)
+
 // Casinha: "volta a câmera para o começo".
 const Inicio = () => (
   <Svg>
@@ -309,5 +308,5 @@ export const SHAPE_ICONS = { block: Bloco, sphere: Esfera, cylinder: Cilindro, w
 
 /** Por id de categoria do catalog.json; categoria nova sem desenho cai no emoji do índice. */
 export const CATEGORY_ICONS: Record<string, () => ReactNode> = {
-  natureza: Natureza, casas: Casas, moveis: Moveis, veiculos: Veiculos, seres: Seres, objetos: Objetos,
+  natureza: Natureza, construcoes: Casas, animais: Seres, pessoas: Pessoas, veiculos: Veiculos, objetos: Objetos,
 }

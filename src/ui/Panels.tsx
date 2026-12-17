@@ -318,7 +318,7 @@ export function FileMenu() {
         <Icon.Abrir />
         Abrir
       </button>
-      <button className="tool" title="Baixar o mundo como arquivo" onClick={exportWorld}>
+      <button className="tool" title="Baixar o mundo como arquivo" onClick={saveWorld}>
         <Icon.Salvar />
         Salvar
       </button>
@@ -340,18 +340,33 @@ export function FileMenu() {
 // Nome do mundo como título do documento, ao lado da marca (como no Google
 // Docs e no Tinkercad): parece texto, o lápis mostra que dá para editar.
 // Vira o nome do arquivo ao clicar em Salvar.
+const WORLD_TITLE_ID = 'world-title'
+const UNNAMED = 'Dê um nome ao seu mundo'
+
+// Sem nome, salva assim mesmo, mas leva a criança ao campo: é quando o nome
+// faz sentido (vira o nome do arquivo).
+function saveWorld() {
+  const s = useStore.getState()
+  if (!s.worldName.trim()) {
+    document.getElementById(WORLD_TITLE_ID)?.focus()
+    s.showToast('Que tal dar um nome ao seu mundo? Ele vira o nome do arquivo na próxima vez que salvar.')
+  }
+  exportWorld()
+}
+
 export function WorldTitle() {
   const name = useStore((s) => s.worldName)
   const setName = useStore((s) => s.setWorldName)
-  const shown = name || 'Meu mundo'
+  const shown = name || UNNAMED
   return (
     <label className="world-title" title="Mudar o nome do mundo (vira o nome do arquivo quando você salva)">
       <input
+        id={WORLD_TITLE_ID}
         aria-label="Nome do mundo"
         value={name}
         size={Math.max(shown.length, 4)}
         maxLength={WORLD_NAME_MAX}
-        placeholder="Meu mundo"
+        placeholder={UNNAMED}
         spellCheck={false}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && e.currentTarget.blur()}
@@ -392,7 +407,7 @@ export function Toolbox() {
 
   return (
     <aside className="panel toolbox">
-      <h2>Caixa de ferramentas</h2>
+      <h2>Adicionar ao mundo</h2>
       <label className="search">
         <Icon.Buscar />
         <input
@@ -406,14 +421,15 @@ export function Toolbox() {
         <div className="tabs">
           <button className={tab === 'parts' ? 'active' : ''} onClick={() => setTab('parts')}>
             <Icon.Pecas />
-            Parts
+            <span>Formas</span>
           </button>
           {CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => {
             const CatIcon = CATEGORY_ICONS[c.id]
             return (
               <button key={c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
                 {CatIcon ? <CatIcon /> : <span className="emoji">{c.icon}</span>}
-                {c.name}
+                {/* hífen opcional: "Construções" não cabe numa coluna de 4 */}
+                <span>{c.name.replace('Construções', 'Constru\u00ADções')}</span>
               </button>
             )
           })}
