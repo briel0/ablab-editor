@@ -25,11 +25,20 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 ## Próximos
 
-3. **Formas arredondadas no Desenhar** (aula 1: "Formas arredondadas no desenhar")
-   - Proposta: opção "arredondar cantos" (cada canto vira um arco de poucos
-     segmentos retos). Barato e leve.
-   - Curvas livres com o mouse: caras e difíceis para 9–12 anos; fora por ora.
-   - Em aberto: aprovar a mudança da regra "só linhas retas" no CLAUDE.md.
+3. **Desenhar mais "Fusion"** (aula 1: "Formas arredondadas no desenhar";
+   decidido em 16/12/2026 fazer os quatro, nesta ordem). Nenhum soma draw
+   calls (cada forma é uma peça só); conferir triângulos e "Com arestas".
+   1. Círculo, retângulo e polígono prontos dentro do Desenhar.
+   2. Furos: um contorno desenhado dentro de outro vira buraco (janela,
+      moldura, rosquinha). Cobre boa parte do que o CSG daria, sem o custo.
+   3. Afunilar: topo menor que a base (pirâmide, cone, telhado), opção nas
+      Propriedades como os Cantos.
+   4. Girar (revolve): meio perfil girado em volta de um eixo (vaso, copo,
+      torre). Limitar os passos para ficar ≤ 3 mil triângulos.
+   - Fora: somar/subtrair objetos (CSG: biblioteca grande e cálculo pesado
+     na CPU fraca), curvas livres, cotas/restrições.
+   - Talvez depois: borda arredondada no topo (Fillet 3D, mais triângulos);
+     arredondar canto a canto; editar os pontos de uma forma pronta.
 
 4. **Linhas de referência 3D** (aula 1: "Linhas de referência 3D")
    - Em aberto: o que é? Tracejado do objeto até o chão enquanto move (estilo
@@ -118,6 +127,12 @@ Aula 1 (16/12/2026).
   carrega"): caixa de linhas brancas finas até o modelo chegar.
 - **Cores mais vivas** `7fe729b` ("Cores muito desbotadas"): tone mapping desligado,
   luzes e grade reajustadas. Modos de cor: ver item 5.
+
+Desenhar (16/12/2026):
+
+- **Cantos arredondados** `b522072` ("Formas arredondadas no desenhar"): opção
+  Cantos (Retos / Pouco / Médio / Muito) nas Propriedades das formas
+  desenhadas; os pontos originais ficam guardados.
 
 Catálogo (16/12/2026):
 
