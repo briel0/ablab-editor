@@ -361,13 +361,20 @@ export function WorldTitle() {
   )
 }
 
-/** Volta a câmera para onde ela começa. Fica no canto da vista, sempre à mão. */
+/**
+ * Volta a câmera para onde ela começa. Só a casinha, como o "home" do
+ * Tinkercad (exceção à regra de ícone com texto); o nome aparece ao passar o
+ * mouse.
+ */
 export function HomeViewButton() {
   return (
-    <button className="home-view" title="Voltar a câmera para o começo (tecla H)" onClick={resetView}>
+    <button
+      className="home-view"
+      title="Reposicionar: voltar a câmera para o começo (tecla H)"
+      aria-label="Reposicionar a câmera"
+      onClick={resetView}
+    >
       <Icon.Inicio />
-      Reposicionar
-      <kbd>H</kbd>
     </button>
   )
 }

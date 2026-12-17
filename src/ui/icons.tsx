@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 // Ícones do editor no mesmo traço do site AbLab (../ablab/src/art/icones.tsx):
 // contorno TINTA grosso, cores chapadas, cantos redondos. Versão "de ferramenta"
 // para 9–12 anos: nenhum ícone tem rosto. Concretos (lápis, pasta, lixeira),
-// nunca símbolos abstratos; sempre aparecem junto de um texto.
+// nunca símbolos abstratos; sempre aparecem junto de um texto (exceção: a
+// casinha do Reposicionar, como o "home" do Tinkercad).
 // Formato: viewBox 0 0 100 100, legível a 24 px. SVG embutido: zero requisições.
 
 const TINTA = '#2b2d42'
