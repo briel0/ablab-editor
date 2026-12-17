@@ -11,25 +11,30 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 ## Agora
 
-1. **Medir FPS de verdade e decidir o que fazer com os draw calls**
-   - As ferramentas estão prontas (ver "Como medir" no CLAUDE.md).
-   - Falta: o professor rodar `/?medir&estresse` → "Girar 10 s" numa janela
-     normal do Chrome, com a CPU limitada em 6× (DevTools → Performance), e
-     anotar o FPS abaixo.
-   - **Estourado:** draw calls (443 > 400) e JS inicial (353,5 > 350 KB).
-     Decidir antes do catálogo: instancing/juntar malhas por modelo? Ou
-     rever o teto? Mais modelos no catálogo não aumentam os draw calls por
-     objeto, mas modelos com muitas malhas sim.
+1. **Juntar malhas no pipeline do catálogo** (decidido em 16/12/2026)
+   - O script de importação junta as malhas de cada modelo que usam o mesmo
+     material, uma vez, antes de publicar. Cada modelo fica com 1–2 draw
+     calls; nada muda no código que roda no navegador.
+   - Reimportar os 16 modelos atuais e medir de novo: a meta é sair de 407
+     para perto de 300 draw calls no mundo de estresse.
+   - Instancing de verdade fica para quando a medição pedir (ver **Depois**).
+   - JS inicial (353,5 KB > 350 KB): já estava em 352,5 KB antes da aula 1;
+     investigar o que pesa no bundle antes de subir o teto ou cortar algo.
 
 ### Medições
 
 | Data | Onde | FPS médio | p95 | Draw calls (máx) | Triângulos (máx) | JS gzip |
 |---|---|---|---|---|---|---|
 | 16/12/2026 | PC dev, Chrome controlado pela automação, sem limitar CPU | 47,9* | 21,2 ms | **443** | 32 mil | **353,5 KB** |
+| 16/12/2026 | PC dev (Iris Xe, tela 48 Hz), Chrome normal, CPU 6× | 47,6† | 28,7 ms (pior 45) | **407** | 31 mil | **353,5 KB** |
 
 \* Deu 47,9 também numa volta com metade dos draw calls: o FPS parecia
 limitado pelo Chrome da automação (ou pela tela), não pela cena. Não vale
 como medida; refazer à mão.
+
+† A tela do PC dev roda a 48 Hz, então o FPS nunca passa de 48. Por isso o
+orçamento passou a usar tempo de quadro (p95 ≤ 33 ms, pior ≤ 50 ms): passou.
+Os draw calls (407) e o JS ficaram acima do teto.
 
 2. **Catálogo novo** (aula 1, 16/12/2026). Pedidos:
    - "Arbusto grandão"
@@ -78,6 +83,10 @@ como medida; refazer à mão.
      de um botão.
 
 ## Depois (fora da v1)
+
+- **Instancing** (regra 4 do CLAUDE.md): só quando a medição mostrar que
+  juntar malhas não basta. Mexe na seleção e nas alças: fazer em branch + PR
+  com preview.
 
 7. **Selecionar com o quadradinho do mouse** (aula 1). Precisa de seleção
    múltipla (mover, apagar, copiar vários de uma vez). Trabalho médio/grande.

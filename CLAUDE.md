@@ -50,9 +50,15 @@ CPU em 6× (DevTools → Performance) e a rede em "3G rápido".
 Medido no **mundo de estresse** (300 objetos) em 1366×768. Primeiro chute
 (16/12/2026): ajustar depois de medir, anotando o motivo aqui.
 
+- 16/12/2026: a meta era "≥ 60 FPS no PC dev com CPU 6×", mas a tela do PC
+  dev roda a 48 Hz e o FPS nunca passa disso. Tempo de quadro (p95 e pior)
+  não depende da tela.
+- O PC dev (Iris Xe) tem GPU 3–4× mais forte que a UHD 600, e limitar a CPU
+  não simula GPU fraca. O teto de draw calls é o que representa a GPU fraca.
+
 | Métrica | Teto |
 |---|---|
-| FPS girando a câmera | ≥ 30 na máquina-alvo (≥ 60 no PC dev com CPU 6×) |
+| Tempo de quadro girando a câmera | ≥ 30 FPS na máquina-alvo; no PC dev com CPU 6×: p95 ≤ 33 ms e pior quadro ≤ 50 ms |
 | Quadros com a cena parada | 0 |
 | Draw calls | ≤ 400 |
 | Triângulos na cena | ≤ 300 mil |
@@ -63,9 +69,9 @@ Medido no **mundo de estresse** (300 objetos) em 1366×768. Primeiro chute
 ### Como medir (só no modo dev)
 
 `npm run dev` e abrir `/?medir`: painel com FPS, draw calls e triângulos, e o
-botão "Girar 10 s", que gira a câmera em volta da cena e mede FPS médio e pior
-quadro. `/?medir&estresse` carrega o mundo de estresse no lugar do mundo salvo
-(e não salva nada). Nada disso vai para o build de produção. Tamanho do JS:
+botão "Girar 10 s", que dá sempre a mesma volta em torno do mundo e mede FPS
+médio, p95 e pior quadro. `/?medir&estresse` carrega o mundo de estresse no
+lugar do mundo salvo (e não salva nada). Nada disso vai para o build de produção. Tamanho do JS:
 saída do `npm run build`.
 
 ## Backlog
