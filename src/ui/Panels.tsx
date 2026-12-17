@@ -360,17 +360,20 @@ export function WorldTitle() {
   const shown = name || UNNAMED
   return (
     <label className="world-title" title="Mudar o nome do mundo (vira o nome do arquivo quando você salva)">
-      <input
+      {/* Mesmo texto, invisível: dá ao campo a largura exata do nome (o lápis fica colado). */}
+      <span className="world-title-fit">
+        <span className="sizer" aria-hidden="true">{shown}</span>
+        <input
         id={WORLD_TITLE_ID}
         aria-label="Nome do mundo"
         value={name}
-        size={Math.max(shown.length, 4)}
         maxLength={WORLD_NAME_MAX}
         placeholder={UNNAMED}
         spellCheck={false}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && e.currentTarget.blur()}
-      />
+        />
+      </span>
       <Icon.Desenhar />
     </label>
   )
