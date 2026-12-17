@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useStore } from '../store'
+import { useStore, WORLD_NAME_MAX } from '../store'
 import type { PartShape, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
@@ -248,6 +248,7 @@ export function FileMenu() {
           <Icon.Aviso /> Baixar cópia do mundo antigo
         </button>
       )}
+      <WorldName />
       <button className="tool" title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
         <Icon.Novo />
         Novo
@@ -272,6 +273,25 @@ export function FileMenu() {
         }}
       />
     </div>
+  )
+}
+
+// Nome do mundo: vira o nome do arquivo ao clicar em Salvar.
+function WorldName() {
+  const name = useStore((s) => s.worldName)
+  const setName = useStore((s) => s.setWorldName)
+  return (
+    <label className="world-name" title="Nome do mundo (vira o nome do arquivo quando você salva)">
+      <span>Nome do mundo</span>
+      <input
+        value={name}
+        maxLength={WORLD_NAME_MAX}
+        placeholder="Meu mundo"
+        spellCheck={false}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+    </label>
   )
 }
 

@@ -1,5 +1,5 @@
 import { get, set } from 'idb-keyval'
-import { useStore } from './store'
+import { useStore, WORLD_NAME_MAX } from './store'
 import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
@@ -15,15 +15,18 @@ interface WorldFile {
   app: 'ablab'
   version: number
   savedAt: string
+  /** Optional (added later): the world's name. */
+  name?: string
   objects: SceneObject[]
 }
 
 function toFile(): WorldFile {
-  const { objects, order } = useStore.getState()
+  const { objects, order, worldName } = useStore.getState()
   return {
     app: 'ablab',
     version: VERSION,
     savedAt: new Date().toISOString(),
+    name: worldName.trim() || undefined,
     objects: order.map((id) => objects[id]),
   }
 }
@@ -41,6 +44,7 @@ export interface ParsedWorld {
   order: string[]
   /** Entries that could not be read and were left out. */
   dropped: number
+  name: string
 }
 
 /** Validates untrusted JSON (a file a kid picked, or the autosave) into a world, or null. */
@@ -84,7 +88,8 @@ export function parseWorld(data: unknown): ParsedWorld | null {
     }
     order.push(id)
   }
-  return { objects, order, dropped }
+  const name = typeof f.name === 'string' ? f.name.trim().slice(0, WORLD_NAME_MAX) : ''
+  return { objects, order, dropped, name }
 }
 
 // ---- autosave to IndexedDB ----
@@ -156,9 +161,10 @@ async function loadSaved(): Promise<boolean> {
         : 'Seu mundo salvo foi feito numa versão diferente do AbLab3D. Guardei uma cópia dele.',
     })
   }
-  if (world?.order.length) {
+  if (world?.order.length || world?.name) {
     loading = true
     useStore.getState().loadWorld({ objects: world.objects, order: world.order })
+    useStore.getState().setWorldName(world.name)
     loading = false
   }
   return true
@@ -167,7 +173,7 @@ async function loadSaved(): Promise<boolean> {
 /** Loads the last world, then saves after every change. Call once at startup. */
 export async function startAutosave() {
   useStore.subscribe((s, prev) => {
-    if (loading || (s.objects === prev.objects && s.order === prev.order)) return
+    if (loading || (s.objects === prev.objects && s.order === prev.order && s.worldName === prev.worldName)) return
     dirty = true
     if (!saving) return
     clearTimeout(timer)
@@ -222,9 +228,27 @@ function download(json: string, baseName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** The world's name as a safe file name ('' if nothing usable is left). */
+function fileNameOf(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // "Castelo de Gelo" -> "castelo-de-gelo"
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
 export function exportWorld() {
-  download(JSON.stringify(toFile(), null, 1), 'meu-mundo-ablab')
+  const name = fileNameOf(useStore.getState().worldName)
+  download(JSON.stringify(toFile(), null, 1), name || 'meu-mundo-ablab')
   track('world_exported', { objects: useStore.getState().order.length })
+}
+
+// "castelo-de-gelo-2026-12-16.json" -> "castelo de gelo"; our default name -> ''.
+function nameFromFile(fileName: string): string {
+  const base = fileName.replace(/\.json$/i, '').replace(/[-_ ]?\d{4}-\d{2}-\d{2}( ?\(\d+\))?$/, '')
+  if (/^(meu-mundo-ablab|mundo-antigo-ablab)$/.test(base)) return ''
+  return base.replace(/[-_]+/g, ' ').trim()
 }
 
 export function importWorld(file: File) {
@@ -236,6 +260,7 @@ export function importWorld(file: File) {
       const world = parseWorld(JSON.parse(text))
       if (!world) throw new Error('invalid')
       s.replaceWorld({ objects: world.objects, order: world.order })
+      s.setWorldName(world.name || nameFromFile(file.name))
       const skipped = world.dropped ? ` ${world.dropped} coisa(s) não puderam ser abertas.` : ''
       s.showToast(`Mundo aberto! (${world.order.length} objetos)${skipped} Ctrl+Z volta ao anterior.`)
       track('world_imported', { objects: world.order.length })
@@ -247,5 +272,6 @@ export function newWorld() {
   const s = useStore.getState()
   if (!s.order.length) return
   s.replaceWorld({ objects: {}, order: [] })
+  s.setWorldName('')
   s.showToast('Mundo novo! Ctrl+Z traz o anterior de volta.')
 }

@@ -30,6 +30,7 @@ interface World {
 }
 
 const HISTORY_LIMIT = 100
+export const WORLD_NAME_MAX = 40
 
 /** 'off': autosave is off this session; 'backup': a copy of the old world was kept. */
 export interface SaveNotice {
@@ -51,6 +52,8 @@ interface State extends World {
   toast: string | null
   /** Lasting warning about saving (not saving, or an old world was kept aside). */
   saveNotice: SaveNotice | null
+  /** Name the kid gave the world ('' = none); used as the file name. Not undoable. */
+  worldName: string
 
   add: (obj: Omit<SceneObject, 'id'>) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
@@ -67,6 +70,7 @@ interface State extends World {
   replaceWorld: (world: World) => void
   showToast: (msg: string | null) => void
   setSaveNotice: (notice: SaveNotice | null) => void
+  setWorldName: (name: string) => void
 }
 
 // View settings (not part of the world): remembered per browser.
@@ -127,6 +131,7 @@ export const useStore = create<State>((set, get) => ({
   future: [],
   toast: null,
   saveNotice: null,
+  worldName: '',
 
   add: (obj) => {
     const s = get()
@@ -207,4 +212,5 @@ export const useStore = create<State>((set, get) => ({
 
   showToast: (msg) => set({ toast: msg }),
   setSaveNotice: (saveNotice) => set({ saveNotice }),
+  setWorldName: (name) => set({ worldName: name.slice(0, WORLD_NAME_MAX) }),
 }))
