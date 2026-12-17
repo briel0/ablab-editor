@@ -94,6 +94,13 @@ por pedaço (o dobro). Todos os materiais são opacos e simples.
 9. **Personalizar pessoas/bonecos** (aula 1, parte de "Pessoas, bonecos (personalização)").
 10. **Servidorzinho, ambiente pra todo mundo andar junto** (aula 1). Outro
     produto: multijogador, servidor, moderação, LGPD com crianças. Bem mais tarde.
+11. **Aba de configurações visuais** (17/12/2026). Opções que deixam mais
+    bonito mas custam GPU, desligadas por padrão. A primeira seria o
+    antialiasing (MSAA, `gl.antialias`), que tira o serrilhado das bordas e das
+    linhas do "Com arestas". Foi testado com `/?aa` e fica bem melhor, mas
+    ficou fora do padrão pelo custo em GPU integrada (regra 2), e as crianças
+    provavelmente nem reparam. O contexto WebGL só lê essa opção quando é
+    criado: mudar a opção exige recriar o Canvas (ou recarregar a página).
 
 ## Medições
 
@@ -107,6 +114,7 @@ Mundo de estresse (`/?medir&estresse`, 300 objetos), botão "Girar 10 s".
 | 16/12/2026 | Idem, "Com arestas" | 41,7* | **51,8 ms (pior 147)** | **766** | 115 mil | **355,4 KB** |
 | 16/12/2026 | Bancada industrial (19 esboços com furos), PC dev, automação, Normal / Com arestas | 48* | 21,2 / 21,8 ms (pior 23,6) | 21 / 40 | 9,5 mil | **356,7 KB** |
 | 17/12/2026 | Mundo de estresse, "Com arestas" com as linhas juntas num desenho só | 47,9* | 21,4 ms (pior 21,8) | **385** | 115 mil | **356,7 KB** |
+| 17/12/2026 | Idem, com chão/luz novos e arestas cinza semitransparentes | 48* | 21,3 ms (pior 23,3) | **385** | 115 mil | **358,3 KB** |
 | 16/12/2026 | Pior caso: 300 esboços pesados, todos diferentes, Normal / Com arestas | 47,9* | 21,2 / 21,2 ms (pior 22,7) | 302 / **602** | **688 mil** | **356,7 KB** |
 
 \* No Chrome da automação o FPS fica preso perto do limite da tela; vale o
@@ -172,6 +180,18 @@ Desempenho (16/12/2026):
 
 - **Ferramentas de medição** `d4f3417`: painel `/?medir` e mundo de estresse
   `/?estresse`, só no modo dev. Ficha técnica e orçamento no CLAUDE.md.
+
+Idiomas (17/12/2026):
+
+- **Interface em inglês** `6e66ae7`: abre no idioma do navegador (português
+  se for português, senão inglês); o botão 🌐 troca, salva o mundo e
+  recarrega. Sem biblioteca: `t('frase em português')` + `src/i18n.en.ts`
+  (o `tsc` acusa tradução faltando). Catálogo com campo `en`; a busca acha
+  nos dois idiomas. O inglês é um arquivo à parte (3,3 KB) baixado só por
+  quem usa inglês; JS inicial +0,9 KB (358,3 KB).
+  Falta: objetos já colocados guardam o nome no idioma em que foram criados
+  (trocar o idioma não renomeia "Árvore 2"); a busca das Formas só olha o
+  idioma atual. Conferir o layout em inglês em 1366×768.
 
 ---
 
