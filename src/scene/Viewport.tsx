@@ -12,6 +12,7 @@ import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
 import { SketchTool } from './SketchTool'
 import { setHintElement } from './hint'
+import { SketchBar } from '../ui/Panels'
 import { AlignTool } from './AlignTool'
 
 // Dev only: the measuring panel (`/?medir`, see CLAUDE.md). In production
@@ -100,6 +101,7 @@ export function Viewport() {
         )}
       </Canvas>
       <div className="readout" ref={setReadoutElement} />
+      <SketchBar />
       <div className="sketch-hint" ref={setHintElement} />
     </div>
   )

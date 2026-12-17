@@ -186,6 +186,22 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .seg.corners button { flex: 1; }
 .seg button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }
 
+/* Barra do Desenhar: no topo da vista, só com o Desenhar ligado; a dica desce. */
+.sketchbar {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+}
+.sketchbar .seg button { display: flex; align-items: center; gap: 6px; height: 34px; }
+.sketchbar .seg .ico { width: 20px; height: 20px; }
+.sketchbar .sides { display: flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.sketchbar .sides button {
+  width: 30px; height: 30px; padding: 0; font-size: 18px; font-weight: 700;
+  background: var(--papel-2); border: 2px solid var(--linha); border-radius: 9px;
+}
+.sketchbar .sides button:disabled { opacity: 0.4; }
+.sketchbar + .sketch-hint { top: 70px; }
+
 /* O robô do AbLab "fala" os avisos. */
 .toast {
   position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); /* acima da barra de ajustes */

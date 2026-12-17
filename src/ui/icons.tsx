@@ -289,6 +289,33 @@ const Pessoas = () => (
   </Svg>
 )
 
+// Modos do ✏️ Desenhar.
+const Linhas = () => (
+  <Svg>
+    <path d="M14 78 L34 26 L62 62 L86 20" fill="none" strokeWidth={8} />
+    <circle cx="14" cy="78" r="8" fill={VERDE} strokeWidth={5} />
+    <circle cx="86" cy="20" r="8" fill="#fff" strokeWidth={5} />
+  </Svg>
+)
+
+const Retangulo = () => (
+  <Svg>
+    <rect x="10" y="24" width="80" height="52" rx="4" fill={AZUL} />
+  </Svg>
+)
+
+const Circulo = () => (
+  <Svg>
+    <circle cx="50" cy="50" r="40" fill={LARANJA} />
+  </Svg>
+)
+
+const Poligono = () => (
+  <Svg>
+    <path d="M50 8 L88 30 L88 70 L50 92 L12 70 L12 30 Z" fill={ROXO} />
+  </Svg>
+)
+
 // Casinha: "volta a câmera para o começo".
 const Inicio = () => (
   <Svg>
@@ -301,7 +328,7 @@ const Inicio = () => (
 export const Icon = {
   Selecionar, Mover, Girar, Escalar, Desenhar,
   Desfazer, Refazer, Grade, Olho, Novo, Abrir, Salvar, Buscar, Aviso,
-  Cadeado, Regua, Duplicar, Lixeira, Pecas, Inicio,
+  Cadeado, Regua, Duplicar, Lixeira, Pecas, Inicio, Linhas, Retangulo, Circulo, Poligono,
 }
 
 export const SHAPE_ICONS = { block: Bloco, sphere: Esfera, cylinder: Cilindro, wedge: Cunha, sketch: Desenho }

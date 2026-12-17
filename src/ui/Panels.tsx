@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useStore, WORLD_NAME_MAX } from '../store'
-import type { PartShape, Tool, ViewMode } from '../store'
+import { POLYGON_SIDES_MAX, POLYGON_SIDES_MIN, useStore, WORLD_NAME_MAX } from '../store'
+import type { PartShape, SketchMode, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
@@ -388,6 +388,56 @@ function SaveDialog() {
         </div>
       </form>
     </dialog>
+  )
+}
+
+const SKETCH_MODES: { id: SketchMode; label: string; key: string; Icon: () => ReactNode }[] = [
+  { id: 'lines', label: 'Linhas', key: 'L', Icon: Icon.Linhas },
+  { id: 'rect', label: 'Retângulo', key: 'R', Icon: Icon.Retangulo },
+  { id: 'circle', label: 'Círculo', key: 'C', Icon: Icon.Circulo },
+  { id: 'polygon', label: 'Polígono', key: 'P', Icon: Icon.Poligono },
+]
+
+/**
+ * Barra do ✏️ Desenhar, no topo da vista: escolhe o que desenhar (como as
+ * ferramentas de esboço do Fusion, que só aparecem dentro do esboço).
+ */
+export function SketchBar() {
+  const active = useStore((s) => s.tool === 'sketch')
+  const mode = useStore((s) => s.sketchMode)
+  const sides = useStore((s) => s.polygonSides)
+  const setMode = useStore((s) => s.setSketchMode)
+  const setSides = useStore((s) => s.setPolygonSides)
+  if (!active) return null
+  return (
+    <div className="sketchbar">
+      <div className="seg" role="radiogroup" aria-label="O que desenhar">
+        {SKETCH_MODES.map((m) => (
+          <button
+            key={m.id}
+            role="radio"
+            aria-checked={mode === m.id}
+            className={mode === m.id ? 'on' : ''}
+            title={`${m.label} (tecla ${m.key})`}
+            onClick={() => setMode(m.id)}
+          >
+            <m.Icon />
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {mode === 'polygon' && (
+        <div className="sides" aria-label="Lados do polígono">
+          <button title="Menos lados" disabled={sides <= POLYGON_SIDES_MIN} onClick={() => setSides(useStore.getState().polygonSides - 1)}>
+            −
+          </button>
+          <span>{sides} lados</span>
+          <button title="Mais lados" disabled={sides >= POLYGON_SIDES_MAX} onClick={() => setSides(useStore.getState().polygonSides + 1)}>
+            +
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 

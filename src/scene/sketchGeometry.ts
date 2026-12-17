@@ -22,6 +22,10 @@ export const ROUND_LEVELS = [
 // Each arc step turns at most this much, so the curve looks smooth and the
 // "Com arestas" view (30° threshold) draws no lines across it.
 const ARC_STEP = (12 * Math.PI) / 180
+const ARC_STEP_MAX = (25 * Math.PI) / 180
+// An extruded outline of N points is about 4N triangles (sides + top and
+// bottom): 700 keeps any drawn shape under the 3000-triangle budget.
+const MAX_OUTLINE = 700
 
 /**
  * Rounds every corner with a curve that starts and ends `round` × half the
@@ -32,31 +36,38 @@ const ARC_STEP = (12 * Math.PI) / 180
 function roundOutline(points: P2[], round: number, aspect: number): P2[] {
   const q = points.map(([x, z]): P2 => [x * aspect, z])
   const n = q.length
+  // First pass: where each curve starts and ends, and how much it turns.
+  const corners = q.map((p, i) => {
+    const a = q[(i + n - 1) % n], b = q[(i + 1) % n]
+    const da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1])
+    const t = (round * Math.min(da, db)) / 2
+    if (t < 1e-6) return { p, turn: 0, p1: p, p2: p }
+    const p1: P2 = [p[0] + ((a[0] - p[0]) * t) / da, p[1] + ((a[1] - p[1]) * t) / da]
+    const p2: P2 = [p[0] + ((b[0] - p[0]) * t) / db, p[1] + ((b[1] - p[1]) * t) / db]
+    const cos = ((p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])) / (da * db)
+    return { p, turn: Math.acos(Math.min(1, Math.max(-1, cos))), p1, p2 }
+  })
+  // Many sharp corners (a 32-point star) would pass the triangle budget:
+  // then every curve gets fewer, wider steps, never past ARC_STEP_MAX.
+  const stepsFor = (step: number) => corners.map((c) => (c.turn ? Math.max(2, Math.ceil(c.turn / step)) : 0))
+  let steps = stepsFor(ARC_STEP)
+  const total = (s: number[]) => s.reduce((sum, k) => sum + (k ? k + 1 : 1), 0)
+  if (total(steps) > MAX_OUTLINE) steps = stepsFor(Math.min(ARC_STEP_MAX, (ARC_STEP * total(steps)) / MAX_OUTLINE))
+
   const out: P2[] = []
   const push = (x: number, z: number) => {
     const last = out[out.length - 1]
     if (!last || Math.hypot(last[0] - x, last[1] - z) > 1e-6) out.push([x, z])
   }
-  for (let i = 0; i < n; i++) {
-    const p = q[i], a = q[(i + n - 1) % n], b = q[(i + 1) % n]
-    const da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1])
-    const t = (round * Math.min(da, db)) / 2
-    if (t < 1e-6) {
-      push(p[0], p[1])
-      continue
-    }
-    const p1: P2 = [p[0] + ((a[0] - p[0]) * t) / da, p[1] + ((a[1] - p[1]) * t) / da]
-    const p2: P2 = [p[0] + ((b[0] - p[0]) * t) / db, p[1] + ((b[1] - p[1]) * t) / db]
-    // How much the outline turns here: angle between the incoming and outgoing sides.
-    const cos = ((p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])) / (da * db)
-    const steps = Math.max(2, Math.ceil(Math.acos(Math.min(1, Math.max(-1, cos))) / ARC_STEP))
-    // Quadratic curve p1 -> p2 pulled toward the corner; both legs are t long,
-    // so it bends evenly.
-    for (let k = 0; k <= steps; k++) {
-      const s = k / steps, u = 1 - s
+  corners.forEach(({ p, p1, p2 }, i) => {
+    if (!steps[i]) return push(p[0], p[1])
+    // Quadratic curve p1 -> p2 pulled toward the corner; both legs are the
+    // same length, so it bends evenly.
+    for (let k = 0; k <= steps[i]; k++) {
+      const s = k / steps[i], u = 1 - s
       push(u * u * p1[0] + 2 * u * s * p[0] + s * s * p2[0], u * u * p1[1] + 2 * u * s * p[1] + s * s * p2[1])
     }
-  }
+  })
   const first = out[0], last = out[out.length - 1]
   if (out.length > 1 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6) out.pop()
   return out.map(([x, z]): P2 => [x / aspect, z])

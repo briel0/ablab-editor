@@ -5,6 +5,7 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { useStore } from '../store'
+import type { SketchMode } from '../store'
 import { ndcFromClient, raycastWorld } from './sceneApi'
 import { materialFor } from './parts'
 import { hideReadout, showReadoutAt, fmt } from './readout'
@@ -14,11 +15,18 @@ import { normalizeSketch, sketchGeometry, sketchProblem, SKETCH_MAX_POINTS } fro
 
 // ✏️ Draw tool: click points on the ground (or on top of an object), close the
 // outline, move the mouse up to give it height, click to finish.
+// Ready shapes (rectangle, circle, polygon) take two clicks instead (corner +
+// corner, or center + size) and become the same kind of outline, so rounding,
+// height and everything else work the same for them.
 // Everything here is imperative (refs + invalidate): no React state per move.
 
 const CLOSE_PX = 14
 const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
+// 32 sides: 11.25° steps, smooth even in "Com arestas" (lines from 30°).
+const CIRCLE_SIDES = 32
+
+const MODE_KEYS: Record<string, SketchMode> = { l: 'lines', r: 'rect', c: 'circle', p: 'polygon' }
 
 
 const isTyping = (t: EventTarget | null) =>
@@ -64,6 +72,9 @@ function SketchSession() {
 
     // ---- state ----
     let pts: Vector3[] = []
+    /** Ready shapes: the first click (corner or center), waiting for the second. */
+    let anchor: Vector3 | null = null
+    const mode = () => store().sketchMode
     let plane: Plane | null = null
     let cursor: Vector3 | null = null
     let closing = false
@@ -82,7 +93,42 @@ function SketchSession() {
     }
     const snap = (v: number, st: number | null) => (st ? Math.round(v / st) * st : v)
 
-    const drawHint = () =>
+    // Outline of the ready shape between the first click and the pointer.
+    function readyOutline(a: Vector3, c: Vector3): Vector3[] {
+      const m = mode()
+      if (m === 'rect') {
+        return [
+          new Vector3(a.x, baseY, a.z),
+          new Vector3(c.x, baseY, a.z),
+          new Vector3(c.x, baseY, c.z),
+          new Vector3(a.x, baseY, c.z),
+        ]
+      }
+      const r = radiusTo(a, c)
+      if (r <= 0) return []
+      const n = m === 'circle' ? CIRCLE_SIDES : store().polygonSides
+      // A corner points away from the child (top of the screen in the top
+      // view); even counts turn half a step so a side lies flat.
+      const start = -Math.PI / 2 + (n % 2 === 0 ? Math.PI / n : 0)
+      return Array.from({ length: n }, (_, k) => {
+        const t = start + (2 * Math.PI * k) / n
+        return new Vector3(a.x + r * Math.cos(t), baseY, a.z + r * Math.sin(t))
+      })
+    }
+    const radiusTo = (a: Vector3, c: Vector3) => {
+      const d = Math.hypot(c.x - a.x, c.z - a.z)
+      return snap(d, step()) || (step() ? 0 : d)
+    }
+
+    const READY_HINT: Record<Exclude<SketchMode, 'lines'>, [string, string]> = {
+      rect: ['✏️ Clique num canto do retângulo', '✏️ Clique no canto oposto · Esc cancela'],
+      circle: ['✏️ Clique onde fica o centro do círculo', '✏️ Clique pra escolher o tamanho · Esc cancela'],
+      polygon: ['✏️ Clique onde fica o centro do polígono', '✏️ Clique pra escolher o tamanho · Esc cancela'],
+    }
+
+    const drawHint = () => {
+      const m = mode()
+      if (phase === 'draw' && m !== 'lines') return hint(READY_HINT[m][anchor ? 1 : 0])
       hint(
         phase === 'height'
           ? '⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar · Esc cancela'
@@ -92,6 +138,7 @@ function SketchSession() {
               ? '✏️ Clique pra marcar mais pontos · Backspace apaga o último · Esc cancela'
               : '✏️ Clique no ponto verde (ou aperte Enter) pra fechar a forma · Backspace apaga o último',
       )
+    }
 
     // Where the pointer lands. The first point picks the drawing height:
     // the ground, or the top face of whatever was clicked.
@@ -130,9 +177,14 @@ function SketchSession() {
 
     function redraw() {
       lineMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
-      const path = phase === 'draw' && cursor ? [...pts, closing ? pts[0] : cursor] : [...pts, pts[0]]
+      const ready = phase === 'draw' && anchor && cursor ? readyOutline(anchor, cursor) : null
+      const path = ready
+        ? [...ready, ready[0]].filter(Boolean)
+        : phase === 'draw' && cursor
+          ? [...pts, closing ? pts[0] : cursor]
+          : [...pts, pts[0]]
       line.geometry.dispose()
-      if (pts.length && path.length >= 2) {
+      if ((pts.length || (ready && ready.length)) && path.length >= 2) {
         line.geometry = new LineGeometry().setPositions(path.flatMap((p) => [p.x, p.y + 0.02, p.z]))
         line.computeLineDistances()
         line.visible = true
@@ -140,7 +192,7 @@ function SketchSession() {
         line.geometry = new LineGeometry()
         line.visible = false
       }
-      setPoints(dots, pts)
+      setPoints(dots, anchor ? [anchor] : pts)
       setPoints(first, pts.slice(0, 1))
       first.visible = phase === 'draw' && pts.length > 0
       firstMat.size = closing ? 20 : 14
@@ -152,6 +204,15 @@ function SketchSession() {
         line.visible = false
         tmp.set(shape.cx, baseY + height, shape.cz)
         showReadoutAt(`<b>Altura</b><div><span class="ax ax-y">Y</span> ${fmt(height)}</div>`, tmp)
+      } else if (anchor && cursor) {
+        preview.visible = false
+        if (mode() === 'rect') {
+          const w = Math.abs(cursor.x - anchor.x), d = Math.abs(cursor.z - anchor.z)
+          showReadoutAt(
+            `<b>Tamanho</b><div><span class="ax ax-x">X</span> ${fmt(w)}</div><div><span class="ax ax-z">Z</span> ${fmt(d)}</div>`,
+            cursor,
+          )
+        } else showReadoutAt(`<b>Raio</b><div>${fmt(radiusTo(anchor, cursor))}</div>`, cursor)
       } else {
         preview.visible = false
         const last = pts[pts.length - 1]
@@ -165,6 +226,7 @@ function SketchSession() {
 
     function reset() {
       pts = []
+      anchor = null
       plane = null
       closing = false
       phase = 'draw'
@@ -173,11 +235,11 @@ function SketchSession() {
       redraw()
     }
 
-    function close() {
+    function close(): boolean {
       const problem = sketchProblem(pts)
       if (problem) {
         store().showToast(problem)
-        return
+        return false
       }
       shape = normalizeSketch(pts)
       preview.geometry = sketchGeometry(shape.points)
@@ -188,6 +250,7 @@ function SketchSession() {
       startClientY = lastClientY
       drawHint()
       redraw()
+      return true
     }
 
     function finish() {
@@ -220,10 +283,30 @@ function SketchSession() {
       e.preventDefault()
       lastClientY = e.clientY
       if (phase === 'height') return finish()
-      if (nearFirst(e)) return close()
+      if (mode() === 'lines' && nearFirst(e)) return void close()
       const p = pointerPoint(e)
       if (!p) {
         if (!plane) store().showToast('Comece no chão ou em cima de um objeto.')
+        return
+      }
+      if (mode() !== 'lines') {
+        if (!anchor) {
+          baseY = p.y
+          plane = new Plane(new Vector3(0, 1, 0), -baseY)
+          anchor = cursor = p
+          drawHint()
+          redraw()
+          return
+        }
+        pts = readyOutline(anchor, p)
+        const a = anchor
+        anchor = null
+        if (!close()) {
+          // Too small: keep the first click so the child can just try again.
+          pts = []
+          anchor = a
+          redraw()
+        }
         return
       }
       if (pts.length && p.distanceTo(pts[pts.length - 1]) < 1e-3) return
@@ -253,6 +336,11 @@ function SketchSession() {
         redraw()
         return
       }
+      if (anchor) {
+        cursor = pointerPoint(e) ?? cursor
+        redraw()
+        return
+      }
       closing = nearFirst(e)
       cursor = closing ? pts[0] : (pointerPoint(e) ?? cursor)
       if (pts.length) redraw()
@@ -261,9 +349,14 @@ function SketchSession() {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return
       const k = e.key
-      if (k === 'Enter') {
+      const lower = k.toLowerCase()
+      if (phase === 'draw' && !e.ctrlKey && !e.metaKey && !e.altKey && MODE_KEYS[lower]) {
+        store().setSketchMode(MODE_KEYS[lower])
+      } else if (k === 'Enter') {
         if (phase === 'height') finish()
         else if (pts.length) close()
+      } else if ((k === 'Backspace' || k === 'Delete') && anchor) {
+        reset()
       } else if (k === 'Backspace' || k === 'Delete') {
         if (phase === 'draw' && pts.length) {
           pts.pop()
@@ -273,7 +366,7 @@ function SketchSession() {
         }
       } else if (k === 'Escape') {
         const wasHeight = phase === 'height'
-        if (pts.length || wasHeight) reset()
+        if (pts.length || anchor || wasHeight) reset()
         else store().setTool('select')
         if (wasHeight) viewTop()
       } else return
@@ -281,12 +374,21 @@ function SketchSession() {
       e.stopImmediatePropagation() // keep global Delete/Esc shortcuts out of it
     }
 
+    // Picking another kind in the bar starts over; more or fewer sides just
+    // redraws the polygon being placed.
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.sketchMode !== prev.sketchMode) {
+        if (phase === 'draw') reset()
+      } else if (s.polygonSides !== prev.polygonSides && anchor) redraw()
+    })
+
     canvas.addEventListener('pointerdown', onDown, { capture: true })
     canvas.addEventListener('pointermove', onMove)
     window.addEventListener('keydown', onKey, { capture: true })
     drawHint()
 
     return () => {
+      unsub()
       canvas.removeEventListener('pointerdown', onDown, { capture: true })
       canvas.removeEventListener('pointermove', onMove)
       window.removeEventListener('keydown', onKey, { capture: true })
