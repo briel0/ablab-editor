@@ -98,9 +98,7 @@ AbLab3D is free. If it helps you or your students, you can:
 - ⭐ Star this repository
 - 📣 Share it with a teacher
 - 🐛 [Report a bug or suggest an idea](https://github.com/briel0/ablab-editor/issues)
-<!-- Replace YOUR_LINK_HERE and uncomment the next line:
-- 💛 [Make a donation](YOUR_LINK_HERE)
--->
+- ☕ [Support on Ko-fi](https://ko-fi.com/briel0)
 
 ## License and credits
 
