@@ -128,13 +128,6 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
   background: var(--papel); border: 2px solid var(--linha); border-radius: 10px; outline: none;
 }
 .field input:not([type]):focus { border-color: var(--destaque); }
-.field.check {
-  flex-direction: row; align-items: center; gap: 8px; cursor: pointer;
-  padding: 8px 10px; background: var(--papel); border: 2px solid var(--linha); border-radius: 12px;
-}
-.field.check:has(input:checked) { background: #fff3d1; border-color: #f2b33d; }
-.field.check input { width: 18px; height: 18px; accent-color: var(--destaque); margin: 0; }
-.field.check small { color: var(--suave); }
 .palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .swatch { aspect-ratio: 1; border-radius: 8px; border: 2px solid rgb(43 45 66 / 0.25); padding: 0; }
 .swatch:hover { transform: scale(1.1); }
@@ -158,6 +151,7 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .row button kbd { margin-left: auto; }
 .row button:hover { border-color: #a6d4ff; }
 .row button:active { transform: translateY(3px); box-shadow: none; }
+.row button.locked { background: #fff3d1; border-color: #f2b33d; box-shadow: 0 3px 0 #d99a1e; }
 .row button.active { background: var(--destaque-claro); border-color: var(--destaque); box-shadow: 0 3px 0 var(--destaque-escuro); }
 .row .danger { color: #fff; background: var(--perigo); border-color: var(--perigo-escuro); box-shadow: 0 3px 0 var(--perigo-escuro); }
 .row .danger:hover { border-color: var(--perigo-escuro); background: #ef5f63; }
@@ -243,7 +237,9 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .num { display: flex; align-items: center; background: var(--papel); border: 2px solid var(--linha); border-radius: 10px; overflow: hidden; }
 .num:focus-within { border-color: var(--destaque); }
 .num .ax { border-radius: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; }
-.num input { width: 100%; min-width: 0; height: 32px; background: none; border: 0; padding: 0 4px; font-variant-numeric: tabular-nums; font-size: 13px; outline: none; }
+/* .field .num: tem que vencer ".field input" (borda e cantos próprios
+   desenhavam uma caixa dentro da caixa e cortavam "-38,0"). */
+.field .num input, .num input { width: 100%; min-width: 0; height: 32px; background: none; border: 0; padding: 0 4px; font-variant-numeric: tabular-nums; font-size: 13px; outline: none; }
 .unit { color: var(--suave); font-size: 12px; }
 
 .file-menu { margin-left: auto; }
