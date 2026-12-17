@@ -137,6 +137,68 @@ export function Toolbar() {
   )
 }
 
+// "Minhas cores": cores que a criança cria, lembradas no navegador.
+const MY_COLORS_KEY = 'ablab3d:minhas-cores'
+const MY_COLORS_MAX = 6
+const HEX = /^#[0-9a-f]{6}$/i
+function readMyColors(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(MY_COLORS_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((c): c is string => typeof c === 'string' && HEX.test(c)).slice(0, MY_COLORS_MAX) : []
+  } catch {
+    return []
+  }
+}
+
+function MyColors({ color, onPick }: { color: string; onPick: (c: string) => void }) {
+  const [colors, setColors] = useState(readMyColors)
+  const [preview, setPreview] = useState<string | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
+  // The picker fires "input" while dragging (only previewed here) and
+  // "change" when the kid lets go: only then the color is applied, so one
+  // pick = one undo step and one material.
+  useEffect(() => {
+    const el = picker.current
+    if (!el) return
+    const onChange = () => {
+      const c = el.value.toLowerCase()
+      setPreview(null)
+      setColors((old) => {
+        const next = [c, ...old.filter((o) => o !== c)].slice(0, MY_COLORS_MAX)
+        try {
+          localStorage.setItem(MY_COLORS_KEY, JSON.stringify(next))
+        } catch {
+          /* sem armazenamento: só não lembra */
+        }
+        return next
+      })
+      onPick(c)
+    }
+    el.addEventListener('change', onChange)
+    return () => el.removeEventListener('change', onChange)
+  }, [onPick])
+  return (
+    <>
+      <span className="my-colors-label">Minhas cores</span>
+      <div className="palette">
+        {colors.map((c) => (
+          <button
+            key={c}
+            className={c === color ? 'swatch active' : 'swatch'}
+            style={{ background: c }}
+            title={c}
+            onClick={() => onPick(c)}
+          />
+        ))}
+        <label className="swatch add-color" title="Criar uma cor nova" style={preview ? { background: preview } : undefined}>
+          {!preview && '+'}
+          <input ref={picker} type="color" defaultValue={color} onInput={(e) => setPreview(e.currentTarget.value)} />
+        </label>
+      </div>
+    </>
+  )
+}
+
 const GRID_STEPS = [0.5, 1, 2, 4]
 const fmtStep = (v: number) => String(v).replace('.', ',')
 const VIEW_MODES: { id: ViewMode; label: string }[] = [
@@ -440,6 +502,7 @@ export function Properties() {
               />
             ))}
           </div>
+          <MyColors color={obj.color} onPick={(c) => update(obj.id, { color: c })} />
         </div>
       )}
       <label className="field check">
