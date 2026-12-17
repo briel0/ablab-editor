@@ -12,7 +12,9 @@ const THRESHOLD_DEG = 30
 
 const cache = new WeakMap<BufferGeometry, EdgesGeometry>()
 
-export const EDGE_MATERIAL = new LineBasicMaterial({ color: 0x000000 })
+// Dark slate, semi-transparent: pure opaque black looked harsh and jagged on
+// light parts (no antialias). Still one batch, one draw call.
+export const EDGE_MATERIAL = new LineBasicMaterial({ color: 0x141821, transparent: true, opacity: 0.6 })
 
 export const noRaycast = () => {}
 

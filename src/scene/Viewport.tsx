@@ -55,12 +55,13 @@ function Baseplate() {
       <mesh ref={ref} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[BASEPLATE_SIZE, BASEPLATE_SIZE]} />
         {/* polygonOffset: edge lines on the floor line stay solid ("Com arestas") */}
-        <meshLambertMaterial color="#5b9e4a" polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+        {/* Less saturated green: the floor stopped competing with what's built on it. */}
+        <meshLambertMaterial color="#6b9860" polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
       </mesh>
       {gridOn && (
         <gridHelper
           key={gridStep}
-          args={[BASEPLATE_SIZE, Math.round(BASEPLATE_SIZE / gridStep), '#3b7230', '#427c37']}
+          args={[BASEPLATE_SIZE, Math.round(BASEPLATE_SIZE / gridStep), '#5a8650', '#5f8a55']}
           position-y={0.01}
           raycast={() => null}
         />
@@ -96,8 +97,12 @@ export function Viewport() {
       >
         <SceneBridge />
         <color attach="background" args={['#9fd3ff']} />
-        <hemisphereLight args={['#ffffff', '#7a8a6a', 1.4]} />
-        <directionalLight position={[20, 40, 10]} intensity={1.5} />
+        {/* Neutral bounce from below (the old olive one turned the shaded
+            sides muddy: yellow went mustard, blue went navy) + one sun, no
+            shadows (rule 3). A second fill light was tried: same look as a
+            stronger neutral bounce, but one more light per pixel. */}
+        <hemisphereLight args={['#ffffff', '#a8a29a', 1.9]} />
+        <directionalLight position={[20, 40, 10]} intensity={1.6} />
         <Baseplate />
         <WorldObjects />
         <EdgeBatch />
