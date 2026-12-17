@@ -1,4 +1,4 @@
-// One-line hint at the top of the viewport (draw and align tools), written
+// Hint (one line per sentence, \n-separated) at the top of the viewport (draw and align tools), written
 // straight to the DOM: no React state.
 let hintEl: HTMLDivElement | null = null
 

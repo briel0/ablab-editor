@@ -100,7 +100,7 @@ function AlignSession() {
   useEffect(() => {
     hint(
       refId
-        ? '📏 Clique numa bolinha para alinhar pelo começo, meio ou fim. Clique em outro objeto para trocar o guia. Esc termina.'
+        ? '📏 Clique numa bolinha para alinhar pelo começo, meio ou fim.\nClique em outro objeto para trocar o guia. Esc termina.'
         : '📏 Clique no objeto que vai servir de guia. (Esc cancela)',
     )
     gl.domElement.style.cursor = refId ? '' : 'crosshair'

@@ -274,4 +274,4 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .save-notice .ico { width: 20px; height: 20px; }
 button.save-notice { cursor: pointer; box-shadow: 0 3px 0 #d99a20; }
 
-.sketch-hint { display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 90%; background: rgb(43 45 66 / 0.92); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 14px; pointer-events: none; text-align: center; z-index: 5; }
+.sketch-hint { display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 90%; background: rgb(43 45 66 / 0.92); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 14px; pointer-events: none; text-align: center; z-index: 5; white-space: pre-line; line-height: 1.45; }

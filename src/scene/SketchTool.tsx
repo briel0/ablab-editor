@@ -163,7 +163,7 @@ function SketchSession() {
     }
     function drawHint() {
       if (phase === 'height') {
-        return hint('⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar · Esc volta ao desenho')
+        return hint('⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar\nEsc volta ao desenho')
       }
       const verb = cutting() ? '🕳️ Furar:' : '✏️'
       const m = mode()
@@ -171,14 +171,14 @@ function SketchSession() {
       if (m === 'lines' && pts.length) {
         text =
           pts.length < 3
-            ? `${verb} clique pra marcar mais pontos · Backspace apaga o último`
-            : `${verb} clique no ponto verde (ou Enter) pra fechar · Backspace apaga o último`
+            ? `${verb} clique pra marcar mais pontos\nBackspace apaga o último`
+            : `${verb} clique no ponto verde (ou Enter) pra fechar\nBackspace apaga o último`
       } else if (anchor) {
-        text = `${verb} ${m === 'rect' ? 'clique no canto oposto' : 'clique pra escolher o tamanho'} · Esc cancela`
+        text = `${verb} ${m === 'rect' ? 'clique no canto oposto' : 'clique pra escolher o tamanho'}\nEsc cancela`
       } else if (!sketch.length) {
         text = `✏️ ${START_HINT[m]} (no chão ou em cima de um objeto)`
       } else {
-        text = `${verb} ${START_HINT[m].toLowerCase()} · Enter dá altura · Ctrl+Z desfaz a última forma`
+        text = `${verb} ${START_HINT[m].toLowerCase()}\nEnter dá altura · Ctrl+Z desfaz a última forma`
       }
       hint(text)
     }
