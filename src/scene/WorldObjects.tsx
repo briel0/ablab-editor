@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useShallow } from 'zustand/react/shallow'
-import { Vector3 } from 'three'
+import { LineBasicMaterial, MeshBasicMaterial, Vector3 } from 'three'
 import type { Group, Object3D } from 'three'
 import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
@@ -105,6 +105,10 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
 })
 
 const placeholderMat = materialFor('#c9ccd3')
+// While a model loads: an invisible box (still clickable, still gives handles
+// and bounds) with a light outline, so it doesn't read as a big gray block.
+const loadingMat = new MeshBasicMaterial({ visible: false })
+const LOADING_LINE = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })
 
 // A part's mesh, plus its black edge lines in the "Com arestas" view.
 // dispose={null}: geometries are shared caches, never freed per object.
@@ -158,7 +162,9 @@ function ModelView({ modelId, holder }: { modelId: string; holder: React.RefObje
   if (!info) return <PartMesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
   return (
     <group scale={info.size}>
-      <PartMesh geometry={PART_GEOMETRY.block} material={placeholderMat} />
+      <mesh geometry={PART_GEOMETRY.block} material={loadingMat}>
+        <lineSegments geometry={edgesFor(PART_GEOMETRY.block)} material={LOADING_LINE} raycast={noRaycast} dispose={null} />
+      </mesh>
     </group>
   )
 }
