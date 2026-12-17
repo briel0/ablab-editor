@@ -121,8 +121,16 @@ mundos, modo Play, comportamentos/scripts.
 
 ## Catálogo
 
-Modelos CC0 (Kenney, Quaternius) em `public/models/<categoria>/`, com
-miniaturas em `public/thumbs/` e índice em `src/catalog/catalog.json`.
-~60 modelos na v1, 6 categorias: Natureza, Casas, Móveis, Veículos,
-Pessoas e Animais, Objetos. Adicionar modelos = rodar o script do pipeline,
-nunca editar o índice à mão.
+Modelos CC0 do Kenney em `public/models/<categoria>/`, com miniaturas em
+`public/thumbs/` e índice em `src/catalog/catalog.json`. 73 modelos, 6 abas:
+Natureza, Construções, Animais, Pessoas, Veículos, Objetos (+ Parts).
+Escala: 1 unidade ≈ 1 metro (escala por pacote em `catalog/selection.json`,
+com ajuste por modelo quando o pacote não tem tamanhos realistas).
+
+Adicionar modelos, nunca editando o índice à mão:
+1. Listar em `catalog/selection.json` (id, nome, aba, pacote, arquivo).
+2. `npm run catalog:import -- <pasta com os pacotes extraídos>`: tira
+   animações/esqueleto, junta pedaços do mesmo material (1 draw call), embute
+   a textura do pacote e **recusa** modelo acima de 200 KB ou 3 mil triângulos.
+3. `npm run dev` e abrir `/tools/thumbs.html`: gera miniaturas e o índice.
+4. Medir no mundo de estresse (`/?medir&estresse`), que usa todos os modelos.

@@ -46,7 +46,7 @@ for (const m of selection.models) {
   await fetch(`/__ablab/thumb?id=${m.id}`, { method: 'POST', body: blob })
   scene.remove(model)
 
-  const scale = packs[m.pack].scale
+  const scale = (m as { scale?: number }).scale ?? packs[m.pack].scale
   out.push({
     id: m.id,
     name: m.name,
@@ -54,7 +54,7 @@ for (const m of selection.models) {
     url,
     thumb: `/thumbs/${m.id}.png`,
     scale,
-    // size in world units after the pack scale, rounded
+    // size in world units after the model (or pack) scale, rounded
     size: [size.x, size.y, size.z].map((v) => Math.round(v * scale * 100) / 100),
   })
   const fig = document.createElement('figure')

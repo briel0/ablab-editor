@@ -2,14 +2,41 @@
   "$comment": "Source of truth for the toolbox. Edit this, then run `npm run catalog:import -- <packs dir>` and open /tools/thumbs.html in the dev server.",
   "categories": [
     { "id": "natureza", "name": "Natureza", "icon": "🌳" },
-    { "id": "casas", "name": "Casas", "icon": "🏠" },
-    { "id": "moveis", "name": "Móveis", "icon": "🛋️" },
+    { "id": "construcoes", "name": "Construções", "icon": "🏠" },
+    { "id": "animais", "name": "Animais", "icon": "🐶" },
+    { "id": "pessoas", "name": "Pessoas", "icon": "🧑" },
     { "id": "veiculos", "name": "Veículos", "icon": "🚗" },
-    { "id": "seres", "name": "Pessoas e Animais", "icon": "🐶" },
     { "id": "objetos", "name": "Objetos", "icon": "📦" }
   ],
   "packs": {
-    "nature-kit": { "dir": "nature-kit/Models/GLTF format", "scale": 4 }
+    "nature-kit": {
+      "dir": "nature-kit/Models/GLTF format",
+      "scale": 4
+    },
+    "holiday-kit": {
+      "dir": "holiday-kit/Models/GLB format",
+      "scale": 3.5
+    },
+    "city-kit-suburban": {
+      "dir": "city-kit-suburban/Models/GLB format",
+      "scale": 7
+    },
+    "furniture-kit": {
+      "dir": "furniture-kit/Models/GLTF format",
+      "scale": 2
+    },
+    "mini-characters": {
+      "dir": "mini-characters/Models/GLB format",
+      "scale": 2.3
+    },
+    "car-kit": {
+      "dir": "car-kit/Models/GLB format",
+      "scale": 1.8
+    },
+    "cube-pets": {
+      "dir": "cube-pets/Models/GLB format",
+      "scale": 1
+    }
   },
   "models": [
     { "id": "arvore", "name": "Árvore", "category": "natureza", "pack": "nature-kit", "file": "tree_default" },
@@ -27,6 +54,63 @@
     { "id": "barraca", "name": "Barraca", "category": "objetos", "pack": "nature-kit", "file": "tent_detailedOpen" },
     { "id": "cerca", "name": "Cerca", "category": "objetos", "pack": "nature-kit", "file": "fence_simple" },
     { "id": "placa", "name": "Placa", "category": "objetos", "pack": "nature-kit", "file": "sign" },
-    { "id": "ponte", "name": "Ponte", "category": "objetos", "pack": "nature-kit", "file": "bridge_wood" }
+    { "id": "ponte", "name": "Ponte", "category": "objetos", "pack": "nature-kit", "file": "bridge_wood" },
+    { "id": "arbusto-grande", "name": "Arbusto grande", "category": "natureza", "pack": "nature-kit", "file": "plant_bushLarge", "scale": 8 },
+    { "id": "arvore-neve", "name": "Árvore com neve", "category": "natureza", "pack": "holiday-kit", "file": "tree-snow-a" },
+    { "id": "pinheiro-neve", "name": "Pinheiro com neve", "category": "natureza", "pack": "holiday-kit", "file": "tree-snow-c" },
+    { "id": "boneco-de-neve", "name": "Boneco de neve", "category": "natureza", "pack": "holiday-kit", "file": "snowman", "scale": 1.8 },
+    { "id": "monte-de-neve", "name": "Monte de neve", "category": "natureza", "pack": "holiday-kit", "file": "snow-pile" },
+    { "id": "casa-1", "name": "Casa 1", "category": "construcoes", "pack": "city-kit-suburban", "file": "building-type-a" },
+    { "id": "casa-2", "name": "Casa 2", "category": "construcoes", "pack": "city-kit-suburban", "file": "building-type-d" },
+    { "id": "casa-3", "name": "Casa 3", "category": "construcoes", "pack": "city-kit-suburban", "file": "building-type-h" },
+    { "id": "casa-4", "name": "Casa 4", "category": "construcoes", "pack": "city-kit-suburban", "file": "building-type-t" },
+    { "id": "parede", "name": "Parede", "category": "construcoes", "pack": "furniture-kit", "file": "wall" },
+    { "id": "parede-janela", "name": "Parede com janela", "category": "construcoes", "pack": "furniture-kit", "file": "wallWindow" },
+    { "id": "parede-porta", "name": "Parede com porta", "category": "construcoes", "pack": "furniture-kit", "file": "wallDoorway" },
+    { "id": "geladeira", "name": "Geladeira", "category": "construcoes", "pack": "furniture-kit", "file": "kitchenFridge" },
+    { "id": "fogao", "name": "Fogão", "category": "construcoes", "pack": "furniture-kit", "file": "kitchenStove" },
+    { "id": "cama", "name": "Cama", "category": "construcoes", "pack": "furniture-kit", "file": "bedDouble" },
+    { "id": "sofa", "name": "Sofá", "category": "construcoes", "pack": "furniture-kit", "file": "loungeSofa" },
+    { "id": "mesa", "name": "Mesa", "category": "construcoes", "pack": "furniture-kit", "file": "table" },
+    { "id": "cadeira", "name": "Cadeira", "category": "construcoes", "pack": "furniture-kit", "file": "chair" },
+    { "id": "televisao", "name": "Televisão", "category": "construcoes", "pack": "furniture-kit", "file": "televisionModern" },
+    { "id": "vaso-sanitario", "name": "Vaso sanitário", "category": "construcoes", "pack": "furniture-kit", "file": "toilet" },
+    { "id": "banheira", "name": "Banheira", "category": "construcoes", "pack": "furniture-kit", "file": "bathtub" },
+    { "id": "estante", "name": "Estante", "category": "construcoes", "pack": "furniture-kit", "file": "bookcaseOpen" },
+    { "id": "cachorro", "name": "Cachorro", "category": "animais", "pack": "cube-pets", "file": "animal-dog", "scale": 0.5 },
+    { "id": "gato", "name": "Gato", "category": "animais", "pack": "cube-pets", "file": "animal-cat", "scale": 0.4 },
+    { "id": "vaca", "name": "Vaca", "category": "animais", "pack": "cube-pets", "file": "animal-cow", "scale": 1 },
+    { "id": "porco", "name": "Porco", "category": "animais", "pack": "cube-pets", "file": "animal-pig", "scale": 0.6 },
+    { "id": "pintinho", "name": "Pintinho", "category": "animais", "pack": "cube-pets", "file": "animal-chick", "scale": 0.3 },
+    { "id": "coelho", "name": "Coelho", "category": "animais", "pack": "cube-pets", "file": "animal-bunny", "scale": 0.35 },
+    { "id": "cervo", "name": "Cervo", "category": "animais", "pack": "cube-pets", "file": "animal-deer", "scale": 1 },
+    { "id": "elefante", "name": "Elefante", "category": "animais", "pack": "cube-pets", "file": "animal-elephant", "scale": 2 },
+    { "id": "leao", "name": "Leão", "category": "animais", "pack": "cube-pets", "file": "animal-lion", "scale": 0.9 },
+    { "id": "girafa", "name": "Girafa", "category": "animais", "pack": "cube-pets", "file": "animal-giraffe", "scale": 2 },
+    { "id": "panda", "name": "Panda", "category": "animais", "pack": "cube-pets", "file": "animal-panda", "scale": 0.9 },
+    { "id": "pinguim", "name": "Pinguim", "category": "animais", "pack": "cube-pets", "file": "animal-penguin", "scale": 0.5 },
+    { "id": "peixe", "name": "Peixe", "category": "animais", "pack": "cube-pets", "file": "animal-fish", "scale": 0.4 },
+    { "id": "pessoa-1", "name": "Pessoa 1", "category": "pessoas", "pack": "mini-characters", "file": "character-female-a" },
+    { "id": "pessoa-2", "name": "Pessoa 2", "category": "pessoas", "pack": "mini-characters", "file": "character-female-c" },
+    { "id": "pessoa-3", "name": "Pessoa 3", "category": "pessoas", "pack": "mini-characters", "file": "character-female-e" },
+    { "id": "pessoa-4", "name": "Pessoa 4", "category": "pessoas", "pack": "mini-characters", "file": "character-male-a" },
+    { "id": "policial", "name": "Policial", "category": "pessoas", "pack": "mini-characters", "file": "character-male-c" },
+    { "id": "pessoa-5", "name": "Pessoa 5", "category": "pessoas", "pack": "mini-characters", "file": "character-male-e" },
+    { "id": "robo", "name": "Robô", "category": "pessoas", "pack": "mini-characters", "file": "character-robot" },
+    { "id": "cavaleiro", "name": "Cavaleiro", "category": "pessoas", "pack": "mini-characters", "file": "character-knight" },
+    { "id": "cadeira-de-rodas", "name": "Cadeira de rodas", "category": "pessoas", "pack": "mini-characters", "file": "wheelchair" },
+    { "id": "carro", "name": "Carro", "category": "veiculos", "pack": "car-kit", "file": "sedan" },
+    { "id": "carro-esporte", "name": "Carro esporte", "category": "veiculos", "pack": "car-kit", "file": "sedan-sports" },
+    { "id": "taxi", "name": "Táxi", "category": "veiculos", "pack": "car-kit", "file": "taxi" },
+    { "id": "policia", "name": "Polícia", "category": "veiculos", "pack": "car-kit", "file": "police" },
+    { "id": "ambulancia", "name": "Ambulância", "category": "veiculos", "pack": "car-kit", "file": "ambulance" },
+    { "id": "bombeiros", "name": "Caminhão de bombeiros", "category": "veiculos", "pack": "car-kit", "file": "firetruck" },
+    { "id": "caminhao-de-entrega", "name": "Caminhão de entrega", "category": "veiculos", "pack": "car-kit", "file": "delivery" },
+    { "id": "caminhao", "name": "Caminhão", "category": "veiculos", "pack": "car-kit", "file": "truck" },
+    { "id": "van", "name": "Van", "category": "veiculos", "pack": "car-kit", "file": "van" },
+    { "id": "trator", "name": "Trator", "category": "veiculos", "pack": "car-kit", "file": "tractor" },
+    { "id": "cone", "name": "Cone", "category": "objetos", "pack": "car-kit", "file": "cone" },
+    { "id": "caixa", "name": "Caixa", "category": "objetos", "pack": "car-kit", "file": "box" },
+    { "id": "vaso-de-planta", "name": "Vaso de planta", "category": "objetos", "pack": "city-kit-suburban", "file": "planter", "scale": 3 }
   ]
 }
