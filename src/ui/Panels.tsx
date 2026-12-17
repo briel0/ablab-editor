@@ -6,6 +6,7 @@ import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
+import { ROUND_LEVELS } from '../scene/sketchGeometry'
 import { downloadBackup, exportWorld, importWorld, newWorld } from '../persistence'
 import { resetView } from '../scene/cameraViews'
 import type { SceneObject, Vec3 } from '../store'
@@ -555,6 +556,24 @@ export function Properties() {
             ))}
           </div>
           <MyColors color={obj.color} onPick={(c) => update(obj.id, { color: c })} />
+        </div>
+      )}
+      {obj.kind === 'part' && obj.shape === 'sketch' && (
+        <div className="field">
+          Cantos
+          <div className="seg corners" role="radiogroup" aria-label="Cantos">
+            {ROUND_LEVELS.map((l) => (
+              <button
+                key={l.value}
+                role="radio"
+                aria-checked={(obj.round ?? 0) === l.value}
+                className={(obj.round ?? 0) === l.value ? 'on' : ''}
+                onClick={() => update(obj.id, { round: l.value || undefined })}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <label className="field check">

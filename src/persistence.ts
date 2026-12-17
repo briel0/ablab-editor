@@ -79,6 +79,7 @@ export function parseWorld(data: unknown): ParsedWorld | null {
       shape: o.kind === 'part' ? o.shape : undefined,
       modelId: o.kind === 'model' ? o.modelId : undefined,
       points: sketch ? o.points!.map(([x, z]) => [x, z] as [number, number]) : undefined,
+      round: sketch && typeof o.round === 'number' && o.round > 0 ? Math.min(o.round, 1) : undefined,
       name: typeof o.name === 'string' && o.name.trim() ? o.name.slice(0, 40) : 'Objeto',
       color: typeof o.color === 'string' && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#a3a2a5',
       position: vec(o.position, [0, 0, 0]),

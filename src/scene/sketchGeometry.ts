@@ -11,13 +11,67 @@ export const SKETCH_MAX_POINTS = 64
 // So handles, size fields and readouts work with no special cases.
 const cache = new Map<string, BufferGeometry>()
 
-export function sketchGeometry(points: P2[]): BufferGeometry {
-  const key = points.join(';')
+/** Corner rounding levels offered to kids (fraction of the shorter side). */
+export const ROUND_LEVELS = [
+  { value: 0, label: 'Retos' },
+  { value: 0.35, label: 'Pouco' },
+  { value: 0.7, label: 'Médio' },
+  { value: 1, label: 'Muito' },
+] as const
+
+// Each arc step turns at most this much, so the curve looks smooth and the
+// "Com arestas" view (30° threshold) draws no lines across it.
+const ARC_STEP = (12 * Math.PI) / 180
+
+/**
+ * Rounds every corner with a curve that starts and ends `round` × half the
+ * shorter neighbouring side away from it (1 = curves meet mid-side, so a
+ * square becomes a circle). `aspect` (width / depth of the object) makes the
+ * curves round in the real proportions instead of the unit square's.
+ */
+function roundOutline(points: P2[], round: number, aspect: number): P2[] {
+  const q = points.map(([x, z]): P2 => [x * aspect, z])
+  const n = q.length
+  const out: P2[] = []
+  const push = (x: number, z: number) => {
+    const last = out[out.length - 1]
+    if (!last || Math.hypot(last[0] - x, last[1] - z) > 1e-6) out.push([x, z])
+  }
+  for (let i = 0; i < n; i++) {
+    const p = q[i], a = q[(i + n - 1) % n], b = q[(i + 1) % n]
+    const da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1])
+    const t = (round * Math.min(da, db)) / 2
+    if (t < 1e-6) {
+      push(p[0], p[1])
+      continue
+    }
+    const p1: P2 = [p[0] + ((a[0] - p[0]) * t) / da, p[1] + ((a[1] - p[1]) * t) / da]
+    const p2: P2 = [p[0] + ((b[0] - p[0]) * t) / db, p[1] + ((b[1] - p[1]) * t) / db]
+    // How much the outline turns here: angle between the incoming and outgoing sides.
+    const cos = ((p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])) / (da * db)
+    const steps = Math.max(2, Math.ceil(Math.acos(Math.min(1, Math.max(-1, cos))) / ARC_STEP))
+    // Quadratic curve p1 -> p2 pulled toward the corner; both legs are t long,
+    // so it bends evenly.
+    for (let k = 0; k <= steps; k++) {
+      const s = k / steps, u = 1 - s
+      push(u * u * p1[0] + 2 * u * s * p[0] + s * s * p2[0], u * u * p1[1] + 2 * u * s * p[1] + s * s * p2[1])
+    }
+  }
+  const first = out[0], last = out[out.length - 1]
+  if (out.length > 1 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6) out.pop()
+  return out.map(([x, z]): P2 => [x / aspect, z])
+}
+
+export function sketchGeometry(points: P2[], round = 0, aspect = 1): BufferGeometry {
+  // Sharp shapes ignore the aspect, so stretching them never makes new geometry.
+  const a = round > 0 ? Math.round(aspect * 100) / 100 : 1
+  const key = `${points.join(';')}|${round}|${a}`
   let g = cache.get(key)
   if (!g) {
+    const outline = round > 0 ? roundOutline(points, round, a) : points
     // Shape lives in XY; extrude along +Z, then turn Z into Y.
     // (x, s, e) -> rotateX(-90°) -> (x, e, -s), so s = -z keeps z.
-    const shape = new Shape(points.map(([x, z]) => new Vector2(x, -z)))
+    const shape = new Shape(outline.map(([x, z]) => new Vector2(x, -z)))
     g = new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 1 })
     g.rotateX(-Math.PI / 2)
     g.translate(0, -0.5, 0)

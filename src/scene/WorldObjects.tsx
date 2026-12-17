@@ -94,7 +94,10 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       onPointerDown={onPointerDown}
     >
       {obj.kind === 'part' && obj.shape === 'sketch' && obj.points && (
-        <PartMesh geometry={sketchGeometry(obj.points)} material={materialFor(obj.color)} />
+        <PartMesh
+          geometry={sketchGeometry(obj.points, obj.round ?? 0, obj.scale[0] / obj.scale[2])}
+          material={materialFor(obj.color)}
+        />
       )}
       {obj.kind === 'part' && obj.shape && obj.shape !== 'sketch' && (
         <PartMesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />

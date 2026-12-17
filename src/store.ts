@@ -15,6 +15,8 @@ export interface SceneObject {
   kind: 'part' | 'model'
   shape?: PartShape | 'sketch'
   points?: SketchPoints
+  /** Drawn shapes only: how round the corners are, 0 (sharp) to 1 (most). */
+  round?: number
   modelId?: string
   name: string
   color: string

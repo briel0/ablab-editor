@@ -110,8 +110,13 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - ✏️ Desenhar (tecla 5): clica pontos no chão ou no topo de um objeto
   (gruda na grade), fecha no ponto verde ou Enter, mexe o mouse pra dar
   altura e clica. Vira uma Part `shape: 'sketch'` com `points` normalizados
-  no quadrado unitário (o tamanho real fica no `scale`). **Só o simples:**
-  só linhas retas, sem curvas, sem furos, sem somar/subtrair formas (CSG).
+  no quadrado unitário (o tamanho real fica no `scale`).
+  **Estilo Fusion, mas só o simples** (regra mudada em 16/12/2026):
+  esboço com linhas, retângulo, círculo, polígono e furos; operações que
+  geram **uma peça só** (extrudar, afunilar, girar, arredondar cantos).
+  Fora: operações entre objetos (somar/subtrair, CSG), curvas livres,
+  cotas e restrições. Cada forma ≤ 3 mil triângulos; curvas em passos
+  ≤ 15° (lisas no "Com arestas", que marca a partir de 30°).
 
 **Fora da v1:** seleção múltipla/agrupar, Explorer, vários
 mundos, modo Play, comportamentos/scripts.

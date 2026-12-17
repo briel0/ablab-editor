@@ -182,6 +182,8 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .viewbar.closed .chevron { margin-left: 4px; color: var(--suave); }
 .viewbar.closed:hover { border-color: #a6d4ff; }
 .viewbar.closed:active { transform: translateY(3px); box-shadow: none; }
+.seg.corners { margin-top: 6px; }
+.seg.corners button { flex: 1; }
 .seg button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }
 
 /* O robô do AbLab "fala" os avisos. */
