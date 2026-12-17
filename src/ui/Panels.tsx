@@ -429,7 +429,7 @@ export function Toolbox() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      {/* Abas só com ícone, numa linha; o nome da aba aberta vem logo abaixo. */}
+      {/* Abas só com ícone (alvo grande, 4 por linha); o nome da aba aberta vem logo abaixo. */}
       {!searching && (
         <>
           <div className="tabs" role="tablist">
