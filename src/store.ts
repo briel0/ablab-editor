@@ -60,6 +60,9 @@ interface State extends World {
   sketchOp: SketchOp
   /** The open sketch has shapes (enables "Dar altura"). */
   sketchHasShapes: boolean
+  /** The open sketch has something to undo / redo (Desfazer/Refazer buttons). */
+  sketchCanUndo: boolean
+  sketchCanRedo: boolean
   /** Bumped by the "Dar altura" button; the draw tool listens. */
   sketchDone: number
   viewMode: ViewMode
@@ -151,6 +154,8 @@ export const useStore = create<State>((set, get) => ({
   polygonSides: 6,
   sketchOp: 'add',
   sketchHasShapes: false,
+  sketchCanUndo: false,
+  sketchCanRedo: false,
   sketchDone: 0,
   ...readPrefs(),
   rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,

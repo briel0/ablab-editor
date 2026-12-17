@@ -4,7 +4,7 @@ import { POLYGON_SIDES_MAX, POLYGON_SIDES_MIN, useStore, WORLD_NAME_MAX } from '
 import type { PartShape, SketchMode, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
-import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
+import { addModel, addPart, deleteSelected, duplicateSelected, redo, toggleAlign, undo } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
 import { ROUND_LEVELS } from '../scene/sketchGeometry'
 import { downloadBackup, exportWorld, importWorld, newWorld } from '../persistence'
@@ -110,8 +110,9 @@ const TOOLS: { id: Tool; label: string; Icon: () => ReactNode; key: string }[] =
 export function Toolbar() {
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
-  const canUndo = useStore((s) => s.past.length > 0)
-  const canRedo = useStore((s) => s.future.length > 0)
+  // While drawing, the buttons step through the sketch (see actions.undo).
+  const canUndo = useStore((s) => (s.tool === 'sketch' ? s.sketchCanUndo : s.past.length > 0))
+  const canRedo = useStore((s) => (s.tool === 'sketch' ? s.sketchCanRedo : s.future.length > 0))
   return (
     <div className="toolbar">
       {TOOLS.map((t) => (
@@ -126,11 +127,11 @@ export function Toolbar() {
         </button>
       ))}
       <span className="sep" />
-      <button className="tool" disabled={!canUndo} title="Desfazer (Ctrl+Z)" onClick={() => useStore.getState().undo()}>
+      <button className="tool" disabled={!canUndo} title="Desfazer (Ctrl+Z)" onClick={undo}>
         <Icon.Desfazer />
         Desfazer
       </button>
-      <button className="tool" disabled={!canRedo} title="Refazer (Ctrl+Y)" onClick={() => useStore.getState().redo()}>
+      <button className="tool" disabled={!canRedo} title="Refazer (Ctrl+Y)" onClick={redo}>
         <Icon.Refazer />
         Refazer
       </button>

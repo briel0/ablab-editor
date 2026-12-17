@@ -116,3 +116,24 @@ export function toggleAlign() {
   if (s.tool === 'sketch') s.setTool('select')
   s.setAlign({ refId: null })
 }
+
+/**
+ * While the draw tool is open, Desfazer/Refazer (button and Ctrl+Z/Ctrl+Y)
+ * step through the sketch instead of the world: undoing the world there
+ * would remove whatever was built before drawing.
+ */
+type History = { undo: () => void; redo: () => void }
+let sketchHistory: History | null = null
+export function setSketchHistory(h: History | null) {
+  sketchHistory = h
+}
+
+export function undo() {
+  if (sketchHistory) sketchHistory.undo()
+  else useStore.getState().undo()
+}
+
+export function redo() {
+  if (sketchHistory) sketchHistory.redo()
+  else useStore.getState().redo()
+}

@@ -154,6 +154,8 @@ Desenhar (16/12/2026):
   mesmo esboço, juntadas ou recortadas em 2D (polygon-clipping, carregado só
   com o Desenhar), "Dar altura" vira uma peça só. Pior peça: 2.708
   triângulos.
+- **Ctrl+Z no Desenhar**: enquanto desenha, Desfazer/Refazer (botões e
+  Ctrl+Z/Ctrl+Y) andam pelo esboço (ponto, forma, altura), não pelo mundo.
 - **Memória das formas desenhadas** `823b67f`: geometrias que nenhum objeto usa
   são liberadas 2 s depois de o mundo mudar.
 

@@ -12,6 +12,7 @@ import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeome
 import { difference, union } from 'polygon-clipping'
 import type { MultiPolygon } from 'polygon-clipping'
 import { useStore } from '../store'
+import { setSketchHistory } from '../actions'
 import type { SketchMode } from '../store'
 import { ndcFromClient, raycastWorld } from './sceneApi'
 import { materialFor } from './parts'
@@ -103,7 +104,8 @@ function SketchSession() {
     let pts: Vector3[] = [] // free lines being drawn
     let anchor: Vector3 | null = null // ready shapes: the first click
     let sketch: Profile = [] // world x/z
-    const history: Profile[] = [] // Backspace takes the last shape back
+    const history: Profile[] = [] // Ctrl+Z / Backspace take the last shape back
+    const future: Profile[] = [] // Ctrl+Y puts it again
     let plane: Plane | null = null
     let cursor: Vector3 | null = null
     let closing = false
@@ -177,7 +179,7 @@ function SketchSession() {
       } else if (!sketch.length) {
         text = `✏️ ${START_HINT[m]} (no chão ou em cima de um objeto)`
       } else {
-        text = `${verb} ${START_HINT[m].toLowerCase()} · Enter dá altura · Backspace desfaz a última forma`
+        text = `${verb} ${START_HINT[m].toLowerCase()} · Enter dá altura · Ctrl+Z desfaz a última forma`
       }
       hint(text)
     }
@@ -242,7 +244,16 @@ function SketchSession() {
       if (s.sketchHasShapes !== sketch.length > 0) useStore.setState({ sketchHasShapes: sketch.length > 0 })
     }
 
+    function syncUndo() {
+      const canUndo = phase === 'height' || !!anchor || pts.length > 0 || history.length > 0
+      const canRedo = phase === 'draw' && !drawing() && future.length > 0
+      const s = store()
+      if (s.sketchCanUndo !== canUndo || s.sketchCanRedo !== canRedo)
+        useStore.setState({ sketchCanUndo: canUndo, sketchCanRedo: canRedo })
+    }
+
     function redraw() {
+      syncUndo()
       lineMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
       edgeMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
       lineMat.color.set(cutting() ? CUT_COLOR : ADD_COLOR)
@@ -341,6 +352,7 @@ function SketchSession() {
         return false
       }
       history.push(sketch)
+      future.length = 0
       pts = []
       anchor = null
       closing = false
@@ -390,6 +402,7 @@ function SketchSession() {
       phase = 'draw'
       shape = null
       history.length = 0
+      future.length = 0
       setSketch([])
       if (id) {
         // Hand over to Select so the new piece can be painted and moved.
@@ -455,11 +468,33 @@ function SketchSession() {
       if (pts.length) redraw()
     }
 
+    /** One step back: a point, the half-drawn shape, the height step, a shape. */
+    function undoStep() {
+      if (phase === 'height') backToSketch()
+      else if (anchor) cancelShape()
+      else if (pts.length) {
+        pts.pop()
+        if (!pts.length && !sketch.length) plane = null
+        drawHint()
+        redraw()
+      } else if (history.length) {
+        future.push(sketch)
+        setSketch(history.pop()!)
+      }
+    }
+
+    function redoStep() {
+      if (phase !== 'draw' || drawing() || !future.length) return
+      history.push(sketch)
+      setSketch(future.pop()!)
+    }
+
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return
       const k = e.key
       const lower = k.toLowerCase()
-      if (phase === 'draw' && !e.ctrlKey && !e.metaKey && !e.altKey && MODE_KEYS[lower]) {
+      if (e.ctrlKey || e.metaKey) return // Ctrl+Z / Ctrl+Y come through setSketchHistory
+      if (phase === 'draw' && !e.altKey && MODE_KEYS[lower]) {
         store().setSketchMode(MODE_KEYS[lower])
       } else if (k === 'Enter') {
         if (phase === 'height') finish()
@@ -467,13 +502,7 @@ function SketchSession() {
         else toHeight()
       } else if (k === 'Backspace' || k === 'Delete') {
         if (phase !== 'draw') return
-        if (anchor) cancelShape()
-        else if (pts.length) {
-          pts.pop()
-          if (!pts.length && !sketch.length) plane = null
-          drawHint()
-          redraw()
-        } else if (history.length) setSketch(history.pop()!)
+        undoStep()
       } else if (k === 'Escape') {
         // One step back each time: the shape being drawn, the height step,
         // the whole sketch, then the tool.
@@ -481,6 +510,7 @@ function SketchSession() {
         else if (drawing()) cancelShape()
         else if (sketch.length) {
           history.push(sketch)
+          future.length = 0
           setSketch([])
         } else store().setTool('select')
       } else return
@@ -503,6 +533,7 @@ function SketchSession() {
     canvas.addEventListener('pointerdown', onDown, { capture: true })
     canvas.addEventListener('pointermove', onMove)
     window.addEventListener('keydown', onKey, { capture: true })
+    setSketchHistory({ undo: undoStep, redo: redoStep })
     drawHint()
 
     return () => {
@@ -522,7 +553,8 @@ function SketchSession() {
       firstMat.dispose()
       fillMat.dispose()
       edgeMat.dispose()
-      useStore.setState({ sketchHasShapes: false })
+      setSketchHistory(null)
+      useStore.setState({ sketchHasShapes: false, sketchCanUndo: false, sketchCanRedo: false })
       hideReadout()
       hint(null)
       // Left while still looking from the top: tilt back to a 3D view.

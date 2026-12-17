@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useStore } from './store'
 import type { Tool } from './store'
-import { copySelected, cutSelected, deleteSelected, duplicateSelected, paste, toggleAlign } from './actions'
+import { copySelected, cutSelected, deleteSelected, duplicateSelected, paste, redo, toggleAlign, undo } from './actions'
 
 const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale', '5': 'sketch' }
 
@@ -15,8 +15,8 @@ export function useShortcuts() {
       const s = useStore.getState()
       const k = e.key.toLowerCase()
       const ctrl = e.ctrlKey || e.metaKey
-      if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); s.undo() }
-      else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); s.redo() }
+      if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+      else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
       else if (ctrl && k === 'd') { e.preventDefault(); duplicateSelected() }
       else if (ctrl && k === 'c') { e.preventDefault(); copySelected() }
       else if (ctrl && k === 'x') { e.preventDefault(); cutSelected() }
