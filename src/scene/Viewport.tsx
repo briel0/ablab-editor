@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import type { Mesh } from 'three'
 import { BASEPLATE_SIZE, DPR } from '../config'
@@ -13,6 +13,11 @@ import { Selection } from './Selection'
 import { SketchTool } from './SketchTool'
 import { setHintElement } from './hint'
 import { AlignTool } from './AlignTool'
+
+// Dev only: the measuring panel (`/?medir`, see CLAUDE.md). In production
+// import.meta.env.DEV is false, so this and its chunk are dropped.
+const PerfProbe =
+  import.meta.env.DEV && new URLSearchParams(location.search).has('medir') ? lazy(() => import('../dev/perf')) : null
 
 export const DND_PART = 'application/x-ablab-part'
 export const DND_MODEL = 'application/x-ablab-model'
@@ -88,6 +93,11 @@ export function Viewport() {
         <SketchTool />
         <AlignTool />
         <StudioCamera />
+        {PerfProbe && (
+          <Suspense fallback={null}>
+            <PerfProbe />
+          </Suspense>
+        )}
       </Canvas>
       <div className="readout" ref={setReadoutElement} />
       <div className="sketch-hint" ref={setHintElement} />

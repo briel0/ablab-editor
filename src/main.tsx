@@ -5,8 +5,19 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { startAutosave } from './persistence'
+import { useStore } from './store'
 
-void startAutosave()
+// Dev only: `/?estresse` loads the stress world (CLAUDE.md, performance
+// budget) instead of the saved one, and saves nothing over it.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('estresse')) {
+  void import('./dev/stress').then(({ stressWorld }) => {
+    const s = useStore.getState()
+    s.loadWorld(stressWorld())
+    s.setSaveNotice({ kind: 'off', text: 'Mundo de estresse (só para medir): nada é salvo.' })
+  })
+} else {
+  void startAutosave()
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
