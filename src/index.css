@@ -114,14 +114,14 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .search:focus-within { border-color: var(--destaque); }
 .search .ico { width: 20px; height: 20px; }
 .search input { flex: 1; min-width: 0; height: 38px; border: 0; background: none; outline: none; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .tabs button {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
-  padding: 5px 0 4px; font-size: 10.5px; line-height: 1.1;
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+  aspect-ratio: 1; padding: 0;
   background: var(--papel); border: 2px solid var(--linha); border-radius: 10px;
 }
-.tabs button span { max-width: 100%; hyphens: manual; text-align: center; }
-.tabs .ico { width: 24px; height: 24px; }
+.tabs .ico { width: 22px; height: 22px; }
+.toolbox .tab-name { margin: 8px 2px 8px; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--tinta); }
 .tabs button:hover { border-color: #a6d4ff; }
 .tabs button.active { background: var(--destaque-claro); border-color: var(--destaque); color: var(--destaque-escuro); font-weight: 700; }
 .toolbox .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

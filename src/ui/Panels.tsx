@@ -374,7 +374,8 @@ export function WorldTitle() {
         onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && e.currentTarget.blur()}
         />
       </span>
-      <Icon.Desenhar />
+      {/* Sem nome, o convite já diz o que fazer; com nome, o lápis mostra que dá para mudar. */}
+      {name.trim() && <Icon.Desenhar />}
     </label>
   )
 }
@@ -396,6 +397,14 @@ export function HomeViewButton() {
     </button>
   )
 }
+
+const TABS: { id: string; name: string; icon: ReactNode }[] = [
+  { id: 'parts', name: 'Formas', icon: <Icon.Pecas /> },
+  ...CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => {
+    const CatIcon = CATEGORY_ICONS[c.id]
+    return { id: c.id, name: c.name, icon: CatIcon ? <CatIcon /> : <span className="emoji">{c.icon}</span> }
+  }),
+]
 
 export function Toolbox() {
   const [tab, setTab] = useState<string>('parts')
@@ -420,23 +429,26 @@ export function Toolbox() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      {/* Abas só com ícone, numa linha; o nome da aba aberta vem logo abaixo. */}
       {!searching && (
-        <div className="tabs">
-          <button className={tab === 'parts' ? 'active' : ''} onClick={() => setTab('parts')}>
-            <Icon.Pecas />
-            <span>Formas</span>
-          </button>
-          {CATEGORIES.filter((c) => MODELS.some((m) => m.category === c.id)).map((c) => {
-            const CatIcon = CATEGORY_ICONS[c.id]
-            return (
-              <button key={c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
-                {CatIcon ? <CatIcon /> : <span className="emoji">{c.icon}</span>}
-                {/* hífen opcional: "Construções" não cabe numa coluna de 4 */}
-                <span>{c.name.replace('Construções', 'Constru\u00ADções')}</span>
+        <>
+          <div className="tabs" role="tablist">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                aria-label={t.name}
+                title={t.name}
+                className={tab === t.id ? 'active' : ''}
+                onClick={() => setTab(t.id)}
+              >
+                {t.icon}
               </button>
-            )
-          })}
-        </div>
+            ))}
+          </div>
+          <h3 className="tab-name">{TABS.find((t) => t.id === tab)?.name}</h3>
+        </>
       )}
       <div className="grid">
         {showParts.map((shape) => (
