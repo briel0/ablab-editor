@@ -44,7 +44,7 @@ function Baseplate() {
       {gridOn && (
         <gridHelper
           key={gridStep}
-          args={[BASEPLATE_SIZE, Math.round(BASEPLATE_SIZE / gridStep), '#4a8a3a', '#4f9340']}
+          args={[BASEPLATE_SIZE, Math.round(BASEPLATE_SIZE / gridStep), '#3b7230', '#427c37']}
           position-y={0.01}
           raycast={() => null}
         />
@@ -70,6 +70,7 @@ export function Viewport() {
     >
       <Canvas
         frameloop="demand"
+        flat // no tone mapping: ACES washed the palette out ("cores desbotadas")
         dpr={DPR}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{ fov: FOV_DEG, near: 0.1, far: 1000 }}
@@ -79,8 +80,8 @@ export function Viewport() {
       >
         <SceneBridge />
         <color attach="background" args={['#9fd3ff']} />
-        <hemisphereLight args={['#ffffff', '#7a8a6a', 1.6]} />
-        <directionalLight position={[20, 40, 10]} intensity={1.6} />
+        <hemisphereLight args={['#ffffff', '#7a8a6a', 1.4]} />
+        <directionalLight position={[20, 40, 10]} intensity={1.5} />
         <Baseplate />
         <WorldObjects />
         <Selection />
