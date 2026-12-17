@@ -54,6 +54,21 @@ kbd {
    0.7em dele = 0.35em do nome. line-height 0 pra não empurrar a linha. */
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; user-select: none; }
 .brand-name { font-weight: 700; font-size: 24px; line-height: 1; letter-spacing: -0.01em; color: var(--tinta); }
+.world-title {
+  display: flex; align-items: center; gap: 4px; flex: none; min-width: 0;
+  padding: 0 8px 0 12px; border-left: 3px solid var(--linha); cursor: text;
+}
+.world-title input {
+  max-width: 260px; height: 36px; padding: 0 8px; font: inherit; font-size: 17px; font-weight: 700;
+  color: var(--tinta); background: transparent; border: 2px solid transparent; border-radius: 10px; outline: none;
+  text-overflow: ellipsis;
+}
+.world-title input::placeholder { color: var(--suave); opacity: 1; }
+.world-title:hover input { border-color: var(--linha); background: var(--papel); }
+.world-title input:focus { border-color: var(--destaque); background: var(--papel); }
+.world-title .ico { width: 18px; height: 18px; opacity: 0.45; }
+.world-title:hover .ico { opacity: 0.8; }
+.world-title:focus-within .ico { display: none; }
 .brand-name sup {
   margin-left: 2px; font-size: 0.5em; line-height: 0; vertical-align: 0.7em;
   letter-spacing: 0.02em; color: var(--destaque-escuro);
@@ -212,13 +227,6 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .unit { color: var(--suave); font-size: 12px; }
 
 .file-menu { margin-left: auto; }
-.world-name { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--suave); flex: none; }
-.world-name input {
-  width: 170px; height: 34px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--tinta);
-  background: var(--papel); border: 2px solid var(--linha); border-radius: 10px; outline: none;
-}
-.world-name input:focus { border-color: var(--destaque); }
-
 /* Reposicionar: canto de baixo à esquerda da vista. */
 .home-view {
   position: absolute; left: 12px; bottom: 12px; z-index: 4;

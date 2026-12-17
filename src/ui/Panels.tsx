@@ -310,7 +310,6 @@ export function FileMenu() {
           <Icon.Aviso /> Baixar cópia do mundo antigo
         </button>
       )}
-      <WorldName />
       <button className="tool" title="Começar um mundo vazio (Ctrl+Z desfaz)" disabled={empty} onClick={newWorld}>
         <Icon.Novo />
         Novo
@@ -338,21 +337,26 @@ export function FileMenu() {
   )
 }
 
-// Nome do mundo: vira o nome do arquivo ao clicar em Salvar.
-function WorldName() {
+// Nome do mundo como título do documento, ao lado da marca (como no Google
+// Docs e no Tinkercad): parece texto, o lápis mostra que dá para editar.
+// Vira o nome do arquivo ao clicar em Salvar.
+export function WorldTitle() {
   const name = useStore((s) => s.worldName)
   const setName = useStore((s) => s.setWorldName)
+  const shown = name || 'Meu mundo'
   return (
-    <label className="world-name" title="Nome do mundo (vira o nome do arquivo quando você salva)">
-      <span>Nome do mundo</span>
+    <label className="world-title" title="Mudar o nome do mundo (vira o nome do arquivo quando você salva)">
       <input
+        aria-label="Nome do mundo"
         value={name}
+        size={Math.max(shown.length, 4)}
         maxLength={WORLD_NAME_MAX}
         placeholder="Meu mundo"
         spellCheck={false}
         onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && e.currentTarget.blur()}
       />
+      <Icon.Desenhar />
     </label>
   )
 }
