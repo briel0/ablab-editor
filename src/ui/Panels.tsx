@@ -646,12 +646,10 @@ export function Properties() {
           </div>
         </div>
       )}
-      <label className="field check">
+      <label className="field check" title="Não deixa mover sem querer">
         <input type="checkbox" checked={obj.anchored} onChange={(e) => update(obj.id, { anchored: e.target.checked })} />
         <Icon.Cadeado />
-        <span>
-          Travar <small>(não deixa mover sem querer)</small>
-        </span>
+        <span>Travar</span>
       </label>
       <div className="row">
         <button className={aligning ? 'active' : ''} title="Alinhar com outro objeto (L)" onClick={toggleAlign}>
