@@ -1,6 +1,6 @@
 import { Vector2, Vector3 } from 'three'
 import { useStore } from './store'
-import type { PartShape, Vec3 } from './store'
+import type { PartShape, SceneObject, Vec3 } from './store'
 import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
 import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
@@ -61,6 +61,29 @@ export function duplicateSelected() {
   const size = boundsOf(root).getSize(half)
   const { id: _id, ...rest } = obj
   s.add({ ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false })
+}
+
+// Ctrl+C / Ctrl+V: an in-memory copy (one world per tab, no system clipboard).
+let copied: Omit<SceneObject, 'id'> | null = null
+
+export function copySelected(): boolean {
+  const s = useStore.getState()
+  const obj = s.selectedId ? s.objects[s.selectedId] : null
+  if (!obj) return false
+  const { id: _id, ...rest } = obj
+  copied = { ...rest, anchored: false }
+  return true
+}
+
+export function cutSelected() {
+  if (copySelected()) deleteSelected()
+}
+
+/** Pastes the copy right where the original was, selected, ready to move. */
+export function paste() {
+  const s = useStore.getState()
+  if (!copied) return s.showToast('Primeiro clique num objeto e aperte Ctrl+C para copiar.')
+  s.add({ ...copied })
 }
 
 export function deleteSelected() {

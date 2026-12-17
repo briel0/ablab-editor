@@ -24,6 +24,7 @@ npm run build      # gera dist/
 | Ferramentas | 1 Selecionar · 2 Mover · 3 Girar · 4 Escalar · 5 Desenhar |
 | Escalar mantendo a proporção | Shift + puxar a bolinha |
 | Duplicar / apagar | Ctrl+D / Delete |
+| Copiar / recortar / colar (no mesmo lugar) | Ctrl+C / Ctrl+X / Ctrl+V |
 | Desfazer / refazer | Ctrl+Z / Ctrl+Y |
 
 O mundo é salvo sozinho no navegador; **💾 Salvar** baixa um arquivo `.json`
