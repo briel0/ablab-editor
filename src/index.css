@@ -187,7 +187,8 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .viewbar.closed:hover { border-color: #a6d4ff; }
 .viewbar.closed:active { transform: translateY(3px); box-shadow: none; }
 .seg.corners { margin-top: 6px; }
-.seg.corners button { flex: 1; }
+/* Largura pelo texto: em partes iguais, "Medium" vazava e "A little" quebrava. */
+.seg.corners button { flex: 1 1 auto; min-width: 0; padding: 0 4px; white-space: nowrap; }
 .seg button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }
 
 /* Barra do Desenhar: no topo da vista, só com o Desenhar ligado; a dica desce. */
