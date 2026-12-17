@@ -139,20 +139,22 @@ export function Toolbar() {
   )
 }
 
-// "Minhas cores": cores que a criança cria, lembradas no navegador.
+// Cores que a criança cria, lembradas no navegador. Entram na mesma grade
+// das cores fixas (uma grade só: duas grades confundiam), antes do "+".
+// 12 fixas + 5 dela + "+" = 3 linhas de 6.
 const MY_COLORS_KEY = 'ablab3d:minhas-cores'
-const MY_COLORS_MAX = 6
+const MY_COLORS_MAX = 5
 const HEX = /^#[0-9a-f]{6}$/i
 function readMyColors(): string[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(MY_COLORS_KEY) ?? '[]')
-    return Array.isArray(v) ? v.filter((c): c is string => typeof c === 'string' && HEX.test(c)).slice(0, MY_COLORS_MAX) : []
+    return Array.isArray(v) ? v.filter((c): c is string => typeof c === 'string' && HEX.test(c) && !PALETTE.includes(c)).slice(0, MY_COLORS_MAX) : []
   } catch {
     return []
   }
 }
 
-function MyColors({ color, onPick }: { color: string; onPick: (c: string) => void }) {
+function ColorPicker({ color, onPick }: { color: string; onPick: (c: string) => void }) {
   const [colors, setColors] = useState(readMyColors)
   const [preview, setPreview] = useState<string | null>(null)
   const picker = useRef<HTMLInputElement>(null)
@@ -165,7 +167,7 @@ function MyColors({ color, onPick }: { color: string; onPick: (c: string) => voi
     const onChange = () => {
       const c = el.value.toLowerCase()
       setPreview(null)
-      setColors((old) => {
+      if (!PALETTE.includes(c)) setColors((old) => {
         const next = [c, ...old.filter((o) => o !== c)].slice(0, MY_COLORS_MAX)
         try {
           localStorage.setItem(MY_COLORS_KEY, JSON.stringify(next))
@@ -180,24 +182,21 @@ function MyColors({ color, onPick }: { color: string; onPick: (c: string) => voi
     return () => el.removeEventListener('change', onChange)
   }, [onPick])
   return (
-    <>
-      <span className="my-colors-label">Minhas cores</span>
-      <div className="palette">
-        {colors.map((c) => (
-          <button
-            key={c}
-            className={c === color ? 'swatch active' : 'swatch'}
-            style={{ background: c }}
-            title={c}
-            onClick={() => onPick(c)}
-          />
-        ))}
-        <label className="swatch add-color" title="Criar uma cor nova" style={preview ? { background: preview } : undefined}>
-          {!preview && '+'}
-          <input ref={picker} type="color" defaultValue={color} onInput={(e) => setPreview(e.currentTarget.value)} />
-        </label>
-      </div>
-    </>
+    <div className="palette">
+      {[...PALETTE, ...colors].map((c) => (
+        <button
+          key={c}
+          className={c === color ? 'swatch active' : 'swatch'}
+          style={{ background: c }}
+          title={c}
+          onClick={() => onPick(c)}
+        />
+      ))}
+      <label className="swatch add-color" title="Escolher outra cor" style={preview ? { background: preview } : undefined}>
+        {!preview && <span>+</span>}
+        <input ref={picker} type="color" defaultValue={color} onInput={(e) => setPreview(e.currentTarget.value)} />
+      </label>
+    </div>
   )
 }
 
@@ -626,18 +625,7 @@ export function Properties() {
       {obj.kind === 'part' && (
         <div className="field">
           Cor
-          <div className="palette">
-            {PALETTE.map((c) => (
-              <button
-                key={c}
-                className={c === obj.color ? 'swatch active' : 'swatch'}
-                style={{ background: c }}
-                title={c}
-                onClick={() => update(obj.id, { color: c })}
-              />
-            ))}
-          </div>
-          <MyColors color={obj.color} onPick={(c) => update(obj.id, { color: c })} />
+          <ColorPicker color={obj.color} onPick={(c) => update(obj.id, { color: c })} />
         </div>
       )}
       {obj.kind === 'part' && obj.shape === 'sketch' && (
