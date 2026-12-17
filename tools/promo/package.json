@@ -1,0 +1,13 @@
+{
+  "name": "ablab-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs",
+    "render": "node render.mjs",
+    "promo": "node record.mjs && node render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

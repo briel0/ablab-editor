@@ -25,10 +25,11 @@ import { setHintElement } from './hint'
 import { SketchBar } from '../ui/Panels'
 import { AlignTool } from './AlignTool'
 
-// Dev only: the measuring panel (`/?medir`, see CLAUDE.md). In production
-// import.meta.env.DEV is false, so this and its chunk are dropped.
+// Dev only: the measuring panel (`/?medir`, see CLAUDE.md) and `?aa` for
+// local recording. In production import.meta.env.DEV is false, so both drop out.
 const PerfProbe =
   import.meta.env.DEV && new URLSearchParams(location.search).has('medir') ? lazy(() => import('../dev/perf')) : null
+const DEV_AA = import.meta.env.DEV && new URLSearchParams(location.search).has('aa')
 
 export const DND_PART = 'application/x-ablab-part'
 export const DND_MODEL = 'application/x-ablab-model'
@@ -89,7 +90,7 @@ export function Viewport() {
         frameloop="demand"
         flat // no tone mapping: ACES washed the palette out ("cores desbotadas")
         dpr={DPR}
-        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        gl={{ antialias: DEV_AA, powerPreference: 'high-performance' }}
         camera={{ fov: FOV_DEG, near: 0.1, far: 1000 }}
         onPointerMissed={(e) => {
           if (e.button === 0 && !gizmoHovered()) useStore.getState().select(null)

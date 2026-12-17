@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1">
+  <title>AbLab3D End Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1920px;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      position: relative;
+      font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+      color: #2b2d42;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .end-card {
+      position: absolute;
+      bottom: 290px;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 540px;
+      padding: 34px 34px 38px;
+      border: 3px solid #e9dfcf;
+      border-radius: 40px;
+      background: rgba(255, 248, 238, 0.96);
+      box-shadow: 0 20px 48px rgba(24, 30, 48, 0.28);
+      transform: translateX(-50%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      display: flex;
+      flex: 0 0 62px;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+    }
+
+    .brand-icon svg {
+      display: block;
+      width: 62px;
+      height: 62px;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #2b2d42;
+    }
+
+    .brand-name sup {
+      margin-left: 3px;
+      font-size: 0.5em;
+      line-height: 0;
+      vertical-align: 0.65em;
+      color: #1f7fd6;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #4f546c;
+      font-size: 31px;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 66px;
+      padding: 0 42px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: #3da5ff;
+      box-shadow: 0 6px 0 #1f7fd6;
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <main class="end-card">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#3da5ff"/>
+          <g stroke="#2b2d42" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+            <line x1="256" y1="132" x2="256" y2="92"/>
+            <circle cx="256" cy="80" r="22" fill="#ffc53d"/>
+            <rect x="116" y="132" width="280" height="240" rx="56" fill="#ffffff"/>
+            <circle cx="196" cy="244" r="38" fill="#ffffff"/>
+            <circle cx="316" cy="244" r="38" fill="#ffffff"/>
+          </g>
+          <circle cx="196" cy="244" r="18" fill="#2b2d42"/>
+          <circle cx="316" cy="244" r="18" fill="#2b2d42"/>
+          <path d="M206 318 Q256 346 306 318" fill="none" stroke="#2b2d42" stroke-width="18" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <h1 class="brand-name">AbLab<sup>3D</sup></h1>
+    </div>
+    <p class="subtitle">Free 3D editor in your browser</p>
+    <div class="pill">Link in bio</div>
+  </main>
+</body>
+</html>
