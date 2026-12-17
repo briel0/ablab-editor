@@ -206,6 +206,15 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .unit { color: var(--suave); font-size: 12px; }
 
 .file-menu { margin-left: auto; }
+/* Reposicionar: canto de baixo à esquerda da vista. */
+.home-view {
+  position: absolute; left: 12px; bottom: 12px; z-index: 4;
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 8px; font-size: 13px;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra);
+}
+.home-view .ico { width: 22px; height: 22px; }
+.home-view:hover { border-color: #a6d4ff; }
+.home-view:active { transform: translateY(3px); box-shadow: none; }
 .save-notice {
   display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13px; white-space: nowrap; cursor: help;
   color: #7a4a00; background: #fff1d6; border: 2px solid #f2b33d; border-radius: 12px;

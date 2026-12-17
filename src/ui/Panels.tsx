@@ -7,6 +7,7 @@ import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, toggleAlign } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels } from '../catalog/catalog'
 import { downloadBackup, exportWorld, importWorld, newWorld } from '../persistence'
+import { resetView } from '../scene/cameraViews'
 import type { SceneObject, Vec3 } from '../store'
 import { CATEGORY_ICONS, Icon, SHAPE_ICONS } from './icons'
 import logo from './logo.svg'
@@ -271,6 +272,17 @@ export function FileMenu() {
         }}
       />
     </div>
+  )
+}
+
+/** Volta a câmera para onde ela começa. Fica no canto da vista, sempre à mão. */
+export function HomeViewButton() {
+  return (
+    <button className="home-view" title="Voltar a câmera para o começo (tecla H)" onClick={resetView}>
+      <Icon.Inicio />
+      Reposicionar
+      <kbd>H</kbd>
+    </button>
   )
 }
 

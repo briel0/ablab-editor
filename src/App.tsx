@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/react'
 import { Viewport } from './scene/Viewport'
-import { FileMenu, Properties, Toast, Toolbar, Toolbox, ViewBar } from './ui/Panels'
+import { FileMenu, HomeViewButton, Properties, Toast, Toolbar, Toolbox, ViewBar } from './ui/Panels'
 import { useShortcuts } from './shortcuts'
 import logo from './ui/logo.svg'
 
@@ -19,6 +19,7 @@ export default function App() {
       <Toolbox />
       <main className="viewport">
         <Viewport />
+        <HomeViewButton />
         <ViewBar />
         <Toast />
       </main>

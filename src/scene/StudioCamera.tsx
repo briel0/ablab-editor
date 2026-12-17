@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { Spherical, Vector2, Vector3 } from 'three'
 import { ndcFromClient, raycastWorld } from './sceneApi'
 import { focusSelected } from '../actions'
-import { stopCameraAnim } from './cameraViews'
+import { HOME_POSITION, HOME_TARGET, resetView, stopCameraAnim } from './cameraViews'
 import { Raycaster } from 'three'
 
 // Roblox Studio-style fly camera.
@@ -27,8 +27,8 @@ export function StudioCamera() {
   useEffect(() => {
     const el = gl.domElement
     camera.rotation.order = 'YXZ'
-    camera.position.set(10, 8, 10)
-    camera.lookAt(0, 0, 0)
+    camera.position.copy(HOME_POSITION)
+    camera.lookAt(HOME_TARGET)
     let drag: 'orbit' | 'pan' | null = null
     const pivot = new Vector3(), offset = new Vector3(), sph = new Spherical()
     const screenCenter = new Vector2(0, 0)
@@ -60,6 +60,7 @@ export function StudioCamera() {
       if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
       const k = e.key.toLowerCase()
       if (k === 'f') return focusSelected()
+      if (k === 'h') return resetView()
       if (!MOVE_KEYS.has(k)) return
       stopCameraAnim()
       held.add(k)

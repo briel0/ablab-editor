@@ -71,4 +71,28 @@ export function orbitTo(target: Vector3, phi: number, snapHeading = false) {
   raf = requestAnimationFrame(step)
 }
 
+/** Where the camera starts (and where "Reposicionar" brings it back). */
+export const HOME_POSITION = new Vector3(10, 8, 10)
+export const HOME_TARGET = new Vector3(0, 0, 0)
+
+/** Smoothly flies the camera back to the starting view. */
+export function resetView() {
+  const cam = sceneApi.camera
+  if (!cam) return
+  stopCameraAnim()
+  const p0 = cam.position.clone()
+  const t0 = viewPivot()
+  const look = new Vector3()
+  const start = performance.now()
+  const step = (now: number) => {
+    const k = Math.min((now - start) / DURATION_MS, 1)
+    const e = k * k * (3 - 2 * k)
+    cam.position.lerpVectors(p0, HOME_POSITION, e)
+    cam.lookAt(look.lerpVectors(t0, HOME_TARGET, e))
+    sceneApi.invalidate()
+    raf = k < 1 ? requestAnimationFrame(step) : 0
+  }
+  raf = requestAnimationFrame(step)
+}
+
 export const viewTop = () => orbitTo(viewPivot(), TOP_PHI, true)

@@ -289,10 +289,19 @@ const Objetos = () => (
   </Svg>
 )
 
+// Casinha: "volta a câmera para o começo".
+const Inicio = () => (
+  <Svg>
+    <path d="M14 48 L50 16 L86 48" fill="none" />
+    <path d="M24 42 V84 H76 V42 L50 20 Z" fill={AZUL} />
+    <path d="M42 84 V62 H58 V84" fill={AMARELO} />
+  </Svg>
+)
+
 export const Icon = {
   Selecionar, Mover, Girar, Escalar, Desenhar,
   Desfazer, Refazer, Grade, Olho, Novo, Abrir, Salvar, Buscar, Aviso,
-  Cadeado, Regua, Duplicar, Lixeira, Pecas,
+  Cadeado, Regua, Duplicar, Lixeira, Pecas, Inicio,
 }
 
 export const SHAPE_ICONS = { block: Bloco, sphere: Esfera, cylinder: Cilindro, wedge: Cunha, sketch: Desenho }
