@@ -1,5 +1,5 @@
 import { Box3, Group, Mesh, MeshLambertMaterial, Vector3 } from 'three'
-import type { Material, MeshStandardMaterial, Object3D } from 'three'
+import type { Material, MeshStandardMaterial, Object3D, Texture } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { MODEL_BY_ID } from '../catalog/catalog'
@@ -11,12 +11,27 @@ import { MODEL_BY_ID } from '../catalog/catalog'
 const loader = new GLTFLoader()
 const cache = new Map<string, Promise<Object3D>>()
 
+// Kenney packs paint every model with one small texture per pack. The import
+// script names it "<pack>/<image>", so all models of a pack share one GPU copy
+// instead of one per model type.
+const sharedTextures = new Map<string, Texture>()
+function shared(t: Texture | null): Texture | null {
+  if (!t || !t.name.includes('/')) return t
+  const kept = sharedTextures.get(t.name)
+  if (kept) {
+    ;(t.source.data as { close?: () => void } | null)?.close?.() // ImageBitmap never uploaded
+    return kept
+  }
+  sharedTextures.set(t.name, t)
+  return t
+}
+
 function toLambert(m: Material): Material {
   const s = m as MeshStandardMaterial
   if (!s.isMeshStandardMaterial) return m
   const l = new MeshLambertMaterial({
     color: s.color,
-    map: s.map,
+    map: shared(s.map),
     transparent: s.transparent,
     opacity: s.opacity,
     side: s.side,
