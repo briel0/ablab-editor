@@ -6,7 +6,7 @@ import { LineBasicMaterial, MeshBasicMaterial, Vector3 } from 'three'
 import type { Group, Object3D } from 'three'
 import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
-import { profileOf, sketchGeometry } from './sketchGeometry'
+import { profileOf, sketchGeometry, sketchKey, sweepSketchGeometries } from './sketchGeometry'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
 import { addEdges, EDGE_MATERIAL, edgesFor, noRaycast, removeEdges } from './edges'
@@ -14,8 +14,34 @@ import type { BufferGeometry, Material } from 'three'
 import { captureStart, hideReadout, showReadout } from './readout'
 import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
 
+// After the world changes (and settles for a moment), free drawn-shape
+// geometries that no object uses any more.
+const SWEEP_DELAY_MS = 2000
+function sweepUnused() {
+  const { objects, order } = useStore.getState()
+  const inUse = new Set<string>()
+  for (const id of order) {
+    const o = objects[id]
+    const profile = o.shape === 'sketch' ? profileOf(o) : null
+    if (profile) inUse.add(sketchKey(profile, o.round ?? 0, o.scale[0] / o.scale[2]))
+  }
+  sweepSketchGeometries(inUse)
+}
+
 export function WorldObjects() {
   const order = useStore(useShallow((s) => s.order))
+  useEffect(() => {
+    let timer = 0
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.objects === prev.objects) return
+      clearTimeout(timer)
+      timer = window.setTimeout(sweepUnused, SWEEP_DELAY_MS)
+    })
+    return () => {
+      unsub()
+      clearTimeout(timer)
+    }
+  }, [])
   return (
     <>
       {order.map((id) => (

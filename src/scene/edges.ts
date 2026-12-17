@@ -24,6 +24,15 @@ export function edgesFor(g: BufferGeometry): EdgesGeometry {
   return e
 }
 
+/** Frees the edge lines made for a geometry that is going away. */
+export function dropEdges(g: BufferGeometry) {
+  const e = cache.get(g)
+  if (e) {
+    e.dispose()
+    cache.delete(g)
+  }
+}
+
 /** Adds edge lines under every mesh of a loaded model. */
 export function addEdges(root: Object3D) {
   const meshes: Mesh[] = []

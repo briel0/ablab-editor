@@ -1,5 +1,6 @@
 import { ExtrudeGeometry, Path, Shape, ShapeGeometry, ShapeUtils, Vector2 } from 'three'
 import type { BufferGeometry } from 'three'
+import { dropEdges } from './edges'
 
 /** A sketch point on the drawing plane: [x, z]. */
 export type P2 = [number, number]
@@ -114,10 +115,30 @@ function toShapes(profile: Profile): Shape[] {
   })
 }
 
+// Sharp shapes ignore the aspect, so stretching them never makes new geometry.
+const roundedAspect = (round: number, aspect: number) => (round > 0 ? Math.round(aspect * 100) / 100 : 1)
+
+export const sketchKey = (profile: Profile, round = 0, aspect = 1) =>
+  `${JSON.stringify(profile)}|${round}|${roundedAspect(round, aspect)}`
+
+/**
+ * Frees every cached geometry no object uses any more (deleted shapes, old
+ * sizes of a stretched rounded shape), with its edge lines. Without this they
+ * stay in memory until the page reloads; school PCs have 4 GB for everything.
+ * A geometry freed while something still shows it is just uploaded again.
+ */
+export function sweepSketchGeometries(inUse: Set<string>) {
+  for (const [key, g] of cache) {
+    if (inUse.has(key)) continue
+    cache.delete(key)
+    dropEdges(g)
+    g.dispose()
+  }
+}
+
 export function sketchGeometry(profile: Profile, round = 0, aspect = 1): BufferGeometry {
-  // Sharp shapes ignore the aspect, so stretching them never makes new geometry.
-  const a = round > 0 ? Math.round(aspect * 100) / 100 : 1
-  const key = `${JSON.stringify(profile)}|${round}|${a}`
+  const a = roundedAspect(round, aspect)
+  const key = sketchKey(profile, round, aspect)
   let g = cache.get(key)
   if (!g) {
     let shaped = profile
