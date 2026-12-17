@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import {
   BufferGeometry, DoubleSide, MathUtils, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
-  PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Vector3,
+  Plane, Points, PointsMaterial, Raycaster, Vector3,
 } from 'three'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
@@ -38,6 +38,8 @@ import type { Profile } from './sketchGeometry'
 const CLOSE_PX = 14
 const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
+// Near the horizon the wall hit runs off to huge heights; keep it sane.
+const MAX_HEIGHT = 50
 // 32 sides: 11.25° steps, smooth even in "Com arestas" (lines from 30°).
 const CIRCLE_SIDES = 32
 const ADD_COLOR = 0xffd60a
@@ -113,9 +115,6 @@ function SketchSession() {
     let shape: ReturnType<typeof normalizeProfile> | null = null
     let baseY = 0
     let height = 1
-    let startClientY = 0
-    let startHeight = 1
-    let lastClientY = 0
 
     const mode = () => store().sketchMode
     const cutting = () => store().sketchOp === 'cut'
@@ -360,6 +359,23 @@ function SketchSession() {
       return true
     }
 
+    const wall = new Plane()
+    const wallNormal = new Vector3()
+    /** Height above the base under the mouse, on a wall through the piece. */
+    function heightAt(e: PointerEvent): number | null {
+      if (!shape) return null
+      const ndc = ndcFromClient(e.clientX, e.clientY)
+      if (!ndc) return null
+      ray.setFromCamera(ndc, camera)
+      camera.getWorldDirection(wallNormal)
+      wallNormal.y = 0
+      if (wallNormal.lengthSq() < 1e-6) return null // looking straight down
+      tmp.set(shape.cx, baseY, shape.cz)
+      wall.setFromNormalAndCoplanarPoint(wallNormal.normalize(), tmp)
+      if (!ray.ray.intersectPlane(wall, tmp)) return null
+      return tmp.y - baseY
+    }
+
     /** "Dar altura": the whole sketch becomes the piece to extrude. */
     function toHeight() {
       if (!sketch.length || drawing()) return
@@ -371,8 +387,7 @@ function SketchSession() {
       preview.geometry = sketchGeometry(shape.profile)
       phase = 'height'
       orbitTo(new Vector3(shape.cx, baseY, shape.cz), tilt)
-      height = startHeight = step() ?? 1
-      startClientY = lastClientY
+      height = step() ?? 1
       drawHint()
       redraw()
     }
@@ -415,7 +430,6 @@ function SketchSession() {
       if (e.button !== 0) return // right/middle still drive the camera
       e.stopImmediatePropagation()
       e.preventDefault()
-      lastClientY = e.clientY
       if (phase === 'height') return finish()
       if (mode() === 'lines' && nearFirst(e)) return void addShape(pts)
       const p = pointerPoint(e)
@@ -447,15 +461,16 @@ function SketchSession() {
     }
 
     const onMove = (e: PointerEvent) => {
-      lastClientY = e.clientY
       if (phase === 'height' && shape) {
-        // Screen pixels -> world units at the piece's distance: works from any angle.
-        const cam = camera as PerspectiveCamera
-        tmp.set(shape.cx, baseY, shape.cz)
-        const perPx = (2 * cam.position.distanceTo(tmp) * Math.tan(((cam.fov ?? 70) * Math.PI) / 360)) / canvas.clientHeight
-        const raw = startHeight + (startClientY - e.clientY) * perPx
-        height = Math.max(MIN_HEIGHT, snap(raw, step()) || MIN_HEIGHT)
-        redraw()
+        // The top of the piece follows the mouse: aim at a standing wall
+        // through the piece, facing the camera. (It used to count pixels from
+        // where the mouse was before, which the kid can't see: after clicking
+        // "Dar altura" up in the bar, moving down did nothing.)
+        const top = heightAt(e)
+        if (top !== null) {
+          height = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, snap(top, step()) || MIN_HEIGHT))
+          redraw()
+        }
         return
       }
       if (anchor) {
