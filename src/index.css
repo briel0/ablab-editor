@@ -46,7 +46,8 @@ kbd {
   height: 100%;
 }
 .topbar {
-  grid-area: top; display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  grid-area: top; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center; gap: 14px; padding: 0 12px;
   background: var(--fundo); border-bottom: 3px solid var(--linha);
 }
 /* Marca: "AbLab" + "3D" como expoente, com o topo do 3D alinhado ao topo
@@ -233,7 +234,11 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 .num input { width: 100%; min-width: 0; height: 32px; background: none; border: 0; padding: 0 4px; font-variant-numeric: tabular-nums; font-size: 13px; outline: none; }
 .unit { color: var(--suave); font-size: 12px; }
 
-.file-menu { margin-left: auto; }
+.file-menu { justify-self: end; }
+/* Ferramentas no centro da barra: o nome do mundo não empurra os botões.
+   Em 1366 px o logo + nome já ocupam quase a metade, então lá elas ficam
+   quase no centro e só andam com nomes compridos. */
+.topbar-left { display: flex; align-items: center; gap: 14px; }
 /* Reposicionar: só a casinha, no canto de baixo à esquerda da vista. */
 .home-view {
   position: absolute; left: 12px; bottom: 12px; z-index: 4;

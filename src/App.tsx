@@ -9,11 +9,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">
-          <img src={logo} alt="" width={36} height={36} />
-          <span className="brand-name">AbLab<sup>3D</sup></span>
-        </span>
-        <WorldTitle />
+        <div className="topbar-left">
+          <span className="brand">
+            <img src={logo} alt="" width={36} height={36} />
+            <span className="brand-name">AbLab<sup>3D</sup></span>
+          </span>
+          <WorldTitle />
+        </div>
         <Toolbar />
         <FileMenu />
       </header>
