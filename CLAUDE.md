@@ -29,9 +29,44 @@ Regras obrigatórias:
    carregam sob demanda (só quando a criança coloca no mundo). Miniaturas são
    imagens estáticas pré-geradas, nunca canvases 3D vivos.
 8. **Bundle enxuto**: nada de libs grandes para coisas pequenas.
-9. Antes de adicionar qualquer recurso, perguntar: "isso roda num PC de escola
-   de 10 anos atrás?". Medir (FPS, draw calls via `renderer.info`) quando em
-   dúvida.
+9. Antes de adicionar qualquer recurso, perguntar: "isso roda na máquina-alvo?"
+   e medir (ver abaixo). Recurso que estoura o orçamento não entra.
+
+### Máquina-alvo (a pior das duas decide)
+
+| | Notebook de entrada (Windows) | Chromebook educacional |
+|---|---|---|
+| CPU | Intel Celeron N4020 / N4500 | MediaTek MT8183 / Kompanio 500 (ARM) |
+| GPU | Intel UHD 600 integrada | Mali-G72 MP3 integrada |
+| RAM | 4 GB (dividida com a GPU) | 4 GB |
+| Tela | 1366×768 | 1366×768 |
+| Rede | Wi-Fi de escola, lento e dividido | igual |
+
+Sem uma dessas à mão: medir no PC de desenvolvimento com o Chrome limitando a
+CPU em 6× (DevTools → Performance) e a rede em "3G rápido".
+
+### Orçamento de desempenho
+
+Medido no **mundo de estresse** (300 objetos) em 1366×768. Primeiro chute
+(16/12/2026): ajustar depois de medir, anotando o motivo aqui.
+
+| Métrica | Teto |
+|---|---|
+| FPS girando a câmera | ≥ 30 na máquina-alvo (≥ 60 no PC dev com CPU 6×) |
+| Quadros com a cena parada | 0 |
+| Draw calls | ≤ 400 |
+| Triângulos na cena | ≤ 300 mil |
+| Por modelo do catálogo | ≤ 200 KB e ≤ 3 mil triângulos |
+| JavaScript inicial | ≤ 350 KB comprimido (gzip); não cresce sem justificar no commit |
+| Primeira tela usável | ≤ 5 s em "3G rápido" |
+
+### Como medir (só no modo dev)
+
+`npm run dev` e abrir `/?medir`: painel com FPS, draw calls e triângulos, e o
+botão "Girar 10 s", que gira a câmera em volta da cena e mede FPS médio e pior
+quadro. `/?medir&estresse` carrega o mundo de estresse no lugar do mundo salvo
+(e não salva nada). Nada disso vai para o build de produção. Tamanho do JS:
+saída do `npm run build`.
 
 ## Backlog
 

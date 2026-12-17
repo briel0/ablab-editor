@@ -11,15 +11,25 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 ## Agora
 
-1. **Ferramentas de medição de desempenho** (decidido em 16/12/2026, vem antes do resto)
-   - Escrever no CLAUDE.md a ficha técnica da máquina-alvo e o orçamento
-     (ver "Decisões" abaixo).
-   - Painel com FPS, draw calls e triângulos (`renderer.info`), **só no modo
-     dev** (`import.meta.env.DEV`): o build de produção não leva nada dele.
-     Reabrir se aparecer uma máquina-alvo de verdade para testar.
-   - "Mundo de estresse": 300 objetos (metade modelos, metade Parts e desenhos)
-     para medir sempre do mesmo jeito, também só no modo dev.
-   - Primeira medição: anotar os números aqui e ajustar o orçamento se preciso.
+1. **Medir FPS de verdade e decidir o que fazer com os draw calls**
+   - As ferramentas estão prontas (ver "Como medir" no CLAUDE.md).
+   - Falta: o professor rodar `/?medir&estresse` → "Girar 10 s" numa janela
+     normal do Chrome, com a CPU limitada em 6× (DevTools → Performance), e
+     anotar o FPS abaixo.
+   - **Estourado:** draw calls (443 > 400) e JS inicial (353,5 > 350 KB).
+     Decidir antes do catálogo: instancing/juntar malhas por modelo? Ou
+     rever o teto? Mais modelos no catálogo não aumentam os draw calls por
+     objeto, mas modelos com muitas malhas sim.
+
+### Medições
+
+| Data | Onde | FPS médio | p95 | Draw calls (máx) | Triângulos (máx) | JS gzip |
+|---|---|---|---|---|---|---|
+| 16/12/2026 | PC dev, Chrome controlado pela automação, sem limitar CPU | 47,9* | 21,2 ms | **443** | 32 mil | **353,5 KB** |
+
+\* Deu 47,9 também numa volta com metade dos draw calls: o FPS parecia
+limitado pelo Chrome da automação (ou pela tela), não pela cena. Não vale
+como medida; refazer à mão.
 
 2. **Catálogo novo** (aula 1, 16/12/2026). Pedidos:
    - "Arbusto grandão"
@@ -95,6 +105,11 @@ Aula 1 (16/12/2026).
   carrega"): caixa de linhas brancas finas até o modelo chegar.
 - **Cores mais vivas** `7fe729b` ("Cores muito desbotadas"): tone mapping desligado,
   luzes e grade reajustadas. Modos de cor: ver item 5.
+
+Desempenho (16/12/2026):
+
+- **Ferramentas de medição** `d4f3417`: painel `/?medir` e mundo de estresse
+  `/?estresse`, só no modo dev. Ficha técnica e orçamento no CLAUDE.md.
 
 ---
 
