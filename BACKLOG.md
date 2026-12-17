@@ -111,6 +111,9 @@ Aula 1 (16/12/2026).
 - **Lembrar Com arestas e a grade** `2abcc25` ("Ele não salva o com arestas / sem arestas").
 - **Nome do mundo** `261a004` ("Opção de nomear projeto"): vira o nome do arquivo ao
   salvar; vai dentro do arquivo. Vários mundos continuam fora da v1.
+  Depois de testar no cabeçalho (incomodava, e só serve para o arquivo),
+  passou a ser pedido numa janela ao clicar em Salvar `7e3629c`. Se um dia
+  vierem vários mundos, o nome volta a ficar à vista.
 - **Contorno no lugar do blocão** `0d0a240` ("Aparece um blocão enquanto o objeto não
   carrega"): caixa de linhas brancas finas até o modelo chegar.
 - **Cores mais vivas** `7fe729b` ("Cores muito desbotadas"): tone mapping desligado,
