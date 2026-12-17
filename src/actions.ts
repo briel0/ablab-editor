@@ -5,6 +5,7 @@ import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
 import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
 import { stopCameraAnim } from './scene/cameraViews'
+import { t, tName } from './i18n'
 
 const CENTER = new Vector2(0, 0)
 const half = new Vector3()
@@ -44,7 +45,7 @@ export function addModel(modelId: string, clientX?: number, clientY?: number) {
   useStore.getState().add({
     kind: 'model',
     modelId,
-    name: info.name,
+    name: tName(info),
     color: '#ffffff',
     position,
     rotation: [0, 0, 0],
@@ -82,7 +83,7 @@ export function cutSelected() {
 /** Pastes the copy right where the original was, selected, ready to move. */
 export function paste() {
   const s = useStore.getState()
-  if (!copied) return s.showToast('Primeiro clique num objeto e aperte Ctrl+C para copiar.')
+  if (!copied) return s.showToast(t('Primeiro clique num objeto e aperte Ctrl+C para copiar.'))
   s.add({ ...copied })
 }
 
@@ -110,9 +111,9 @@ export function toggleAlign() {
   const s = useStore.getState()
   if (s.align) return s.setAlign(null)
   const obj = s.selectedId ? s.objects[s.selectedId] : null
-  if (!obj) return s.showToast('Primeiro clique no objeto que você quer alinhar.')
-  if (obj.anchored) return s.showToast('Esse objeto está travado 🔒. Destrave para alinhar.')
-  if (s.order.length < 2) return s.showToast('Coloque outro objeto no mundo para alinhar com ele.')
+  if (!obj) return s.showToast(t('Primeiro clique no objeto que você quer alinhar.'))
+  if (obj.anchored) return s.showToast(t('Esse objeto está travado 🔒. Destrave para alinhar.'))
+  if (s.order.length < 2) return s.showToast(t('Coloque outro objeto no mundo para alinhar com ele.'))
   if (s.tool === 'sketch') s.setTool('select')
   s.setAlign({ refId: null })
 }

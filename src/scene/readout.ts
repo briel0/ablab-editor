@@ -1,6 +1,7 @@
 import { Box3, MathUtils, Vector3 } from 'three'
 import type { Object3D } from 'three'
 import { sceneApi } from './sceneApi'
+import { LOCALE, t } from '../i18n'
 
 // Tinkercad-style live numbers next to the object while it is being changed.
 // Writes straight to a DOM element: no React state per frame (performance rule 6).
@@ -11,7 +12,7 @@ export function setReadoutElement(e: HTMLDivElement | null) {
 }
 
 export const fmt = (n: number, digits = 2) =>
-  (Math.abs(n) < 0.005 ? 0 : n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  (Math.abs(n) < 0.005 ? 0 : n).toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const signed = (n: number, digits = 2) => (n > 0.005 ? '+' : '') + fmt(n, digits)
 const deg = (r: number) => Math.round(MathUtils.radToDeg(r))
 
@@ -72,7 +73,7 @@ export function showReadout(
       const delta = Math.abs(d) > 0.005 ? ` <em>(${signed(d)})</em>` : ''
       return `<div>${span(a, fmt(o.position[a]))}${delta}</div>`
     })
-    html = `<b>Posição</b>${rows.join('')}`
+    html = `<b>${t('Posição')}</b>${rows.join('')}`
   } else if (mode === 'rotate') {
     const rows = axes.map((a) => {
       // Wrap to (-180, 180] so crossing the ±180 seam doesn't read as a jump.
@@ -83,7 +84,7 @@ export function showReadout(
       const delta = d !== 0 ? ` <em>(${d > 0 ? '+' : ''}${d}°)</em>` : ''
       return `<div>${span(a, `${deg(o.rotation[a])}°`)}${delta}</div>`
     })
-    html = `<b>Rotação</b>${rows.join('')}`
+    html = `<b>${t('Rotação')}</b>${rows.join('')}`
   } else {
     const size = sizeOf(o)
     const rows = axes.map((a) => {
@@ -91,7 +92,7 @@ export function showReadout(
       const delta = pct !== 100 ? ` <em>(${pct}%)</em>` : ''
       return `<div>${span(a, fmt(size[a]))}${delta}</div>`
     })
-    html = `<b>Tamanho</b>${rows.join('')}`
+    html = `<b>${t('Tamanho')}</b>${rows.join('')}`
   }
   if (note) html += `<small>${note}</small>`
   el.innerHTML = html

@@ -50,6 +50,7 @@ for (const m of selection.models) {
   out.push({
     id: m.id,
     name: m.name,
+    en: m.en,
     category: m.category,
     url,
     thumb: `/thumbs/${m.id}.png`,

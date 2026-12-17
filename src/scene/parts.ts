@@ -7,6 +7,7 @@ import {
   SphereGeometry,
 } from 'three'
 import type { PartShape, Vec3 } from '../store'
+import { t } from '../i18n'
 
 // One shared unit-size geometry per shape (performance rule 4).
 function wedge(): BufferGeometry {
@@ -34,10 +35,10 @@ export const PART_DEFAULT_SCALE: Record<PartShape, Vec3> = {
 }
 
 export const PART_LABEL: Record<PartShape, string> = {
-  block: 'Bloco',
-  sphere: 'Esfera',
-  cylinder: 'Cilindro',
-  wedge: 'Cunha',
+  get block() { return t('Bloco') },
+  get sphere() { return t('Esfera') },
+  get cylinder() { return t('Cilindro') },
+  get wedge() { return t('Cunha') },
 }
 
 export const PALETTE = [

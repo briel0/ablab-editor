@@ -23,6 +23,7 @@ import type { Tool } from '../store'
 import { sceneApi } from './sceneApi'
 import { captureStart, hideReadout, showReadout } from './readout'
 import type { TransformStart } from './readout'
+import { t as tr } from '../i18n'
 
 // Roblox Studio-style handles, outside the object:
 //  move   -> 6 arrows, one out of each face of the world bounding box
@@ -361,7 +362,7 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
             start,
             shift ? null : hd.axis.toUpperCase(),
             undefined,
-            shift ? '⇧ proporção mantida' : '⇧ Shift: manter proporção',
+            shift ? tr('⇧ proporção mantida') : tr('⇧ Shift: manter proporção'),
           )
         } else {
           const a1 = angleOf(ray)

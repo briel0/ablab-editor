@@ -9,6 +9,7 @@ import { useStore } from '../store'
 import { ndcFromClient, raycastWorld, registry, sceneApi } from './sceneApi'
 import { boxEdges } from './Selection'
 import { hint } from './hint'
+import { t } from '../i18n'
 
 // 📏 Align (L), Tinkercad-style but with one selected object: pick a guide
 // object, then 9 dots appear (start / middle / end on X, Y and Z). Hovering
@@ -100,8 +101,8 @@ function AlignSession() {
   useEffect(() => {
     hint(
       refId
-        ? '📏 Clique numa bolinha para alinhar pelo começo, meio ou fim.\nClique em outro objeto para trocar o guia. Esc termina.'
-        : '📏 Clique no objeto que vai servir de guia. (Esc cancela)',
+        ? t('📏 Clique numa bolinha para alinhar pelo começo, meio ou fim.\nClique em outro objeto para trocar o guia. Esc termina.')
+        : t('📏 Clique no objeto que vai servir de guia. (Esc cancela)'),
     )
     gl.domElement.style.cursor = refId ? '' : 'crosshair'
     invalidate()
@@ -247,7 +248,7 @@ function AlignSession() {
         if (!obj || !sel) return
         if (obj.anchored) {
           restore()
-          s.showToast('Esse objeto está travado 🔒. Destrave para alinhar.')
+          s.showToast(t('Esse objeto está travado 🔒. Destrave para alinhar.'))
           return
         }
         restore()

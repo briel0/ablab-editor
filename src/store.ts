@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './config'
 import { track } from './analytics'
+import { t } from './i18n'
 
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
@@ -168,7 +169,7 @@ export const useStore = create<State>((set, get) => ({
   add: (obj) => {
     const s = get()
     if (s.order.length >= MAX_OBJECTS) {
-      s.showToast(`Seu mundo já tem ${MAX_OBJECTS} objetos! Apague alguns para colocar mais.`)
+      s.showToast(t('Seu mundo já tem {n} objetos! Apague alguns para colocar mais.', { n: MAX_OBJECTS }))
       return null
     }
     const id = newId()

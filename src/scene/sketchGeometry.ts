@@ -1,6 +1,7 @@
 import { ExtrudeGeometry, Path, Shape, ShapeGeometry, ShapeUtils, Vector2 } from 'three'
 import type { BufferGeometry } from 'three'
 import { dropEdges } from './edges'
+import { t } from '../i18n'
 
 /** A sketch point on the drawing plane: [x, z]. */
 export type P2 = [number, number]
@@ -26,10 +27,10 @@ const cache = new Map<string, BufferGeometry>()
 
 /** Corner rounding levels offered to kids (fraction of the shorter side). */
 export const ROUND_LEVELS = [
-  { value: 0, label: 'Retos' },
-  { value: 0.35, label: 'Pouco' },
-  { value: 0.7, label: 'Médio' },
-  { value: 1, label: 'Muito' },
+  { value: 0, get label() { return t('Retos') } },
+  { value: 0.35, get label() { return t('Pouco') } },
+  { value: 0.7, get label() { return t('Médio') } },
+  { value: 1, get label() { return t('Muito') } },
 ] as const
 
 // Each arc step turns at most this much, so the curve looks smooth and the
@@ -191,14 +192,14 @@ function segmentsCross(a: P2, b: P2, c: P2, d: P2) {
 
 /** Why one drawn outline can't join the sketch, in kid words; null when fine. */
 export function sketchProblem(pts: { x: number; z: number }[]): string | null {
-  if (pts.length < 3) return 'Marque pelo menos 3 pontos pra fechar a forma.'
+  if (pts.length < 3) return t('Marque pelo menos 3 pontos pra fechar a forma.')
   const p: P2[] = pts.map((v) => [v.x, v.z])
   const n = p.length
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
       if (j === i + 1 || (i === 0 && j === n - 1)) continue // neighbours share a point
       if (segmentsCross(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n]))
-        return 'As linhas se cruzaram! Apague pontos com Backspace e tente de novo.'
+        return t('As linhas se cruzaram! Apague pontos com Backspace e tente de novo.')
     }
   }
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
@@ -209,7 +210,7 @@ export function sketchProblem(pts: { x: number; z: number }[]): string | null {
     maxZ = Math.max(maxZ, z)
   }
   const area = Math.abs(ShapeUtils.area(p.map(([x, z]) => new Vector2(x, z))))
-  if (area < 0.05 || maxX - minX < 0.1 || maxZ - minZ < 0.1) return 'A forma ficou fininha demais. Abra mais os pontos.'
+  if (area < 0.05 || maxX - minX < 0.1 || maxZ - minZ < 0.1) return t('A forma ficou fininha demais. Abra mais os pontos.')
   return null
 }
 

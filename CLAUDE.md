@@ -2,7 +2,11 @@
 
 Editor 3D web inspirado no Roblox Studio, com uma "caixa de ferramentas" de
 modelos 3D. Público: crianças de 9–12 anos usando sozinhas, mouse + teclado.
-Interface 100% em português, estilo "Studio simplificado".
+Interface em português ou inglês: abre no idioma do navegador (português se
+for português, senão inglês) e o botão 🌐 troca (recarrega a página). Estilo
+"Studio simplificado". Texto novo vai em `t('frase em português')` com a
+tradução em `src/i18n.en.ts` (o `tsc` acusa se faltar); o inglês vem num
+arquivo à parte, baixado só por quem usa inglês.
 
 ## ⚠️ PRIORIDADE MÁXIMA: DESEMPENHO
 
@@ -133,7 +137,7 @@ Escala: 1 unidade ≈ 1 metro (escala por pacote em `catalog/selection.json`,
 com ajuste por modelo quando o pacote não tem tamanhos realistas).
 
 Adicionar modelos, nunca editando o índice à mão:
-1. Listar em `catalog/selection.json` (id, nome, aba, pacote, arquivo).
+1. Listar em `catalog/selection.json` (id, nome, `en`, aba, pacote, arquivo).
 2. `npm run catalog:import -- <pasta com os pacotes extraídos>`: tira
    animações/esqueleto, junta pedaços do mesmo material (1 draw call), embute
    a textura do pacote e **recusa** modelo acima de 200 KB ou 3 mil triângulos.

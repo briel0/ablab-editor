@@ -4,6 +4,7 @@ import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
 import { validUnitPoints, validUnitProfile } from './scene/sketchGeometry'
+import { t } from './i18n'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
 // shape changes, so files kids saved keep opening.
@@ -113,6 +114,11 @@ let saving = false // autosave on
 let dirty = false // world changed in this tab since it was loaded
 let loading = false
 
+/** Grava já o que estiver esperando o autosave (antes de recarregar a página). */
+export async function flushSave() {
+  if (timer) await saveNow()
+}
+
 async function saveNow() {
   clearTimeout(timer)
   timer = undefined
@@ -124,10 +130,10 @@ async function saveNow() {
   }
 }
 
-const OTHER_TAB =
-  'O AbLab3D já está aberto em outra aba. Esta aba não salva sozinha: use 💾 Salvar ou feche uma das abas.'
-const READ_FAILED =
-  'Não consegui abrir o mundo salvo neste navegador. O que você fizer agora não é salvo sozinho: use 💾 Salvar.'
+const OTHER_TAB = () =>
+  t('O AbLab3D já está aberto em outra aba. Esta aba não salva sozinha: use 💾 Salvar ou feche uma das abas.')
+const READ_FAILED = () =>
+  t('Não consegui abrir o mundo salvo neste navegador. O que você fizer agora não é salvo sozinho: use 💾 Salvar.')
 
 /** Holds the world lock for the life of the tab. false = another tab has it. */
 function tryLock(): Promise<boolean> {
@@ -163,8 +169,8 @@ async function loadSaved(): Promise<boolean> {
     useStore.getState().setSaveNotice({
       kind: 'backup',
       text: world
-        ? `${world.dropped} coisa(s) do seu mundo não puderam ser abertas. Guardei uma cópia do mundo antigo.`
-        : 'Seu mundo salvo foi feito numa versão diferente do AbLab3D. Guardei uma cópia dele.',
+        ? t('{n} coisa(s) do seu mundo não puderam ser abertas. Guardei uma cópia do mundo antigo.', { n: world.dropped })
+        : t('Seu mundo salvo foi feito numa versão diferente do AbLab3D. Guardei uma cópia dele.'),
     })
   }
   if (world?.order.length || world?.name) {
@@ -193,19 +199,19 @@ export async function startAutosave() {
   const owner = await tryLock()
   const read = await loadSaved()
   const st = useStore.getState()
-  if (!read) return st.setSaveNotice({ kind: 'off', text: READ_FAILED })
+  if (!read) return st.setSaveNotice({ kind: 'off', text: READ_FAILED() })
   if (owner) {
     saving = true
     return
   }
-  st.setSaveNotice({ kind: 'off', text: OTHER_TAB })
+  st.setSaveNotice({ kind: 'off', text: OTHER_TAB() })
   // When the other tab closes, take over, but only if nothing was changed
   // here (otherwise saving this tab would drop the other tab's work).
   // If it can't take over, it lets the lock go so a new tab can save.
   void navigator.locks.request(LOCK, async () => {
     if (dirty || !(await loadSaved())) return
     saving = true
-    if (useStore.getState().saveNotice?.text === OTHER_TAB) useStore.getState().setSaveNotice(null)
+    if (useStore.getState().saveNotice?.text === OTHER_TAB()) useStore.getState().setSaveNotice(null)
     return new Promise<void>(() => {})
   })
 }
@@ -216,7 +222,7 @@ export async function downloadBackup() {
     const raw = await get(BACKUP_KEY)
     if (raw !== undefined) download(JSON.stringify(raw, null, 1), 'mundo-antigo-ablab')
   } catch {
-    useStore.getState().showToast('Não consegui pegar a cópia do mundo antigo.')
+    useStore.getState().showToast(t('Não consegui pegar a cópia do mundo antigo.'))
   }
 }
 
@@ -259,7 +265,7 @@ function nameFromFile(fileName: string): string {
 
 export function importWorld(file: File) {
   const s = useStore.getState()
-  if (file.size > 5_000_000) return s.showToast('Esse arquivo é grande demais para ser um mundo do AbLab3D.')
+  if (file.size > 5_000_000) return s.showToast(t('Esse arquivo é grande demais para ser um mundo do AbLab3D.'))
   file
     .text()
     .then((text) => {
@@ -267,11 +273,11 @@ export function importWorld(file: File) {
       if (!world) throw new Error('invalid')
       s.replaceWorld({ objects: world.objects, order: world.order })
       s.setWorldName(world.name || nameFromFile(file.name))
-      const skipped = world.dropped ? ` ${world.dropped} coisa(s) não puderam ser abertas.` : ''
-      s.showToast(`Mundo aberto! (${world.order.length} objetos)${skipped} Ctrl+Z volta ao anterior.`)
+      const skipped = world.dropped ? t(' {n} coisa(s) não puderam ser abertas.', { n: world.dropped }) : ''
+      s.showToast(t('Mundo aberto! ({n} objetos){skipped} Ctrl+Z volta ao anterior.', { n: world.order.length, skipped }))
       track('world_imported', { objects: world.order.length })
     })
-    .catch(() => s.showToast('Não consegui abrir esse arquivo. Ele é um mundo do AbLab3D (.json)?'))
+    .catch(() => s.showToast(t('Não consegui abrir esse arquivo. Ele é um mundo do AbLab3D (.json)?')))
 }
 
 export function newWorld() {
@@ -279,5 +285,5 @@ export function newWorld() {
   if (!s.order.length) return
   s.replaceWorld({ objects: {}, order: [] })
   s.setWorldName('')
-  s.showToast('Mundo novo! Ctrl+Z traz o anterior de volta.')
+  s.showToast(t('Mundo novo! Ctrl+Z traz o anterior de volta.'))
 }

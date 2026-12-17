@@ -24,6 +24,7 @@ import {
   PROFILE_MAX_PIECES, PROFILE_MAX_POINTS, SKETCH_MAX_POINTS,
 } from './sketchGeometry'
 import type { Profile } from './sketchGeometry'
+import { t } from '../i18n'
 
 // ✏️ Draw tool, Fusion style but simple: a sketch collects shapes on one
 // plane (the ground, or the top of whatever the first click hit). Each shape
@@ -156,29 +157,29 @@ function SketchSession() {
     }
 
     const START_HINT: Record<SketchMode, string> = {
-      lines: 'Clique pra marcar o primeiro ponto',
-      rect: 'Clique num canto do retângulo',
-      circle: 'Clique onde fica o centro do círculo',
-      polygon: 'Clique onde fica o centro do polígono',
+      lines: t('Clique pra marcar o primeiro ponto'),
+      rect: t('Clique num canto do retângulo'),
+      circle: t('Clique onde fica o centro do círculo'),
+      polygon: t('Clique onde fica o centro do polígono'),
     }
     function drawHint() {
       if (phase === 'height') {
-        return hint('⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar\nEsc volta ao desenho')
+        return hint(t('⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar\nEsc volta ao desenho'))
       }
-      const verb = cutting() ? '🕳️ Furar:' : '✏️'
+      const verb = cutting() ? t('🕳️ Furar:') : '✏️'
       const m = mode()
       let text: string
       if (m === 'lines' && pts.length) {
         text =
           pts.length < 3
-            ? `${verb} clique pra marcar mais pontos\nBackspace apaga o último`
-            : `${verb} clique no ponto verde (ou Enter) pra fechar\nBackspace apaga o último`
+            ? t('{verb} clique pra marcar mais pontos\nBackspace apaga o último', { verb })
+            : t('{verb} clique no ponto verde (ou Enter) pra fechar\nBackspace apaga o último', { verb })
       } else if (anchor) {
-        text = `${verb} ${m === 'rect' ? 'clique no canto oposto' : 'clique pra escolher o tamanho'}\nEsc cancela`
+        text = m === 'rect' ? t('{verb} clique no canto oposto\nEsc cancela', { verb }) : t('{verb} clique pra escolher o tamanho\nEsc cancela', { verb })
       } else if (!sketch.length) {
-        text = `✏️ ${START_HINT[m]} (no chão ou em cima de um objeto)`
+        text = t('✏️ {start} (no chão ou em cima de um objeto)', { start: START_HINT[m] })
       } else {
-        text = `${verb} ${START_HINT[m].toLowerCase()}\nEnter dá altura · Ctrl+Z desfaz a última forma`
+        text = t('{verb} {start}\nEnter dá altura · Ctrl+Z desfaz a última forma', { verb, start: START_HINT[m].toLowerCase() })
       }
       hint(text)
     }
@@ -285,13 +286,13 @@ function SketchSession() {
         preview.scale.set(shape.w, height, shape.d)
         preview.position.set(shape.cx, baseY + height / 2, shape.cz)
         tmp.set(shape.cx, baseY + height, shape.cz)
-        showReadoutAt(`<b>Altura</b><div><span class="ax ax-y">Y</span> ${fmt(height)}</div>`, tmp)
+        showReadoutAt(`<b>${t('Altura')}</b><div><span class="ax ax-y">Y</span> ${fmt(height)}</div>`, tmp)
       } else if (anchor && cursor) {
         preview.visible = false
         if (mode() === 'rect') {
           const w = Math.abs(cursor.x - anchor.x), d = Math.abs(cursor.z - anchor.z)
           showReadoutAt(
-            `<b>Tamanho</b><div><span class="ax ax-x">X</span> ${fmt(w)}</div><div><span class="ax ax-z">Z</span> ${fmt(d)}</div>`,
+            `<b>${t('Tamanho')}</b><div><span class="ax ax-x">X</span> ${fmt(w)}</div><div><span class="ax ax-z">Z</span> ${fmt(d)}</div>`,
             cursor,
           )
         } else showReadoutAt(`<b>Raio</b><div>${fmt(radiusTo(anchor, cursor))}</div>`, cursor)
@@ -335,19 +336,19 @@ function SketchSession() {
       let next: Profile
       if (cutting()) {
         if (!sketch.length) {
-          store().showToast('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.')
+          store().showToast(t('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.'))
           return false
         }
         next = openRings(difference(sketch, [ring]))
         if (!next.length) {
-          store().showToast('Esse furo apagou a forma toda! Tente um furo menor.')
+          store().showToast(t('Esse furo apagou a forma toda! Tente um furo menor.'))
           return false
         }
       } else {
         next = sketch.length ? openRings(union(sketch, [ring])) : [[ring]]
       }
       if (next.length > PROFILE_MAX_PIECES || profilePoints(next) > PROFILE_MAX_POINTS) {
-        store().showToast('Esse desenho ficou cheio demais! Dê altura nele e comece outro.')
+        store().showToast(t('Esse desenho ficou cheio demais! Dê altura nele e comece outro.'))
         return false
       }
       history.push(sketch)
@@ -381,7 +382,7 @@ function SketchSession() {
       if (!sketch.length || drawing()) return
       shape = normalizeProfile(sketch)
       if (shape.w < 0.1 || shape.d < 0.1) {
-        store().showToast('A forma ficou fininha demais. Abra mais os pontos.')
+        store().showToast(t('A forma ficou fininha demais. Abra mais os pontos.'))
         return
       }
       preview.geometry = sketchGeometry(shape.profile)
@@ -407,7 +408,7 @@ function SketchSession() {
         kind: 'part',
         shape: 'sketch',
         profile: shape.profile,
-        name: 'Forma',
+        name: t('Forma'),
         color: SHAPE_COLOR,
         position: [shape.cx, baseY + height / 2, shape.cz],
         rotation: [0, 0, 0],
@@ -434,7 +435,7 @@ function SketchSession() {
       if (mode() === 'lines' && nearFirst(e)) return void addShape(pts)
       const p = pointerPoint(e)
       if (!p) {
-        if (!plane) store().showToast('Comece no chão ou em cima de um objeto.')
+        if (!plane) store().showToast(t('Comece no chão ou em cima de um objeto.'))
         return
       }
       if (!plane) {
@@ -451,7 +452,7 @@ function SketchSession() {
       }
       if (pts.length && p.distanceTo(pts[pts.length - 1]) < 1e-3) return
       if (pts.length >= SKETCH_MAX_POINTS) {
-        store().showToast(`Uma forma pode ter até ${SKETCH_MAX_POINTS} pontos.`)
+        store().showToast(t('Uma forma pode ter até {n} pontos.', { n: SKETCH_MAX_POINTS }))
         return
       }
       pts.push(p)

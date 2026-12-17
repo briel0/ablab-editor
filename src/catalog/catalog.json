@@ -3,31 +3,37 @@
   {
    "id": "natureza",
    "name": "Natureza",
+   "en": "Nature",
    "icon": "🌳"
   },
   {
    "id": "construcoes",
    "name": "Construções",
+   "en": "Buildings",
    "icon": "🏠"
   },
   {
    "id": "animais",
    "name": "Animais",
+   "en": "Animals",
    "icon": "🐶"
   },
   {
    "id": "pessoas",
    "name": "Pessoas",
+   "en": "People",
    "icon": "🧑"
   },
   {
    "id": "veiculos",
    "name": "Veículos",
+   "en": "Vehicles",
    "icon": "🚗"
   },
   {
    "id": "objetos",
    "name": "Objetos",
+   "en": "Objects",
    "icon": "📦"
   }
  ],
@@ -35,6 +41,7 @@
   {
    "id": "arvore",
    "name": "Árvore",
+   "en": "Tree",
    "category": "natureza",
    "url": "/models/natureza/arvore.glb",
    "thumb": "/thumbs/arvore.png",
@@ -48,6 +55,7 @@
   {
    "id": "carvalho",
    "name": "Carvalho",
+   "en": "Oak",
    "category": "natureza",
    "url": "/models/natureza/carvalho.glb",
    "thumb": "/thumbs/carvalho.png",
@@ -61,6 +69,7 @@
   {
    "id": "pinheiro",
    "name": "Pinheiro",
+   "en": "Pine",
    "category": "natureza",
    "url": "/models/natureza/pinheiro.glb",
    "thumb": "/thumbs/pinheiro.png",
@@ -74,6 +83,7 @@
   {
    "id": "coqueiro",
    "name": "Coqueiro",
+   "en": "Palm tree",
    "category": "natureza",
    "url": "/models/natureza/coqueiro.glb",
    "thumb": "/thumbs/coqueiro.png",
@@ -87,6 +97,7 @@
   {
    "id": "arvore-outono",
    "name": "Árvore de outono",
+   "en": "Autumn tree",
    "category": "natureza",
    "url": "/models/natureza/arvore-outono.glb",
    "thumb": "/thumbs/arvore-outono.png",
@@ -100,6 +111,7 @@
   {
    "id": "pedra",
    "name": "Pedra",
+   "en": "Rock",
    "category": "natureza",
    "url": "/models/natureza/pedra.glb",
    "thumb": "/thumbs/pedra.png",
@@ -113,6 +125,7 @@
   {
    "id": "flores",
    "name": "Flores",
+   "en": "Flowers",
    "category": "natureza",
    "url": "/models/natureza/flores.glb",
    "thumb": "/thumbs/flores.png",
@@ -126,6 +139,7 @@
   {
    "id": "cogumelo",
    "name": "Cogumelo",
+   "en": "Mushroom",
    "category": "natureza",
    "url": "/models/natureza/cogumelo.glb",
    "thumb": "/thumbs/cogumelo.png",
@@ -139,6 +153,7 @@
   {
    "id": "arbusto",
    "name": "Arbusto",
+   "en": "Bush",
    "category": "natureza",
    "url": "/models/natureza/arbusto.glb",
    "thumb": "/thumbs/arbusto.png",
@@ -152,6 +167,7 @@
   {
    "id": "tronco",
    "name": "Tronco",
+   "en": "Log",
    "category": "natureza",
    "url": "/models/natureza/tronco.glb",
    "thumb": "/thumbs/tronco.png",
@@ -165,6 +181,7 @@
   {
    "id": "cacto",
    "name": "Cacto",
+   "en": "Cactus",
    "category": "natureza",
    "url": "/models/natureza/cacto.glb",
    "thumb": "/thumbs/cacto.png",
@@ -178,6 +195,7 @@
   {
    "id": "fogueira",
    "name": "Fogueira",
+   "en": "Campfire",
    "category": "natureza",
    "url": "/models/natureza/fogueira.glb",
    "thumb": "/thumbs/fogueira.png",
@@ -191,6 +209,7 @@
   {
    "id": "barraca",
    "name": "Barraca",
+   "en": "Tent",
    "category": "objetos",
    "url": "/models/objetos/barraca.glb",
    "thumb": "/thumbs/barraca.png",
@@ -204,6 +223,7 @@
   {
    "id": "cerca",
    "name": "Cerca",
+   "en": "Fence",
    "category": "objetos",
    "url": "/models/objetos/cerca.glb",
    "thumb": "/thumbs/cerca.png",
@@ -217,6 +237,7 @@
   {
    "id": "placa",
    "name": "Placa",
+   "en": "Sign",
    "category": "objetos",
    "url": "/models/objetos/placa.glb",
    "thumb": "/thumbs/placa.png",
@@ -230,6 +251,7 @@
   {
    "id": "ponte",
    "name": "Ponte",
+   "en": "Bridge",
    "category": "objetos",
    "url": "/models/objetos/ponte.glb",
    "thumb": "/thumbs/ponte.png",
@@ -243,6 +265,7 @@
   {
    "id": "arbusto-grande",
    "name": "Arbusto grande",
+   "en": "Big bush",
    "category": "natureza",
    "url": "/models/natureza/arbusto-grande.glb",
    "thumb": "/thumbs/arbusto-grande.png",
@@ -256,6 +279,7 @@
   {
    "id": "arvore-neve",
    "name": "Árvore com neve",
+   "en": "Snowy tree",
    "category": "natureza",
    "url": "/models/natureza/arvore-neve.glb",
    "thumb": "/thumbs/arvore-neve.png",
@@ -269,6 +293,7 @@
   {
    "id": "pinheiro-neve",
    "name": "Pinheiro com neve",
+   "en": "Snowy pine",
    "category": "natureza",
    "url": "/models/natureza/pinheiro-neve.glb",
    "thumb": "/thumbs/pinheiro-neve.png",
@@ -282,6 +307,7 @@
   {
    "id": "boneco-de-neve",
    "name": "Boneco de neve",
+   "en": "Snowman",
    "category": "natureza",
    "url": "/models/natureza/boneco-de-neve.glb",
    "thumb": "/thumbs/boneco-de-neve.png",
@@ -295,6 +321,7 @@
   {
    "id": "monte-de-neve",
    "name": "Monte de neve",
+   "en": "Snow pile",
    "category": "natureza",
    "url": "/models/natureza/monte-de-neve.glb",
    "thumb": "/thumbs/monte-de-neve.png",
@@ -308,6 +335,7 @@
   {
    "id": "casa-1",
    "name": "Casa 1",
+   "en": "House 1",
    "category": "construcoes",
    "url": "/models/construcoes/casa-1.glb",
    "thumb": "/thumbs/casa-1.png",
@@ -321,6 +349,7 @@
   {
    "id": "casa-2",
    "name": "Casa 2",
+   "en": "House 2",
    "category": "construcoes",
    "url": "/models/construcoes/casa-2.glb",
    "thumb": "/thumbs/casa-2.png",
@@ -334,6 +363,7 @@
   {
    "id": "casa-3",
    "name": "Casa 3",
+   "en": "House 3",
    "category": "construcoes",
    "url": "/models/construcoes/casa-3.glb",
    "thumb": "/thumbs/casa-3.png",
@@ -347,6 +377,7 @@
   {
    "id": "casa-4",
    "name": "Casa 4",
+   "en": "House 4",
    "category": "construcoes",
    "url": "/models/construcoes/casa-4.glb",
    "thumb": "/thumbs/casa-4.png",
@@ -360,6 +391,7 @@
   {
    "id": "parede",
    "name": "Parede",
+   "en": "Wall",
    "category": "construcoes",
    "url": "/models/construcoes/parede.glb",
    "thumb": "/thumbs/parede.png",
@@ -373,6 +405,7 @@
   {
    "id": "parede-janela",
    "name": "Parede com janela",
+   "en": "Wall with window",
    "category": "construcoes",
    "url": "/models/construcoes/parede-janela.glb",
    "thumb": "/thumbs/parede-janela.png",
@@ -386,6 +419,7 @@
   {
    "id": "parede-porta",
    "name": "Parede com porta",
+   "en": "Wall with door",
    "category": "construcoes",
    "url": "/models/construcoes/parede-porta.glb",
    "thumb": "/thumbs/parede-porta.png",
@@ -399,6 +433,7 @@
   {
    "id": "geladeira",
    "name": "Geladeira",
+   "en": "Fridge",
    "category": "construcoes",
    "url": "/models/construcoes/geladeira.glb",
    "thumb": "/thumbs/geladeira.png",
@@ -412,6 +447,7 @@
   {
    "id": "fogao",
    "name": "Fogão",
+   "en": "Stove",
    "category": "construcoes",
    "url": "/models/construcoes/fogao.glb",
    "thumb": "/thumbs/fogao.png",
@@ -425,6 +461,7 @@
   {
    "id": "cama",
    "name": "Cama",
+   "en": "Bed",
    "category": "construcoes",
    "url": "/models/construcoes/cama.glb",
    "thumb": "/thumbs/cama.png",
@@ -438,6 +475,7 @@
   {
    "id": "sofa",
    "name": "Sofá",
+   "en": "Sofa",
    "category": "construcoes",
    "url": "/models/construcoes/sofa.glb",
    "thumb": "/thumbs/sofa.png",
@@ -451,6 +489,7 @@
   {
    "id": "mesa",
    "name": "Mesa",
+   "en": "Table",
    "category": "construcoes",
    "url": "/models/construcoes/mesa.glb",
    "thumb": "/thumbs/mesa.png",
@@ -464,6 +503,7 @@
   {
    "id": "cadeira",
    "name": "Cadeira",
+   "en": "Chair",
    "category": "construcoes",
    "url": "/models/construcoes/cadeira.glb",
    "thumb": "/thumbs/cadeira.png",
@@ -477,6 +517,7 @@
   {
    "id": "televisao",
    "name": "Televisão",
+   "en": "TV",
    "category": "construcoes",
    "url": "/models/construcoes/televisao.glb",
    "thumb": "/thumbs/televisao.png",
@@ -490,6 +531,7 @@
   {
    "id": "vaso-sanitario",
    "name": "Vaso sanitário",
+   "en": "Toilet",
    "category": "construcoes",
    "url": "/models/construcoes/vaso-sanitario.glb",
    "thumb": "/thumbs/vaso-sanitario.png",
@@ -503,6 +545,7 @@
   {
    "id": "banheira",
    "name": "Banheira",
+   "en": "Bathtub",
    "category": "construcoes",
    "url": "/models/construcoes/banheira.glb",
    "thumb": "/thumbs/banheira.png",
@@ -516,6 +559,7 @@
   {
    "id": "estante",
    "name": "Estante",
+   "en": "Bookshelf",
    "category": "construcoes",
    "url": "/models/construcoes/estante.glb",
    "thumb": "/thumbs/estante.png",
@@ -529,6 +573,7 @@
   {
    "id": "cachorro",
    "name": "Cachorro",
+   "en": "Dog",
    "category": "animais",
    "url": "/models/animais/cachorro.glb",
    "thumb": "/thumbs/cachorro.png",
@@ -542,6 +587,7 @@
   {
    "id": "gato",
    "name": "Gato",
+   "en": "Cat",
    "category": "animais",
    "url": "/models/animais/gato.glb",
    "thumb": "/thumbs/gato.png",
@@ -555,6 +601,7 @@
   {
    "id": "vaca",
    "name": "Vaca",
+   "en": "Cow",
    "category": "animais",
    "url": "/models/animais/vaca.glb",
    "thumb": "/thumbs/vaca.png",
@@ -568,6 +615,7 @@
   {
    "id": "porco",
    "name": "Porco",
+   "en": "Pig",
    "category": "animais",
    "url": "/models/animais/porco.glb",
    "thumb": "/thumbs/porco.png",
@@ -581,6 +629,7 @@
   {
    "id": "pintinho",
    "name": "Pintinho",
+   "en": "Chick",
    "category": "animais",
    "url": "/models/animais/pintinho.glb",
    "thumb": "/thumbs/pintinho.png",
@@ -594,6 +643,7 @@
   {
    "id": "coelho",
    "name": "Coelho",
+   "en": "Rabbit",
    "category": "animais",
    "url": "/models/animais/coelho.glb",
    "thumb": "/thumbs/coelho.png",
@@ -607,6 +657,7 @@
   {
    "id": "cervo",
    "name": "Cervo",
+   "en": "Deer",
    "category": "animais",
    "url": "/models/animais/cervo.glb",
    "thumb": "/thumbs/cervo.png",
@@ -620,6 +671,7 @@
   {
    "id": "elefante",
    "name": "Elefante",
+   "en": "Elephant",
    "category": "animais",
    "url": "/models/animais/elefante.glb",
    "thumb": "/thumbs/elefante.png",
@@ -633,6 +685,7 @@
   {
    "id": "leao",
    "name": "Leão",
+   "en": "Lion",
    "category": "animais",
    "url": "/models/animais/leao.glb",
    "thumb": "/thumbs/leao.png",
@@ -646,6 +699,7 @@
   {
    "id": "girafa",
    "name": "Girafa",
+   "en": "Giraffe",
    "category": "animais",
    "url": "/models/animais/girafa.glb",
    "thumb": "/thumbs/girafa.png",
@@ -659,6 +713,7 @@
   {
    "id": "panda",
    "name": "Panda",
+   "en": "Panda",
    "category": "animais",
    "url": "/models/animais/panda.glb",
    "thumb": "/thumbs/panda.png",
@@ -672,6 +727,7 @@
   {
    "id": "pinguim",
    "name": "Pinguim",
+   "en": "Penguin",
    "category": "animais",
    "url": "/models/animais/pinguim.glb",
    "thumb": "/thumbs/pinguim.png",
@@ -685,6 +741,7 @@
   {
    "id": "peixe",
    "name": "Peixe",
+   "en": "Fish",
    "category": "animais",
    "url": "/models/animais/peixe.glb",
    "thumb": "/thumbs/peixe.png",
@@ -698,6 +755,7 @@
   {
    "id": "pessoa-1",
    "name": "Pessoa 1",
+   "en": "Person 1",
    "category": "pessoas",
    "url": "/models/pessoas/pessoa-1.glb",
    "thumb": "/thumbs/pessoa-1.png",
@@ -711,6 +769,7 @@
   {
    "id": "pessoa-2",
    "name": "Pessoa 2",
+   "en": "Person 2",
    "category": "pessoas",
    "url": "/models/pessoas/pessoa-2.glb",
    "thumb": "/thumbs/pessoa-2.png",
@@ -724,6 +783,7 @@
   {
    "id": "pessoa-3",
    "name": "Pessoa 3",
+   "en": "Person 3",
    "category": "pessoas",
    "url": "/models/pessoas/pessoa-3.glb",
    "thumb": "/thumbs/pessoa-3.png",
@@ -737,6 +797,7 @@
   {
    "id": "pessoa-4",
    "name": "Pessoa 4",
+   "en": "Person 4",
    "category": "pessoas",
    "url": "/models/pessoas/pessoa-4.glb",
    "thumb": "/thumbs/pessoa-4.png",
@@ -750,6 +811,7 @@
   {
    "id": "policial",
    "name": "Policial",
+   "en": "Police officer",
    "category": "pessoas",
    "url": "/models/pessoas/policial.glb",
    "thumb": "/thumbs/policial.png",
@@ -763,6 +825,7 @@
   {
    "id": "pessoa-5",
    "name": "Pessoa 5",
+   "en": "Person 5",
    "category": "pessoas",
    "url": "/models/pessoas/pessoa-5.glb",
    "thumb": "/thumbs/pessoa-5.png",
@@ -776,6 +839,7 @@
   {
    "id": "robo",
    "name": "Robô",
+   "en": "Robot",
    "category": "pessoas",
    "url": "/models/pessoas/robo.glb",
    "thumb": "/thumbs/robo.png",
@@ -789,6 +853,7 @@
   {
    "id": "cavaleiro",
    "name": "Cavaleiro",
+   "en": "Knight",
    "category": "pessoas",
    "url": "/models/pessoas/cavaleiro.glb",
    "thumb": "/thumbs/cavaleiro.png",
@@ -802,6 +867,7 @@
   {
    "id": "cadeira-de-rodas",
    "name": "Cadeira de rodas",
+   "en": "Wheelchair",
    "category": "pessoas",
    "url": "/models/pessoas/cadeira-de-rodas.glb",
    "thumb": "/thumbs/cadeira-de-rodas.png",
@@ -815,6 +881,7 @@
   {
    "id": "carro",
    "name": "Carro",
+   "en": "Car",
    "category": "veiculos",
    "url": "/models/veiculos/carro.glb",
    "thumb": "/thumbs/carro.png",
@@ -828,6 +895,7 @@
   {
    "id": "carro-esporte",
    "name": "Carro esporte",
+   "en": "Sports car",
    "category": "veiculos",
    "url": "/models/veiculos/carro-esporte.glb",
    "thumb": "/thumbs/carro-esporte.png",
@@ -841,6 +909,7 @@
   {
    "id": "taxi",
    "name": "Táxi",
+   "en": "Taxi",
    "category": "veiculos",
    "url": "/models/veiculos/taxi.glb",
    "thumb": "/thumbs/taxi.png",
@@ -854,6 +923,7 @@
   {
    "id": "policia",
    "name": "Polícia",
+   "en": "Police car",
    "category": "veiculos",
    "url": "/models/veiculos/policia.glb",
    "thumb": "/thumbs/policia.png",
@@ -867,6 +937,7 @@
   {
    "id": "ambulancia",
    "name": "Ambulância",
+   "en": "Ambulance",
    "category": "veiculos",
    "url": "/models/veiculos/ambulancia.glb",
    "thumb": "/thumbs/ambulancia.png",
@@ -880,6 +951,7 @@
   {
    "id": "bombeiros",
    "name": "Caminhão de bombeiros",
+   "en": "Fire truck",
    "category": "veiculos",
    "url": "/models/veiculos/bombeiros.glb",
    "thumb": "/thumbs/bombeiros.png",
@@ -893,6 +965,7 @@
   {
    "id": "caminhao-de-entrega",
    "name": "Caminhão de entrega",
+   "en": "Delivery truck",
    "category": "veiculos",
    "url": "/models/veiculos/caminhao-de-entrega.glb",
    "thumb": "/thumbs/caminhao-de-entrega.png",
@@ -906,6 +979,7 @@
   {
    "id": "caminhao",
    "name": "Caminhão",
+   "en": "Truck",
    "category": "veiculos",
    "url": "/models/veiculos/caminhao.glb",
    "thumb": "/thumbs/caminhao.png",
@@ -919,6 +993,7 @@
   {
    "id": "van",
    "name": "Van",
+   "en": "Van",
    "category": "veiculos",
    "url": "/models/veiculos/van.glb",
    "thumb": "/thumbs/van.png",
@@ -932,6 +1007,7 @@
   {
    "id": "trator",
    "name": "Trator",
+   "en": "Tractor",
    "category": "veiculos",
    "url": "/models/veiculos/trator.glb",
    "thumb": "/thumbs/trator.png",
@@ -945,6 +1021,7 @@
   {
    "id": "cone",
    "name": "Cone",
+   "en": "Cone",
    "category": "objetos",
    "url": "/models/objetos/cone.glb",
    "thumb": "/thumbs/cone.png",
@@ -958,6 +1035,7 @@
   {
    "id": "caixa",
    "name": "Caixa",
+   "en": "Box",
    "category": "objetos",
    "url": "/models/objetos/caixa.glb",
    "thumb": "/thumbs/caixa.png",
@@ -971,6 +1049,7 @@
   {
    "id": "vaso-de-planta",
    "name": "Vaso de planta",
+   "en": "Potted plant",
    "category": "objetos",
    "url": "/models/objetos/vaso-de-planta.glb",
    "thumb": "/thumbs/vaso-de-planta.png",
