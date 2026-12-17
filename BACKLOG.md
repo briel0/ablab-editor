@@ -19,39 +19,52 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
    - Ideias, a medir: juntar as linhas de todos os objetos iguais; contorno
      só no objeto selecionado; esconder arestas de objetos longe da câmera.
 
-2. **Tamanho do JS inicial** (355,4 KB > 350 KB): já estava em 352,5 KB antes
-   da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle).
-   Investigar o que pesa antes de subir o teto ou cortar algo.
+2. **Tamanho do JS inicial** (356,7 KB > 350 KB): já estava em 352,5 KB antes
+   da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle); o
+   Desenhar virou carregamento sob demanda (-1 KB). Investigar o que pesa
+   antes de subir o teto ou cortar algo.
+
+3. **Limite de triângulos do mundo** (achado nos testes de 16/12/2026)
+   - Há teto por peça (3 mil) e de objetos (300), mas nada limita o total:
+     300 × 3 mil = 900 mil. Já era possível com os modelos do catálogo.
+   - Medido: 300 esboços pesados = 688 mil triângulos (teto: 300 mil) e
+     602 draw calls no "Com arestas". No PC dev o quadro ficou em 21 ms,
+     mas a UHD 600 deve sentir.
+   - Proposta: contar os triângulos do mundo e avisar perto do teto, como o
+     aviso de 300 objetos. Em aberto: o número (300 mil?) e se bloqueia ou
+     só avisa.
 
 ## Próximos
 
-3. **Desenhar mais "Fusion"** (aula 1: "Formas arredondadas no desenhar";
-   decidido em 16/12/2026 fazer os quatro, nesta ordem). Nenhum soma draw
-   calls (cada forma é uma peça só); conferir triângulos e "Com arestas".
-   1. Círculo, retângulo e polígono prontos dentro do Desenhar.
-   2. Furos: um contorno desenhado dentro de outro vira buraco (janela,
-      moldura, rosquinha). Cobre boa parte do que o CSG daria, sem o custo.
-   3. Afunilar: topo menor que a base (pirâmide, cone, telhado), opção nas
+4. **Desenhar mais "Fusion"** (aula 1: "Formas arredondadas no desenhar").
+   Nenhum soma draw calls (cada forma é uma peça só); conferir triângulos e
+   "Com arestas". Feitos: cantos, formas prontas, esboço com Juntar/Furar
+   (ver "Feito"). Falta, nesta ordem:
+   1. Desenhar na lateral: o primeiro clique escolhe a face (sem seletor), a
+      câmera olha a face de frente, a forma cresce para fora. Grade alinhada
+      à face; só faces planas e grandes. E botão "Pôr em pé" nas
+      Propriedades (gira 90° e apoia no chão).
+   2. Afunilar: topo menor que a base (pirâmide, cone, telhado), opção nas
       Propriedades como os Cantos.
-   4. Girar (revolve): meio perfil girado em volta de um eixo (vaso, copo,
+   3. Girar (revolve): meio perfil girado em volta de um eixo (vaso, copo,
       torre). Limitar os passos para ficar ≤ 3 mil triângulos.
    - Fora: somar/subtrair objetos (CSG: biblioteca grande e cálculo pesado
      na CPU fraca), curvas livres, cotas/restrições.
    - Talvez depois: borda arredondada no topo (Fillet 3D, mais triângulos);
      arredondar canto a canto; editar os pontos de uma forma pronta.
 
-4. **Linhas de referência 3D** (aula 1: "Linhas de referência 3D")
+5. **Linhas de referência 3D** (aula 1: "Linhas de referência 3D")
    - Em aberto: o que é? Tracejado do objeto até o chão enquanto move (estilo
      Tinkercad)? Eixos X/Y/Z fixos no mundo? Outra coisa?
 
 ## Observar na próxima aula
 
-5. **Modos de cor / visão confortável** (aula 1: "Cores muito desbotadas, talvez
+6. **Modos de cor / visão confortável** (aula 1: "Cores muito desbotadas, talvez
    adicionar modos diferentes de cores (visão mais confortável, etc)")
    - As cores já ficaram mais vivas (tone mapping desligado). Ver se as
      crianças ainda reclamam antes de criar modos de cor.
 
-6. **Botão de recentralizar** (aula 1: "Botão de reposicionar e botão de recentralizar")
+7. **Botão de recentralizar** (aula 1: "Botão de reposicionar e botão de recentralizar")
    - Só o "reposicionar" foi feito. "Recentralizar" (apontar a câmera para o
      objeto selecionado) já existe na tecla F; ver se as crianças sentem falta
      de um botão.
@@ -81,13 +94,13 @@ por pedaço (o dobro). Todos os materiais são opacos e simples.
   juntar malhas não basta. Mexe na seleção e nas alças: fazer em branch + PR
   com preview.
 
-7. **Selecionar com o quadradinho do mouse** (aula 1). Precisa de seleção
+8. **Selecionar com o quadradinho do mouse** (aula 1). Precisa de seleção
    múltipla (mover, apagar, copiar vários de uma vez). Trabalho médio/grande.
-8. **Pintar o objeto, tipo a aba fantasias do Scratch** (aula 1). Em aberto:
+9. **Pintar o objeto, tipo a aba fantasias do Scratch** (aula 1). Em aberto:
    pintar partes do modelo com cores diferentes, ou desenhar textura? As duas
    são pesadas; cores por parte é a mais viável.
-9. **Personalizar pessoas/bonecos** (aula 1, parte de "Pessoas, bonecos (personalização)").
-10. **Servidorzinho, ambiente pra todo mundo andar junto** (aula 1). Outro
+10. **Personalizar pessoas/bonecos** (aula 1, parte de "Pessoas, bonecos (personalização)").
+11. **Servidorzinho, ambiente pra todo mundo andar junto** (aula 1). Outro
     produto: multijogador, servidor, moderação, LGPD com crianças. Bem mais tarde.
 
 ## Medições
@@ -100,6 +113,8 @@ Mundo de estresse (`/?medir&estresse`, 300 objetos), botão "Girar 10 s".
 | 16/12/2026 | PC dev (Iris Xe, tela 48 Hz), Chrome normal, CPU 6× | 47,6† | 28,7 ms (pior 45) | **407** | 31 mil | **353,5 KB** |
 | 16/12/2026 | Catálogo novo (73 modelos), PC dev, automação, sem limitar CPU, Normal | 47,7* | 22,4 ms (pior 39) | 384 | 115 mil | **355,4 KB** |
 | 16/12/2026 | Idem, "Com arestas" | 41,7* | **51,8 ms (pior 147)** | **766** | 115 mil | **355,4 KB** |
+| 16/12/2026 | Bancada industrial (19 esboços com furos), PC dev, automação, Normal / Com arestas | 48* | 21,2 / 21,8 ms (pior 23,6) | 21 / 40 | 9,5 mil | **356,7 KB** |
+| 16/12/2026 | Pior caso: 300 esboços pesados, todos diferentes, Normal / Com arestas | 47,9* | 21,2 / 21,2 ms (pior 22,7) | 302 / **602** | **688 mil** | **356,7 KB** |
 
 \* No Chrome da automação o FPS fica preso perto do limite da tela; vale o
 tempo de quadro e os draw calls, não o FPS.
@@ -133,6 +148,14 @@ Desenhar (16/12/2026):
 - **Cantos arredondados** `b522072` ("Formas arredondadas no desenhar"): opção
   Cantos (Retos / Pouco / Médio / Muito) nas Propriedades das formas
   desenhadas; os pontos originais ficam guardados.
+- **Retângulo, círculo e polígono** `b777d25`: barra do Desenhar com Linhas /
+  Retângulo / Círculo / Polígono (L, R, C, P).
+- **Esboço com Juntar / Furar** `14e000f` (cobre "furos"): várias formas no
+  mesmo esboço, juntadas ou recortadas em 2D (polygon-clipping, carregado só
+  com o Desenhar), "Dar altura" vira uma peça só. Pior peça: 2.708
+  triângulos.
+- **Memória das formas desenhadas** `823b67f`: geometrias que nenhum objeto usa
+  são liberadas 2 s depois de o mundo mudar.
 
 Catálogo (16/12/2026):
 
