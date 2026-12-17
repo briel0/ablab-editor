@@ -1,9 +1,16 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
-import { BufferGeometry, MathUtils, Float32BufferAttribute, Group, Mesh, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Vector3 } from 'three'
+import {
+  BufferGeometry, DoubleSide, MathUtils, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
+  PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Vector3,
+} from 'three'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
+import { difference, union } from 'polygon-clipping'
+import type { MultiPolygon } from 'polygon-clipping'
 import { useStore } from '../store'
 import type { SketchMode } from '../store'
 import { ndcFromClient, raycastWorld } from './sceneApi'
@@ -11,13 +18,20 @@ import { materialFor } from './parts'
 import { hideReadout, showReadoutAt, fmt } from './readout'
 import { hint } from './hint'
 import { cameraPhi, orbitTo, TOP_PHI, viewPivot, viewTop } from './cameraViews'
-import { normalizeSketch, sketchGeometry, sketchProblem, SKETCH_MAX_POINTS } from './sketchGeometry'
+import {
+  flatGeometry, normalizeProfile, profilePoints, sketchGeometry, sketchProblem,
+  PROFILE_MAX_PIECES, PROFILE_MAX_POINTS, SKETCH_MAX_POINTS,
+} from './sketchGeometry'
+import type { Profile } from './sketchGeometry'
 
-// ✏️ Draw tool: click points on the ground (or on top of an object), close the
-// outline, move the mouse up to give it height, click to finish.
-// Ready shapes (rectangle, circle, polygon) take two clicks instead (corner +
-// corner, or center + size) and become the same kind of outline, so rounding,
-// height and everything else work the same for them.
+// ✏️ Draw tool, Fusion style but simple: a sketch collects shapes on one
+// plane (the ground, or the top of whatever the first click hit). Each shape
+// either joins the sketch or cuts a hole in it ("Juntar" / "Furar"); then
+// "Dar altura" (Enter) extrudes the whole sketch into one piece.
+// Shapes: free lines (click points, close on the green one), or ready ones
+// with two clicks (rectangle: corner + corner; circle/polygon: center + size).
+// Joining and cutting are 2D (polygon-clipping, loaded with this tool only),
+// so the result is still one mesh: no 3D CSG.
 // Everything here is imperative (refs + invalidate): no React state per move.
 
 const CLOSE_PX = 14
@@ -25,14 +39,19 @@ const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
 // 32 sides: 11.25° steps, smooth even in "Com arestas" (lines from 30°).
 const CIRCLE_SIDES = 32
+const ADD_COLOR = 0xffd60a
+const CUT_COLOR = 0xff5a5a
 
 const MODE_KEYS: Record<string, SketchMode> = { l: 'lines', r: 'rect', c: 'circle', p: 'polygon' }
-
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')
 
-export function SketchTool() {
+// polygon-clipping repeats the first point at the end of each ring.
+const openRings = (mp: MultiPolygon): Profile =>
+  mp.map((piece) => piece.map((ring) => ring.slice(0, -1).map(([x, z]): [number, number] => [x, z])))
+
+export default function SketchTool() {
   const active = useStore((s) => s.tool === 'sketch')
   return active ? <SketchSession /> : null
 }
@@ -55,7 +74,8 @@ function SketchSession() {
     // ---- preview objects ----
     const group = new Group()
     scene.add(group)
-    const lineMat = new LineMaterial({ color: 0xffd60a, linewidth: 4, depthTest: false, transparent: true })
+    // The shape being drawn.
+    const lineMat = new LineMaterial({ color: ADD_COLOR, linewidth: 4, depthTest: false, transparent: true })
     const line = new Line2(new LineGeometry(), lineMat)
     line.renderOrder = 999
     line.visible = false
@@ -66,24 +86,38 @@ function SketchSession() {
     const first = new Points(new BufferGeometry(), firstMat)
     first.renderOrder = 1001
     first.visible = false
+    // The sketch so far: light blue fill + outline.
+    const fillMat = new MeshBasicMaterial({ color: 0x3da5ff, transparent: true, opacity: 0.35, depthWrite: false, side: DoubleSide })
+    const fill = new Mesh(new BufferGeometry(), fillMat)
+    fill.renderOrder = 997
+    const edgeMat = new LineMaterial({ color: 0x1e6fd9, linewidth: 3, depthTest: false, transparent: true })
+    const edge = new LineSegments2(new LineSegmentsGeometry(), edgeMat)
+    edge.renderOrder = 998
+    edge.visible = false
+    // The extruded piece, during the height step.
     const preview = new Mesh(undefined, materialFor(SHAPE_COLOR))
     preview.visible = false
-    group.add(preview, line, dots, first)
+    group.add(fill, edge, preview, line, dots, first)
 
     // ---- state ----
-    let pts: Vector3[] = []
-    /** Ready shapes: the first click (corner or center), waiting for the second. */
-    let anchor: Vector3 | null = null
-    const mode = () => store().sketchMode
+    let pts: Vector3[] = [] // free lines being drawn
+    let anchor: Vector3 | null = null // ready shapes: the first click
+    let sketch: Profile = [] // world x/z
+    const history: Profile[] = [] // Backspace takes the last shape back
     let plane: Plane | null = null
     let cursor: Vector3 | null = null
     let closing = false
     let phase: 'draw' | 'height' = 'draw'
-    let shape: ReturnType<typeof normalizeSketch> | null = null
+    let shape: ReturnType<typeof normalizeProfile> | null = null
     let baseY = 0
     let height = 1
     let startClientY = 0
     let startHeight = 1
+    let lastClientY = 0
+
+    const mode = () => store().sketchMode
+    const cutting = () => store().sketchOp === 'cut'
+    const drawing = () => pts.length > 0 || anchor !== null
 
     const ray = new Raycaster()
     const tmp = new Vector3()
@@ -120,28 +154,36 @@ function SketchSession() {
       return snap(d, step()) || (step() ? 0 : d)
     }
 
-    const READY_HINT: Record<Exclude<SketchMode, 'lines'>, [string, string]> = {
-      rect: ['✏️ Clique num canto do retângulo', '✏️ Clique no canto oposto · Esc cancela'],
-      circle: ['✏️ Clique onde fica o centro do círculo', '✏️ Clique pra escolher o tamanho · Esc cancela'],
-      polygon: ['✏️ Clique onde fica o centro do polígono', '✏️ Clique pra escolher o tamanho · Esc cancela'],
+    const START_HINT: Record<SketchMode, string> = {
+      lines: 'Clique pra marcar o primeiro ponto',
+      rect: 'Clique num canto do retângulo',
+      circle: 'Clique onde fica o centro do círculo',
+      polygon: 'Clique onde fica o centro do polígono',
     }
-
-    const drawHint = () => {
+    function drawHint() {
+      if (phase === 'height') {
+        return hint('⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar · Esc volta ao desenho')
+      }
+      const verb = cutting() ? '🕳️ Furar:' : '✏️'
       const m = mode()
-      if (phase === 'draw' && m !== 'lines') return hint(READY_HINT[m][anchor ? 1 : 0])
-      hint(
-        phase === 'height'
-          ? '⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar · Esc cancela'
-          : pts.length === 0
-            ? '✏️ Clique no chão ou em cima de um objeto pra marcar o primeiro ponto'
-            : pts.length < 3
-              ? '✏️ Clique pra marcar mais pontos · Backspace apaga o último · Esc cancela'
-              : '✏️ Clique no ponto verde (ou aperte Enter) pra fechar a forma · Backspace apaga o último',
-      )
+      let text: string
+      if (m === 'lines' && pts.length) {
+        text =
+          pts.length < 3
+            ? `${verb} clique pra marcar mais pontos · Backspace apaga o último`
+            : `${verb} clique no ponto verde (ou Enter) pra fechar · Backspace apaga o último`
+      } else if (anchor) {
+        text = `${verb} ${m === 'rect' ? 'clique no canto oposto' : 'clique pra escolher o tamanho'} · Esc cancela`
+      } else if (!sketch.length) {
+        text = `✏️ ${START_HINT[m]} (no chão ou em cima de um objeto)`
+      } else {
+        text = `${verb} ${START_HINT[m].toLowerCase()} · Enter dá altura · Backspace desfaz a última forma`
+      }
+      hint(text)
     }
 
-    // Where the pointer lands. The first point picks the drawing height:
-    // the ground, or the top face of whatever was clicked.
+    // Where the pointer lands. The sketch's first click picks the drawing
+    // height: the ground, or the top face of whatever was clicked.
     function pointerPoint(e: PointerEvent): Vector3 | null {
       const ndc = ndcFromClient(e.clientX, e.clientY)
       if (!ndc) return null
@@ -175,33 +217,63 @@ function SketchSession() {
       obj.geometry = g
     }
 
+    // Redraws the sketch's fill and outline (only when the sketch changes).
+    function showSketch() {
+      fill.geometry.dispose()
+      edge.geometry.dispose()
+      if (!sketch.length) {
+        fill.geometry = new BufferGeometry()
+        edge.geometry = new LineSegmentsGeometry()
+        edge.visible = false
+      } else {
+        fill.geometry = flatGeometry(sketch)
+        fill.position.y = baseY + 0.01
+        const seg: number[] = []
+        for (const ring of sketch.flat()) {
+          ring.forEach(([x, z], i) => {
+            const [x2, z2] = ring[(i + 1) % ring.length]
+            seg.push(x, baseY + 0.02, z, x2, baseY + 0.02, z2)
+          })
+        }
+        edge.geometry = new LineSegmentsGeometry().setPositions(seg)
+        edge.visible = true
+      }
+      const s = store()
+      if (s.sketchHasShapes !== sketch.length > 0) useStore.setState({ sketchHasShapes: sketch.length > 0 })
+    }
+
     function redraw() {
       lineMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
-      const ready = phase === 'draw' && anchor && cursor ? readyOutline(anchor, cursor) : null
+      edgeMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
+      lineMat.color.set(cutting() ? CUT_COLOR : ADD_COLOR)
+      const inDraw = phase === 'draw'
+      fill.visible = edge.visible = inDraw && sketch.length > 0
+      const ready = inDraw && anchor && cursor ? readyOutline(anchor, cursor) : null
       const path = ready
-        ? [...ready, ready[0]].filter(Boolean)
-        : phase === 'draw' && cursor
+        ? ready.length
+          ? [...ready, ready[0]]
+          : []
+        : inDraw && cursor && pts.length
           ? [...pts, closing ? pts[0] : cursor]
-          : [...pts, pts[0]]
+          : []
       line.geometry.dispose()
-      if ((pts.length || (ready && ready.length)) && path.length >= 2) {
-        line.geometry = new LineGeometry().setPositions(path.flatMap((p) => [p.x, p.y + 0.02, p.z]))
+      if (path.length >= 2) {
+        line.geometry = new LineGeometry().setPositions(path.flatMap((p) => [p.x, p.y + 0.03, p.z]))
         line.computeLineDistances()
         line.visible = true
       } else {
         line.geometry = new LineGeometry()
         line.visible = false
       }
-      setPoints(dots, anchor ? [anchor] : pts)
-      setPoints(first, pts.slice(0, 1))
-      first.visible = phase === 'draw' && pts.length > 0
+      setPoints(dots, inDraw ? (anchor ? [anchor] : pts) : [])
+      setPoints(first, inDraw ? pts.slice(0, 1) : [])
+      first.visible = inDraw && pts.length > 0
       firstMat.size = closing ? 20 : 14
 
       if (phase === 'height' && shape) {
         preview.visible = true
         preview.scale.set(shape.w, height, shape.d)
         preview.position.set(shape.cx, baseY + height / 2, shape.cz)
-        line.visible = false
         tmp.set(shape.cx, baseY + height, shape.cz)
         showReadoutAt(`<b>Altura</b><div><span class="ax ax-y">Y</span> ${fmt(height)}</div>`, tmp)
       } else if (anchor && cursor) {
@@ -224,33 +296,81 @@ function SketchSession() {
       invalidate()
     }
 
-    function reset() {
+    /** Drops the shape being drawn (the sketch stays). */
+    function cancelShape() {
       pts = []
       anchor = null
-      plane = null
       closing = false
-      phase = 'draw'
-      shape = null
+      if (!sketch.length) plane = null
       drawHint()
       redraw()
     }
 
-    function close(): boolean {
-      const problem = sketchProblem(pts)
+    function setSketch(next: Profile) {
+      sketch = next
+      if (!sketch.length && !drawing()) plane = null
+      showSketch()
+      drawHint()
+      redraw()
+    }
+
+    /** Joins the drawn outline to the sketch, or cuts it out. */
+    function addShape(outline: Vector3[]): boolean {
+      const problem = sketchProblem(outline)
       if (problem) {
         store().showToast(problem)
         return false
       }
-      shape = normalizeSketch(pts)
-      preview.geometry = sketchGeometry(shape.points)
-      phase = 'height'
+      const ring: [number, number][] = outline.map((p) => [p.x, p.z])
+      let next: Profile
+      if (cutting()) {
+        if (!sketch.length) {
+          store().showToast('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.')
+          return false
+        }
+        next = openRings(difference(sketch, [ring]))
+        if (!next.length) {
+          store().showToast('Esse furo apagou a forma toda! Tente um furo menor.')
+          return false
+        }
+      } else {
+        next = sketch.length ? openRings(union(sketch, [ring])) : [[ring]]
+      }
+      if (next.length > PROFILE_MAX_PIECES || profilePoints(next) > PROFILE_MAX_POINTS) {
+        store().showToast('Esse desenho ficou cheio demais! Dê altura nele e comece outro.')
+        return false
+      }
+      history.push(sketch)
+      pts = []
+      anchor = null
       closing = false
+      setSketch(next)
+      return true
+    }
+
+    /** "Dar altura": the whole sketch becomes the piece to extrude. */
+    function toHeight() {
+      if (!sketch.length || drawing()) return
+      shape = normalizeProfile(sketch)
+      if (shape.w < 0.1 || shape.d < 0.1) {
+        store().showToast('A forma ficou fininha demais. Abra mais os pontos.')
+        return
+      }
+      preview.geometry = sketchGeometry(shape.profile)
+      phase = 'height'
       orbitTo(new Vector3(shape.cx, baseY, shape.cz), tilt)
       height = startHeight = step() ?? 1
       startClientY = lastClientY
       drawHint()
       redraw()
-      return true
+    }
+
+    function backToSketch() {
+      phase = 'draw'
+      shape = null
+      viewTop()
+      drawHint()
+      redraw()
     }
 
     function finish() {
@@ -259,7 +379,7 @@ function SketchSession() {
       const id = s.add({
         kind: 'part',
         shape: 'sketch',
-        points: shape.points,
+        profile: shape.profile,
         name: 'Forma',
         color: SHAPE_COLOR,
         position: [shape.cx, baseY + height / 2, shape.cz],
@@ -267,15 +387,16 @@ function SketchSession() {
         scale: [shape.w, height, shape.d],
         anchored: false,
       })
-      reset()
+      phase = 'draw'
+      shape = null
+      history.length = 0
+      setSketch([])
       if (id) {
-        // Hand over to Select so the new shape can be painted and moved.
+        // Hand over to Select so the new piece can be painted and moved.
         s.setTool('select')
         useStore.getState().select(id)
       }
     }
-
-    let lastClientY = 0
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return // right/middle still drive the camera
@@ -283,40 +404,28 @@ function SketchSession() {
       e.preventDefault()
       lastClientY = e.clientY
       if (phase === 'height') return finish()
-      if (mode() === 'lines' && nearFirst(e)) return void close()
+      if (mode() === 'lines' && nearFirst(e)) return void addShape(pts)
       const p = pointerPoint(e)
       if (!p) {
         if (!plane) store().showToast('Comece no chão ou em cima de um objeto.')
         return
       }
+      if (!plane) {
+        baseY = p.y
+        plane = new Plane(new Vector3(0, 1, 0), -baseY)
+      }
       if (mode() !== 'lines') {
         if (!anchor) {
-          baseY = p.y
-          plane = new Plane(new Vector3(0, 1, 0), -baseY)
           anchor = cursor = p
           drawHint()
           redraw()
-          return
-        }
-        pts = readyOutline(anchor, p)
-        const a = anchor
-        anchor = null
-        if (!close()) {
-          // Too small: keep the first click so the child can just try again.
-          pts = []
-          anchor = a
-          redraw()
-        }
+        } else if (!addShape(readyOutline(anchor, p))) redraw() // too small: keep the first click
         return
       }
       if (pts.length && p.distanceTo(pts[pts.length - 1]) < 1e-3) return
       if (pts.length >= SKETCH_MAX_POINTS) {
         store().showToast(`Uma forma pode ter até ${SKETCH_MAX_POINTS} pontos.`)
         return
-      }
-      if (!plane) {
-        baseY = p.y
-        plane = new Plane(new Vector3(0, 1, 0), -baseY)
       }
       pts.push(p)
       cursor = p
@@ -327,7 +436,7 @@ function SketchSession() {
     const onMove = (e: PointerEvent) => {
       lastClientY = e.clientY
       if (phase === 'height' && shape) {
-        // Screen pixels -> world units at the shape's distance: works from any angle.
+        // Screen pixels -> world units at the piece's distance: works from any angle.
         const cam = camera as PerspectiveCamera
         tmp.set(shape.cx, baseY, shape.cz)
         const perPx = (2 * cam.position.distanceTo(tmp) * Math.tan(((cam.fov ?? 70) * Math.PI) / 360)) / canvas.clientHeight
@@ -354,32 +463,41 @@ function SketchSession() {
         store().setSketchMode(MODE_KEYS[lower])
       } else if (k === 'Enter') {
         if (phase === 'height') finish()
-        else if (pts.length) close()
-      } else if ((k === 'Backspace' || k === 'Delete') && anchor) {
-        reset()
+        else if (pts.length) addShape(pts)
+        else toHeight()
       } else if (k === 'Backspace' || k === 'Delete') {
-        if (phase === 'draw' && pts.length) {
+        if (phase !== 'draw') return
+        if (anchor) cancelShape()
+        else if (pts.length) {
           pts.pop()
-          if (!pts.length) plane = null
+          if (!pts.length && !sketch.length) plane = null
           drawHint()
           redraw()
-        }
+        } else if (history.length) setSketch(history.pop()!)
       } else if (k === 'Escape') {
-        const wasHeight = phase === 'height'
-        if (pts.length || anchor || wasHeight) reset()
-        else store().setTool('select')
-        if (wasHeight) viewTop()
+        // One step back each time: the shape being drawn, the height step,
+        // the whole sketch, then the tool.
+        if (phase === 'height') backToSketch()
+        else if (drawing()) cancelShape()
+        else if (sketch.length) {
+          history.push(sketch)
+          setSketch([])
+        } else store().setTool('select')
       } else return
       e.preventDefault()
       e.stopImmediatePropagation() // keep global Delete/Esc shortcuts out of it
     }
 
-    // Picking another kind in the bar starts over; more or fewer sides just
-    // redraws the polygon being placed.
+    // The bar: another kind of shape drops the one half drawn; Juntar/Furar
+    // recolors it; more or fewer sides redraws the polygon; "Dar altura".
     const unsub = useStore.subscribe((s, prev) => {
       if (s.sketchMode !== prev.sketchMode) {
-        if (phase === 'draw') reset()
+        if (phase === 'draw') cancelShape()
+      } else if (s.sketchOp !== prev.sketchOp) {
+        drawHint()
+        redraw()
       } else if (s.polygonSides !== prev.polygonSides && anchor) redraw()
+      if (s.sketchDone !== prev.sketchDone) toHeight()
     })
 
     canvas.addEventListener('pointerdown', onDown, { capture: true })
@@ -397,9 +515,14 @@ function SketchSession() {
       line.geometry.dispose()
       dots.geometry.dispose()
       first.geometry.dispose()
+      fill.geometry.dispose()
+      edge.geometry.dispose()
       lineMat.dispose()
       dotMat.dispose()
       firstMat.dispose()
+      fillMat.dispose()
+      edgeMat.dispose()
+      useStore.setState({ sketchHasShapes: false })
       hideReadout()
       hint(null)
       // Left while still looking from the top: tilt back to a 3D view.

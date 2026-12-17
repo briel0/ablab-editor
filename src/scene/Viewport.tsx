@@ -10,7 +10,16 @@ import { FOV_DEG, StudioCamera } from './StudioCamera'
 import { setReadoutElement } from './readout'
 import { WorldObjects } from './WorldObjects'
 import { Selection } from './Selection'
-import { SketchTool } from './SketchTool'
+// The draw tool (and its 2D join/cut library) loads only when first used.
+const SketchTool = lazy(() => import('./SketchTool'))
+function SketchToolLoader() {
+  const on = useStore((s) => s.tool === 'sketch')
+  return on ? (
+    <Suspense fallback={null}>
+      <SketchTool />
+    </Suspense>
+  ) : null
+}
 import { setHintElement } from './hint'
 import { SketchBar } from '../ui/Panels'
 import { AlignTool } from './AlignTool'
@@ -91,7 +100,7 @@ export function Viewport() {
         <Baseplate />
         <WorldObjects />
         <Selection />
-        <SketchTool />
+        <SketchToolLoader />
         <AlignTool />
         <StudioCamera />
         {PerfProbe && (

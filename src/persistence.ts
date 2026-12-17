@@ -3,7 +3,7 @@ import { useStore, WORLD_NAME_MAX } from './store'
 import type { PartShape, SceneObject, Vec3 } from './store'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
-import { validUnitPoints } from './scene/sketchGeometry'
+import { validUnitPoints, validUnitProfile } from './scene/sketchGeometry'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
 // shape changes, so files kids saved keep opening.
@@ -64,7 +64,8 @@ export function parseWorld(data: unknown): ParsedWorld | null {
     // Odd or repeated ids get a new one instead of losing the object.
     const id = typeof o.id === 'string' && ID.test(o.id) && !(o.id in objects) ? o.id : freshId()
     const sketch = o.kind === 'part' && o.shape === 'sketch'
-    const okPart = o.kind === 'part' && (sketch ? validUnitPoints(o.points) : SHAPES.includes(o.shape as PartShape))
+    const sketchOk = sketch && (o.profile !== undefined ? validUnitProfile(o.profile) : validUnitPoints(o.points))
+    const okPart = o.kind === 'part' && (sketch ? sketchOk : SHAPES.includes(o.shape as PartShape))
     // Models missing from the catalog are kept (shown as a box) so a catalog
     // change never deletes them from a kid's world.
     const okModel = o.kind === 'model' && typeof o.modelId === 'string' && ID.test(o.modelId)
@@ -78,7 +79,11 @@ export function parseWorld(data: unknown): ParsedWorld | null {
       kind: o.kind!,
       shape: o.kind === 'part' ? o.shape : undefined,
       modelId: o.kind === 'model' ? o.modelId : undefined,
-      points: sketch ? o.points!.map(([x, z]) => [x, z] as [number, number]) : undefined,
+      points: sketch && o.profile === undefined ? o.points!.map(([x, z]) => [x, z] as [number, number]) : undefined,
+      profile:
+        sketch && o.profile !== undefined
+          ? o.profile.map((piece) => piece.map((ring) => ring.map(([x, z]) => [x, z] as [number, number])))
+          : undefined,
       round: sketch && typeof o.round === 'number' && o.round > 0 ? Math.min(o.round, 1) : undefined,
       name: typeof o.name === 'string' && o.name.trim() ? o.name.slice(0, 40) : 'Objeto',
       color: typeof o.color === 'string' && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#a3a2a5',

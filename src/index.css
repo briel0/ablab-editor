@@ -201,6 +201,12 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 }
 .sketchbar .sides button:disabled { opacity: 0.4; }
 .sketchbar + .sketch-hint { top: 70px; }
+.sketchbar .seg button.on.cut { background: #e5484d; box-shadow: 0 2px 0 #b8383c; }
+.sketchbar .done {
+  height: 38px; padding: 0 14px; font-weight: 700; color: #fff; white-space: nowrap;
+  background: #30a46c; border: 2px solid #30a46c; border-radius: 12px; box-shadow: 0 2px 0 #23794f;
+}
+.sketchbar .done:disabled { opacity: 0.4; box-shadow: none; }
 
 /* O robô do AbLab "fala" os avisos. */
 .toast {

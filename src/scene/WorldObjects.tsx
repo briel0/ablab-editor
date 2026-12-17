@@ -6,7 +6,7 @@ import { LineBasicMaterial, MeshBasicMaterial, Vector3 } from 'three'
 import type { Group, Object3D } from 'three'
 import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
-import { sketchGeometry } from './sketchGeometry'
+import { profileOf, sketchGeometry } from './sketchGeometry'
 import { useStore } from '../store'
 import { PART_GEOMETRY, materialFor } from './parts'
 import { addEdges, EDGE_MATERIAL, edgesFor, noRaycast, removeEdges } from './edges'
@@ -93,9 +93,9 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       scale={obj.scale}
       onPointerDown={onPointerDown}
     >
-      {obj.kind === 'part' && obj.shape === 'sketch' && obj.points && (
+      {obj.kind === 'part' && obj.shape === 'sketch' && profileOf(obj) && (
         <PartMesh
-          geometry={sketchGeometry(obj.points, obj.round ?? 0, obj.scale[0] / obj.scale[2])}
+          geometry={sketchGeometry(profileOf(obj)!, obj.round ?? 0, obj.scale[0] / obj.scale[2])}
           material={materialFor(obj.color)}
         />
       )}

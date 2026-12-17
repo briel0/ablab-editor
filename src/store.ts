@@ -13,12 +13,18 @@ export const POLYGON_SIDES_MAX = 8
 export type ViewMode = 'shaded' | 'edges'
 /** Drawn outline, normalized to a unit square: [x, z] pairs in [-0.5, 0.5]. */
 export type SketchPoints = [number, number][]
+/** Drawn pieces with holes (see sketchGeometry's Profile), same unit square. */
+export type SketchProfile = SketchPoints[][]
+/** Joining or cutting the next shape drawn in a sketch. */
+export type SketchOp = 'add' | 'cut'
 
 export interface SceneObject {
   id: string
   kind: 'part' | 'model'
   shape?: PartShape | 'sketch'
+  /** Old drawn shapes (one outline); newer ones use `profile`. */
   points?: SketchPoints
+  profile?: SketchProfile
   /** Drawn shapes only: how round the corners are, 0 (sharp) to 1 (most). */
   round?: number
   modelId?: string
@@ -51,6 +57,11 @@ interface State extends World {
   tool: Tool
   sketchMode: SketchMode
   polygonSides: number
+  sketchOp: SketchOp
+  /** The open sketch has shapes (enables "Dar altura"). */
+  sketchHasShapes: boolean
+  /** Bumped by the "Dar altura" button; the draw tool listens. */
+  sketchDone: number
   viewMode: ViewMode
   gridOn: boolean
   gridStep: number
@@ -70,6 +81,7 @@ interface State extends World {
   setAlign: (align: { refId: string | null } | null) => void
   setTool: (tool: Tool) => void
   setSketchMode: (mode: SketchMode) => void
+  setSketchOp: (op: SketchOp) => void
   setPolygonSides: (n: number) => void
   setViewMode: (mode: ViewMode) => void
   setGrid: (on: boolean, step?: number) => void
@@ -137,6 +149,9 @@ export const useStore = create<State>((set, get) => ({
   tool: 'select',
   sketchMode: 'lines',
   polygonSides: 6,
+  sketchOp: 'add',
+  sketchHasShapes: false,
+  sketchDone: 0,
   ...readPrefs(),
   rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,
   past: [],
@@ -187,6 +202,7 @@ export const useStore = create<State>((set, get) => ({
   setAlign: (align) => set({ align }),
   setTool: (tool) => set({ tool, align: null }),
   setSketchMode: (sketchMode) => set({ sketchMode }),
+  setSketchOp: (sketchOp) => set({ sketchOp }),
   setPolygonSides: (n) =>
     set({ polygonSides: Math.min(POLYGON_SIDES_MAX, Math.max(POLYGON_SIDES_MIN, Math.round(n))) }),
   setViewMode: (viewMode) => {

@@ -408,6 +408,9 @@ export function SketchBar() {
   const sides = useStore((s) => s.polygonSides)
   const setMode = useStore((s) => s.setSketchMode)
   const setSides = useStore((s) => s.setPolygonSides)
+  const op = useStore((s) => s.sketchOp)
+  const setOp = useStore((s) => s.setSketchOp)
+  const hasShapes = useStore((s) => s.sketchHasShapes)
   if (!active) return null
   return (
     <div className="sketchbar">
@@ -437,6 +440,34 @@ export function SketchBar() {
           </button>
         </div>
       )}
+      <div className="seg" role="radiogroup" aria-label="Juntar ou furar">
+        <button
+          role="radio"
+          aria-checked={op === 'add'}
+          className={op === 'add' ? 'on' : ''}
+          title="A próxima forma se junta ao desenho"
+          onClick={() => setOp('add')}
+        >
+          Juntar
+        </button>
+        <button
+          role="radio"
+          aria-checked={op === 'cut'}
+          className={op === 'cut' ? 'on cut' : ''}
+          title="A próxima forma vira um buraco no desenho"
+          onClick={() => setOp('cut')}
+        >
+          Furar
+        </button>
+      </div>
+      <button
+        className="done"
+        disabled={!hasShapes}
+        title="Terminar o desenho e dar altura (Enter)"
+        onClick={() => useStore.setState((s) => ({ sketchDone: s.sketchDone + 1 }))}
+      >
+        ✓ Dar altura
+      </button>
     </div>
   )
 }
