@@ -69,6 +69,35 @@ interface State extends World {
   setSaveNotice: (notice: SaveNotice | null) => void
 }
 
+// View settings (not part of the world): remembered per browser.
+const PREFS_KEY = 'ablab3d:view'
+interface Prefs {
+  viewMode: ViewMode
+  gridOn: boolean
+  gridStep: number
+}
+function readPrefs(): Prefs {
+  const d: Prefs = { viewMode: 'shaded', gridOn: true, gridStep: DEFAULT_GRID_STEP }
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as Partial<Prefs>
+    return {
+      viewMode: p.viewMode === 'edges' ? 'edges' : d.viewMode,
+      gridOn: typeof p.gridOn === 'boolean' ? p.gridOn : d.gridOn,
+      gridStep: typeof p.gridStep === 'number' && p.gridStep > 0 && p.gridStep <= 16 ? p.gridStep : d.gridStep,
+    }
+  } catch {
+    return d
+  }
+}
+function savePrefs(p: Prefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(p))
+  } catch {
+    /* no storage: just not remembered */
+  }
+}
+const prefsOf = (s: Prefs): Prefs => ({ viewMode: s.viewMode, gridOn: s.gridOn, gridStep: s.gridStep })
+
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 // Snapshots are cheap: updates are immutable, so we keep references.
@@ -92,9 +121,7 @@ export const useStore = create<State>((set, get) => ({
   selectedId: null,
   align: null,
   tool: 'select',
-  viewMode: 'shaded',
-  gridOn: true,
-  gridStep: DEFAULT_GRID_STEP,
+  ...readPrefs(),
   rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,
   past: [],
   future: [],
@@ -142,8 +169,14 @@ export const useStore = create<State>((set, get) => ({
   select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
   setAlign: (align) => set({ align }),
   setTool: (tool) => set({ tool, align: null }),
-  setViewMode: (viewMode) => set({ viewMode }),
-  setGrid: (on, step) => set((s) => ({ gridOn: on, gridStep: step ?? s.gridStep })),
+  setViewMode: (viewMode) => {
+    set({ viewMode })
+    savePrefs(prefsOf(get()))
+  },
+  setGrid: (on, step) => {
+    set((s) => ({ gridOn: on, gridStep: step ?? s.gridStep }))
+    savePrefs(prefsOf(get()))
+  },
 
   undo: () => {
     const s = get()
