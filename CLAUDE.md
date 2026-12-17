@@ -33,6 +33,12 @@ Regras obrigatórias:
    de 10 anos atrás?". Medir (FPS, draw calls via `renderer.info`) quando em
    dúvida.
 
+## Backlog
+
+O que fazer, em que ordem e as decisões tomadas ficam em `BACKLOG.md`. Olhe
+lá antes de começar algo e atualize ao terminar (item vai para "Feito" com o
+commit).
+
 ## Stack
 
 Vite + TypeScript + React + React Three Fiber + Zustand. As alças de
