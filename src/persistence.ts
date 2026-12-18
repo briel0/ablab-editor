@@ -335,7 +335,8 @@ function nameFromFile(fileName: string): string {
 
 export function importWorld(file: File) {
   const s = useStore.getState()
-  if (file.size > 80_000_000) // 50 paintings of pure noise return s.showToast(t('Esse arquivo é grande demais para ser um mundo do AbLab3D.'))
+  // 80 MB fits 50 paintings of pure noise.
+  if (file.size > 80_000_000) return s.showToast(t('Esse arquivo é grande demais para ser um mundo do AbLab3D.'))
   file
     .text()
     .then((text) => {

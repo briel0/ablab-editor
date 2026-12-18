@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { parseWorld } from '../src/persistence'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { importWorld, parseWorld } from '../src/persistence'
 import { useStore } from '../src/store'
 import type { Script } from '../src/blocks/ast'
 
@@ -24,6 +24,23 @@ describe('parseWorld', () => {
 
   it('refuses files from a newer version', () => {
     expect(parseWorld({ app: 'ablab', version: 99, savedAt: '', objects: [] })).toBeNull()
+  })
+})
+
+describe('importWorld (the Abrir button)', () => {
+  const file = (objects: unknown[]) =>
+    new File([JSON.stringify({ app: 'ablab', version: 3, savedAt: '', objects })], 'castelo.json')
+
+  it('opens a normal sized file', async () => {
+    importWorld(file([block('opened')]))
+    await vi.waitFor(() => expect(useStore.getState().order).toEqual(['opened']))
+    expect(useStore.getState().worldName).toBe('castelo')
+  })
+
+  it('refuses a huge file without reading it', () => {
+    const text = vi.fn()
+    importWorld({ name: 'x.json', size: 90_000_000, text } as unknown as File)
+    expect(text).not.toHaveBeenCalled()
   })
 })
 
