@@ -298,7 +298,8 @@ Desempenho (18/12/2026, depois da revisão do projeto):
 Blocos (18/12/2026):
 
 - **Temas dos blocos** `20e03a7`: alto contraste (◐) e gatinho ou cachorrinho nos
-  blocos de evento (🐾), com orelhas que mexem só com o mouse em cima. Fonte
+  blocos de evento (🐾), com orelhas que mexem só com o mouse em cima (cada
+  uma sozinha, a que está sob o mouse). Fonte
   dos blocos igual à do Scratch no Windows (Segoe UI).
 
 ---

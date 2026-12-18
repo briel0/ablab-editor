@@ -39,7 +39,7 @@
 .blk-arrow { font-size: 10pt; }
 .blk-field { cursor: text; }
 .blk.ghost { cursor: default; }
-/* Cat or dog on the hat blocks (PetFace.tsx). Moves only under the mouse. */
+/* Cat or dog on the hat blocks (PetFace.tsx). Moves only under the mouse: the eyes with the block, each ear by itself. */
 .pet { fill: rgb(0 0 0 / 0.6); pointer-events: none; }
 .pet-line { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 1.1; stroke-linecap: round; }
 .pet-line.soft { stroke: rgb(0 0 0 / 0.3); }
@@ -49,6 +49,7 @@
 .code.contrast .pet { fill: #000; }
 .code.contrast .pet-line { stroke: #000; }
 .code.contrast .pet-pink { fill: #e0486a; }
+.pet-hit { fill: transparent; pointer-events: all; }
 .pet-eye, .pet-ear { transform-box: fill-box; }
 .pet-eye { transform-origin: center; }
 .blk:hover .pet-eye { transform: scaleY(0.2); }
@@ -56,12 +57,12 @@
    off the head. Dog ears swing from the top. */
 .pet-dog .pet-ear.left { transform-origin: 100% 0; }
 .pet-dog .pet-ear.right { transform-origin: 0 0; }
-.blk:hover .pet-dog .pet-ear.left { animation: ear-left 0.4s ease-in-out 2; }
-.blk:hover .pet-dog .pet-ear.right { animation: ear-right 0.4s ease-in-out 2; }
-.blk:hover .pet-cat .left .pet-skin { animation: skin-left 0.4s ease-in-out 2; }
-.blk:hover .pet-cat .left .pet-inner { animation: inner-left 0.4s ease-in-out 2; }
-.blk:hover .pet-cat .right .pet-skin { animation: skin-right 0.4s ease-in-out 2; }
-.blk:hover .pet-cat .right .pet-inner { animation: inner-right 0.4s ease-in-out 2; }
+.pet-dog .pet-side:hover .pet-ear.left { animation: ear-left 0.4s ease-in-out 2; }
+.pet-dog .pet-side:hover .pet-ear.right { animation: ear-right 0.4s ease-in-out 2; }
+.pet-cat .pet-side:hover .left .pet-skin { animation: skin-left 0.4s ease-in-out 2; }
+.pet-cat .pet-side:hover .left .pet-inner { animation: inner-left 0.4s ease-in-out 2; }
+.pet-cat .pet-side:hover .right .pet-skin { animation: skin-right 0.4s ease-in-out 2; }
+.pet-cat .pet-side:hover .right .pet-inner { animation: inner-right 0.4s ease-in-out 2; }
 @keyframes skin-left { 50% { d: path('M13,-8.5 L10.5,-20.5 Q10.5,-24 14,-22.8 L31,-14.5'); } }
 @keyframes inner-left { 50% { d: path('M17,-13 L14,-19 L25,-15.5 Z'); } }
 @keyframes skin-right { 50% { d: path('M83,-8.5 L85.5,-20.5 Q85.5,-24 82,-22.8 L65,-14.5'); } }
