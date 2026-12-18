@@ -32,8 +32,9 @@ const EDGE = 36 // px from the code area's edge where dragging scrolls it
 const OX = 16
 const OY = 56
 const HOME = { x: 0, y: 0, zoom: 1 }
-const ZOOM_MIN = 1 / 1.728
-const ZOOM_MAX = 1.728
+// Scratch's limits: block scale from 0.25 to 4 (SCALE, the normal one, is 0.675).
+const ZOOM_MIN = 0.25 / SCALE
+const ZOOM_MAX = 4 / SCALE
 
 /** The view that shows the actor's blocks in the top-left corner: where the
  *  area opens and where "=" goes back to (the area has no edges to get lost in). */
