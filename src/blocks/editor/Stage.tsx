@@ -133,13 +133,27 @@ function keyName(e: KeyboardEvent): string | null {
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
 
+const SMALL_KEY = 'ablab:stage-small'
+function readSmall() {
+  try {
+    return localStorage.getItem(SMALL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function Stage() {
   const running = useStore((s) => s.running)
   const code = useStore((s) => s.mode === 'code')
   const [full, setFull] = useState(false)
-  // Scratch's two stage sizes; large is its default too.
-  const [small, setSmall] = useState(false)
+  // Scratch's two stage sizes; large is its default too. Kept across reloads.
+  const [small, setSmall] = useState(() => readSmall())
   useEffect(() => {
+    try {
+      localStorage.setItem(SMALL_KEY, small ? '1' : '')
+    } catch {
+      // Storage blocked: the choice lasts until the page closes.
+    }
     document.body.classList.toggle('stage-small', small)
     return () => document.body.classList.remove('stage-small')
   }, [small])
