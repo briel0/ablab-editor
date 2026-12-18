@@ -219,4 +219,6 @@ export const EN = {
   'Aumentar os blocos': 'Zoom in',
   'Diminuir os blocos': 'Zoom out',
   'Tamanho normal': 'Reset zoom',
+  'Palco pequeno': 'Small stage',
+  'Palco grande': 'Large stage',
 } as const

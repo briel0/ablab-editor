@@ -286,10 +286,14 @@ button.save-notice { cursor: pointer; box-shadow: 0 3px 0 #d99a20; }
 /* Programar tab: Scratch layout. The viewport (same element, never rebuilt)
    becomes the small stage at the top right; the block editor takes the rest. */
 .app.code {
-  grid-template-columns: 1fr 400px;
-  grid-template-rows: 76px 225px 1fr;
+  grid-template-columns: 1fr var(--stage-w);
+  grid-template-rows: 76px calc(var(--stage-w) * 0.75) 1fr;
   grid-template-areas: 'top top' 'code view' 'code actors';
+  /* Large stage: 4:3 like Scratch, but it never takes the code area's room
+     nor leaves the list of objects without any. */
+  --stage-w: min(480px, 36vw, 60vh);
 }
+body.stage-small .app.code { --stage-w: 280px; }
 .app.picking .viewport { outline: 4px solid #f2b33d; outline-offset: -4px; cursor: crosshair; }
 .code-loading { grid-area: code; background: #f9f9f9; }
 .mode-switch { display: flex; padding: 3px; gap: 2px; background: var(--papel-2); border: 2px solid var(--linha); border-radius: 14px; flex: none; }
@@ -301,6 +305,16 @@ button.save-notice { cursor: pointer; box-shadow: 0 3px 0 #d99a20; }
 .mode-switch button:hover:not(.on) { background: var(--papel); color: var(--tinta); }
 
 .stage-controls { position: absolute; top: 6px; left: 6px; display: flex; gap: 6px; z-index: 3; }
+/* Programar: run on the left, sizes on the right (the gap lets clicks through). */
+.app.code .stage-controls { right: 6px; pointer-events: none; }
+.stage-controls button { pointer-events: auto; }
+.stage-sizes { display: flex; margin-left: auto; }
+.stage-sizes button { color: var(--suave); border-radius: 0; }
+.stage-sizes button:first-child { border-radius: 10px 0 0 10px; }
+.stage-sizes button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.stage-sizes button.on { color: var(--destaque); background: #fff; }
+body.stage-full .stage-sizes { display: none; }
+body.stage-full .stage-controls .full { margin-left: auto; }
 .stage-controls button {
   display: grid; place-items: center; width: 36px; height: 34px; padding: 0;
   background: var(--papel); border: 2px solid var(--linha); border-radius: 10px;

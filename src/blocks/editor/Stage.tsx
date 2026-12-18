@@ -137,6 +137,12 @@ export default function Stage() {
   const running = useStore((s) => s.running)
   const code = useStore((s) => s.mode === 'code')
   const [full, setFull] = useState(false)
+  // Scratch's two stage sizes; large is its default too.
+  const [small, setSmall] = useState(false)
+  useEffect(() => {
+    document.body.classList.toggle('stage-small', small)
+    return () => document.body.classList.remove('stage-small')
+  }, [small])
 
   useEffect(() => {
     if (!code) setFull(false)
@@ -194,6 +200,18 @@ export default function Stage() {
           <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="#ec5959" stroke="#b84848" strokeWidth="1.5" />
         </svg>
       </button>
+      {code && (
+        <span className="stage-sizes">
+          {[true, false].map((s) => (
+            <button key={String(s)} className={small === s ? 'size on' : 'size'} title={s ? t('Palco pequeno') : t('Palco grande')} aria-label={s ? t('Palco pequeno') : t('Palco grande')} aria-pressed={small === s} onClick={() => setSmall(s)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <rect x={s ? 13 : 9} y="5" width={s ? 8 : 12} height={s ? 7 : 14} rx="1" fill="currentColor" />
+              </svg>
+            </button>
+          ))}
+        </span>
+      )}
       {code && (
         <button className="full" title={t('Tela cheia (Esc sai)')} aria-label={t('Tela cheia (Esc sai)')} onClick={() => setFull((f) => !f)}>
           ⛶
