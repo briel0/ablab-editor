@@ -184,20 +184,28 @@ export default function CodeEditor() {
   // + − = of the code area (the palette keeps its size, like Scratch).
   // The view (like Scratch): wheel and dragging the background move it,
   // Ctrl+wheel and + − zoom. The ref is what event handlers read.
-  const [view, setView] = useState(() => homeOf(actorId))
-  const viewRef = useRef(view)
-  const scale = SCALE * view.zoom
+  // Not React state: panning fires on every mouse move, and re-rendering up to
+  // 150 blocks each time is too slow on school PCs. paint() writes it to the DOM.
+  const viewRef = useRef(HOME)
+  const world = useRef<SVGGElement>(null)
+  const scaleNow = () => SCALE * viewRef.current.zoom
+  const paint = useCallback(() => {
+    const v = viewRef.current
+    world.current?.setAttribute('transform', `translate(${v.x},${v.y}) scale(${SCALE * v.zoom}) translate(${OX},${OY})`)
+    const style = ws.current!.style
+    style.backgroundPosition = `${v.x}px ${v.y}px`
+    style.backgroundSize = `${27 * v.zoom}px ${27 * v.zoom}px`
+  }, [])
   const look = useCallback((next: typeof HOME) => {
     viewRef.current = next
-    setView(next)
-  }, [])
+    paint()
+  }, [paint])
+  // Opening, or another actor: back to the start of the area (zoom stays).
+  useLayoutEffect(() => look(homeOf(actorId, viewRef.current.zoom)), [actorId, look])
   const pan = useCallback((dx: number, dy: number) => {
     const v = viewRef.current
     look({ ...v, x: v.x + dx, y: v.y + dy })
   }, [look])
-  useEffect(() => {
-    viewRef.current = view
-  }, [view])
   /** Zooms keeping the point (cx, cy) of the code area where it is. */
   const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
     const v = viewRef.current
@@ -261,8 +269,6 @@ export default function CodeEditor() {
   // Another actor: close its menus (done while rendering, React's pattern for resetting state).
   const [openFor, setOpenFor] = useState(actorId)
   if (openFor !== actorId) {
-    // Another actor's blocks: back to the start of the area (zoom stays).
-    setView((v) => homeOf(actorId, v.zoom))
     setOpenFor(actorId)
     setMenu(null)
     setEdit(null)
@@ -306,7 +312,8 @@ export default function CodeEditor() {
   const toUnits = (clientX: number, clientY: number) => {
     const r = ws.current!.getBoundingClientRect()
     const v = viewRef.current
-    return { x: (clientX - r.left - v.x) / scale - OX, y: (clientY - r.top - v.y) / scale - OY }
+    const k = scaleNow()
+    return { x: (clientX - r.left - v.x) / k - OX, y: (clientY - r.top - v.y) / k - OY }
   }
 
   const findTarget = (d: Drag, x: number, y: number): Target => {
@@ -366,7 +373,7 @@ export default function CodeEditor() {
 
     const place = () => {
       if (!d || !dragEl.current) return
-      dragEl.current.setAttribute('transform', `translate(${px},${py}) scale(${scale}) translate(${-d.dx},${-d.dy})`)
+      dragEl.current.setAttribute('transform', `translate(${px},${py}) scale(${scaleNow()}) translate(${-d.dx},${-d.dy})`)
       const r = ws.current!.getBoundingClientRect()
       const inside = px >= r.left
       const u = toUnits(px, py)
@@ -420,8 +427,8 @@ export default function CodeEditor() {
       const by = hit ? script.y + hit.box.y : u.y
       // A hexagon in a slot: grab point relative to the hexagon itself.
       const r = el.getBoundingClientRect()
-      const dx = info.cond ? (sx - r.left) / scale : u.x - bx
-      const dy = info.cond ? (sy - r.top) / scale : u.y - by
+      const dx = info.cond ? (sx - r.left) / scaleNow() : u.x - bx
+      const dy = info.cond ? (sy - r.top) / scaleNow() : u.y - by
       return startDrag(blocks, taken.scripts, true, dx, dy)
     }
 
@@ -659,7 +666,6 @@ export default function CodeEditor() {
       <div
         className="code-ws"
         ref={ws}
-        style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${27 * view.zoom}px ${27 * view.zoom}px` }}
         onPointerDown={onWsDown}
         onContextMenu={onContext}
         onPointerMove={(e) => {
@@ -687,7 +693,7 @@ export default function CodeEditor() {
           <div className="code-empty soft">{t('Arraste blocos da esquerda para cá.')}</div>
         )}
         <svg className="code-svg" width="100%" height="100%">
-          <g transform={`translate(${view.x},${view.y}) scale(${scale}) translate(${OX},${OY})`}>
+          <g ref={world}>
             {boxes.map((sb) => (
               <ScriptView key={sb.script.id} sb={sb} />
             ))}
