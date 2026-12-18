@@ -42,6 +42,10 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       Com 6×: inconclusivo, o PC estava carregado e o mesmo caso variou de
       59 a 173 ms, mesmo sem scripts. **Repetir com os outros programas
       fechados** antes de mexer nos tetos.
+      Repetido com menos programas abertos: 6× deu p95 ~210 ms sem script
+      nenhum, e a versão de antes dos blocos (`61116a1`) deu 175 ms. Ou seja,
+      o 6× pelo script não se compara com o 6× do DevTools (28,7 ms em
+      16/12). Medir os blocos no DevTools ou num PC da escola.
 
 1. **Tamanho do JS inicial** (357,4 KB > 350 KB, 17/12/2026): já estava em 352,5 KB antes
    da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle); o

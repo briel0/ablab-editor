@@ -73,6 +73,7 @@ try {
     await sleep(2000)
     console.log(`\n=== ${view === 'edges' ? 'Com arestas' : 'Normal'} ===`)
     console.log('-- parado (sem scripts), girando a câmera\n' + (await run('__m.spin()')))
+    if (!(await run("!!document.querySelector('.stage-controls')"))) continue
     await run(flag)
     await sleep(2000)
     console.log('-- 100 scripts rodando, câmera parada\n' + (await run('__m.still()')))
