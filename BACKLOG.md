@@ -231,6 +231,12 @@ Idiomas (17/12/2026):
   (trocar o idioma não renomeia "Árvore 2"); a busca das Formas só olha o
   idioma atual. Conferir o layout em inglês em 1366×768.
 
+Blocos (18/12/2026):
+
+- **Temas dos blocos** `20e03a7`: alto contraste (◐) e gatinho ou cachorrinho nos
+  blocos de evento (🐾), com orelhas que mexem só com o mouse em cima. Fonte
+  dos blocos igual à do Scratch no Windows (Segoe UI).
+
 ---
 
 ## Decisões (16/12/2026)
