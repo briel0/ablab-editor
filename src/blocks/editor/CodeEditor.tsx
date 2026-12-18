@@ -31,6 +31,18 @@ const EDGE = 36 // px from the code area's edge where dragging scrolls it
 /** Margin before script (0, 0), in block units: room for the title and a hat's bump. */
 const OX = 16
 const OY = 56
+const HOME = { x: 0, y: 0, zoom: 1 }
+const ZOOM_MIN = 1 / 1.728
+const ZOOM_MAX = 1.728
+
+/** The view that shows the actor's blocks in the top-left corner: where the
+ *  area opens and where "=" goes back to (the area has no edges to get lost in). */
+function homeOf(actorId: string | null, zoom = 1) {
+  const list = (actorId && useStore.getState().scripts[actorId]) || []
+  if (!list.length) return { ...HOME, zoom }
+  const k = SCALE * zoom
+  return { x: -Math.min(...list.map((s) => s.x)) * k, y: -Math.min(...list.map((s) => s.y)) * k, zoom }
+}
 
 // ---- undo per actor (kept while the page is open) ----
 const histories = new Map<string, { past: Script[][]; future: Script[][] }>()
@@ -122,8 +134,70 @@ export default function CodeEditor() {
   const [edit, setEdit] = useState<Edit | null>(null)
   const ws = useRef<HTMLDivElement>(null)
   // + − = of the code area (the palette keeps its size, like Scratch).
-  const [zoom, setZoom] = useState(1)
-  const scale = SCALE * zoom
+  // The view (like Scratch): wheel and dragging the background move it,
+  // Ctrl+wheel and + − zoom. The ref is what event handlers read.
+  const [view, setView] = useState(() => homeOf(actorId))
+  const viewRef = useRef(view)
+  const scale = SCALE * view.zoom
+  const look = useCallback((next: typeof HOME) => {
+    viewRef.current = next
+    setView(next)
+  }, [])
+  const pan = useCallback((dx: number, dy: number) => {
+    const v = viewRef.current
+    look({ ...v, x: v.x + dx, y: v.y + dy })
+  }, [look])
+  useEffect(() => {
+    viewRef.current = view
+  }, [view])
+  /** Zooms keeping the point (cx, cy) of the code area where it is. */
+  const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
+    const v = viewRef.current
+    const zoom = Math.min(Math.max(v.zoom * factor, ZOOM_MIN), ZOOM_MAX)
+    const r = ws.current!.getBoundingClientRect()
+    const px = cx ?? r.width / 2
+    const py = cy ?? r.height / 2
+    const k = zoom / v.zoom
+    look({ zoom, x: px - (px - v.x) * k, y: py - (py - v.y) * k })
+  }, [look])
+  // Menus and the open field would stay behind when the blocks move.
+  const closePopups = () => {
+    setMenu(null)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  }
+  useEffect(() => {
+    const el = ws.current!
+    // Not passive: Ctrl+wheel must not zoom the whole page.
+    const wheel = (e: WheelEvent) => {
+      if ((e.target as Element).closest('.block-menu')) return
+      e.preventDefault()
+      closePopups()
+      const r = el.getBoundingClientRect()
+      if (e.ctrlKey || e.metaKey) zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top)
+      else if (e.shiftKey) pan(-(e.deltaY || e.deltaX), 0)
+      else pan(-e.deltaX, -e.deltaY)
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [pan, zoomAt])
+  /** Dragging the empty background (or anywhere with the middle button). */
+  const startPan = (e: React.PointerEvent) => {
+    e.preventDefault()
+    closePopups()
+    let x = e.clientX
+    let y = e.clientY
+    const move = (ev: PointerEvent) => {
+      pan(ev.clientX - x, ev.clientY - y)
+      x = ev.clientX
+      y = ev.clientY
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
   useEffect(() => () => useStore.getState().setHover(null), [actorId])
   const dragEl = useRef<SVGGElement>(null)
   const flyout = useRef<HTMLDivElement>(null)
@@ -139,6 +213,8 @@ export default function CodeEditor() {
   // Another actor: close its menus (done while rendering, React's pattern for resetting state).
   const [openFor, setOpenFor] = useState(actorId)
   if (openFor !== actorId) {
+    // Another actor's blocks: back to the start of the area (zoom stays).
+    setView((v) => homeOf(actorId, v.zoom))
     setOpenFor(actorId)
     setMenu(null)
     setEdit(null)
@@ -177,23 +253,12 @@ export default function CodeEditor() {
     return m
   }, [boxes])
 
-  // Size of the code area: everything, plus a screen of room to drop further.
-  const extent = useMemo(() => {
-    let w = 0
-    let h = 0
-    for (const sb of boxes) {
-      w = Math.max(w, (OX + sb.script.x + sb.w) * scale)
-      h = Math.max(h, (OY + sb.script.y + sb.h) * scale)
-    }
-    return { w: w + 600, h: h + 500 }
-  }, [boxes, scale])
-
   // ---- dragging ----
 
   const toUnits = (clientX: number, clientY: number) => {
-    const el = ws.current!
-    const r = el.getBoundingClientRect()
-    return { x: (clientX - r.left + el.scrollLeft) / scale - OX, y: (clientY - r.top + el.scrollTop) / scale - OY }
+    const r = ws.current!.getBoundingClientRect()
+    const v = viewRef.current
+    return { x: (clientX - r.left - v.x) / scale - OX, y: (clientY - r.top - v.y) / scale - OY }
   }
 
   const findTarget = (d: Drag, x: number, y: number): Target => {
@@ -267,8 +332,7 @@ export default function CodeEditor() {
     const scroll = () => {
       raf = 0
       if (!d) return
-      const el = ws.current!
-      const r = el.getBoundingClientRect()
+      const r = ws.current!.getBoundingClientRect()
       let vx = 0
       let vy = 0
       if (px > r.right - EDGE) vx = 12
@@ -276,8 +340,7 @@ export default function CodeEditor() {
       if (py > r.bottom - EDGE) vy = 12
       else if (py < r.top + EDGE && py > r.top - 40) vy = -12
       if ((vx || vy) && px > r.left) {
-        el.scrollLeft += vx
-        el.scrollTop += vy
+        pan(-vx, -vy)
         place()
         raf = requestAnimationFrame(scroll)
       }
@@ -344,8 +407,8 @@ export default function CodeEditor() {
         return
       }
       const u = toUnits(ev.clientX, ev.clientY)
-      const x = Math.max(0, u.x - d.dx)
-      const y = Math.max(d.blocks[0] && opSpec(d.blocks[0].op).shape === 'hat' ? 20 : 0, u.y - d.dy)
+      const x = u.x - d.dx
+      const y = u.y - d.dy
       const tg = findTarget(d, u.x - d.dx, u.y - d.dy)
       let next: Script[]
       if (!tg) next = addScript(d.rest, x, y, d.blocks)
@@ -387,8 +450,8 @@ export default function CodeEditor() {
     const cont = ws.current!
     const cr = cont.getBoundingClientRect()
     const r = el.getBoundingClientRect()
-    const x = r.left - cr.left + cont.scrollLeft
-    const y = r.top - cr.top + cont.scrollTop
+    const x = r.left - cr.left
+    const y = r.top - cr.top
     const set = (v: number | string) => commit(id, setArg(useStore.getState().scripts[id] ?? EMPTY, block.id, arg, v))
     const below = { x, y: y + r.height + 4 }
     if (kind === 'num' || kind === 'text') {
@@ -465,8 +528,9 @@ export default function CodeEditor() {
     if (!id) return
     const cont = ws.current!
     const cr = cont.getBoundingClientRect()
-    const x = e.clientX - cr.left + cont.scrollLeft
-    const y = e.clientY - cr.top + cont.scrollTop
+    const x = e.clientX - cr.left
+    const y = e.clientY - cr.top
+    const at = toUnits(e.clientX, e.clientY)
     const el = (e.target as Element).closest('[data-block]')
     const hit = el && byId.get(el.getAttribute('data-block')!)
     const scripts = () => useStore.getState().scripts[id] ?? EMPTY
@@ -482,7 +546,7 @@ export default function CodeEditor() {
               const list = hit.cond ? [hit.box.block] : (getList(cur, loc.list) ?? []).slice(loc.i)
               const copy = freshCopy(list)
               if (countBlocks(cur) + blockCount(copy) > BLOCKS_PER_ACTOR_MAX) return useStore.getState().showToast(t('Este objeto já tem {n} blocos! Apague alguns para colocar mais.', { n: BLOCKS_PER_ACTOR_MAX }))
-              commit(id, addScript(cur, x / scale - OX + 20, y / scale - OY + 20, copy))
+              commit(id, addScript(cur, at.x + 20, at.y + 20, copy))
             },
           },
           {
@@ -498,15 +562,19 @@ export default function CodeEditor() {
       items: [
         { label: t('Desfazer'), on: () => step(id, true), disabled: !st.codeCanUndo },
         { label: t('Refazer'), on: () => step(id, false), disabled: !st.codeCanRedo },
-        { label: t('Organizar blocos'), on: () => commit(id, cleanUp(scripts())), disabled: !scripts().length },
+        { label: t('Organizar blocos'), on: () => { commit(id, cleanUp(scripts())); look(homeOf(id, viewRef.current.zoom)) }, disabled: !scripts().length },
       ],
     })
   }
 
   const onWsDown = (e: React.PointerEvent) => {
-    const el = (e.target as Element).closest('[data-block]')
+    const target = e.target as Element
+    if (target.closest('.block-menu, .field-input')) return
+    if (e.button === 1) return startPan(e)
+    const el = target.closest('[data-block]')
     if (!el) {
       setMenu(null)
+      if (e.button === 0) startPan(e)
       return
     }
     const hit = byId.get(el.getAttribute('data-block')!)
@@ -522,13 +590,14 @@ export default function CodeEditor() {
     <section className="code" onContextMenu={(e) => e.preventDefault()}>
       <Palette actor={actor} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
       <div className="code-zoom">
-        <button title={t('Aumentar os blocos')} aria-label={t('Aumentar os blocos')} onClick={() => setZoom((z) => Math.min(z * 1.2, 1.728))}>+</button>
-        <button title={t('Diminuir os blocos')} aria-label={t('Diminuir os blocos')} onClick={() => setZoom((z) => Math.max(z / 1.2, 1 / 1.728))}>−</button>
-        <button title={t('Tamanho normal')} aria-label={t('Tamanho normal')} onClick={() => setZoom(1)}>=</button>
+        <button title={t('Aumentar os blocos')} aria-label={t('Aumentar os blocos')} onClick={() => zoomAt(1.2)}>+</button>
+        <button title={t('Diminuir os blocos')} aria-label={t('Diminuir os blocos')} onClick={() => zoomAt(1 / 1.2)}>−</button>
+        <button title={t('Tamanho normal')} aria-label={t('Tamanho normal')} onClick={() => look(homeOf(actorId))}>=</button>
       </div>
       <div
         className="code-ws"
         ref={ws}
+        style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${27 * view.zoom}px ${27 * view.zoom}px` }}
         onPointerDown={onWsDown}
         onContextMenu={onContext}
         onPointerMove={(e) => {
@@ -555,8 +624,8 @@ export default function CodeEditor() {
         {actor && !saved.length && !drag && (
           <div className="code-empty soft">{t('Arraste blocos da esquerda para cá.')}</div>
         )}
-        <svg className="code-svg" width={extent.w} height={extent.h}>
-          <g transform={`scale(${scale}) translate(${OX},${OY})`}>
+        <svg className="code-svg" width="100%" height="100%">
+          <g transform={`translate(${view.x},${view.y}) scale(${scale}) translate(${OX},${OY})`}>
             {boxes.map((sb) => (
               <ScriptView key={sb.script.id} sb={sb} />
             ))}
