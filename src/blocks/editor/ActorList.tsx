@@ -36,7 +36,7 @@ export default function ActorList() {
             <button key={id} className={id === selectedId ? 'actor on' : 'actor'} onClick={() => open(id)} title={o.name}>
               {thumb ? <img src={thumb} alt="" width={48} height={48} /> : <span className="actor-color" style={{ background: o.color }} />}
               <span className="actor-name">{o.name}</span>
-              <span className="actor-count">{t('{n} blocos', { n: countBlocks(scripts[id]) })}</span>
+              <span className="actor-count">{t(countBlocks(scripts[id]) === 1 ? '{n} bloco' : '{n} blocos', { n: countBlocks(scripts[id]) })}</span>
             </button>
           )
         })}

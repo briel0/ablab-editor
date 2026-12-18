@@ -209,6 +209,7 @@ export const EN = {
   'Arraste blocos da esquerda para cá.': 'Drag blocks from the left to here.',
   'Objetos com blocos': 'Objects with blocks',
   'Nenhum ainda. Clique num objeto no mundo e arraste blocos para ele.': 'None yet. Click an object in the world and drag blocks to it.',
+  '{n} bloco': '{n} block',
   '{n} blocos': '{n} blocks',
   'Rodar os blocos': 'Run the blocks',
   Parar: 'Stop',
