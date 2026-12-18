@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './config'
 import { track } from './analytics'
 import { t } from './i18n'
+import { cloneScripts } from './blocks/ast'
+import type { Script } from './blocks/ast'
 
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
@@ -42,6 +44,17 @@ interface World {
   order: string[]
 }
 
+/** Scripts of each actor, by object id. */
+export type ScriptMap = Record<string, Script[]>
+
+/**
+ * An undo step of the world. Scripts are NOT in it: the world's Ctrl+Z never
+ * touches blocks (the Programar tab has its own undo per actor). Deleting an
+ * object keeps its scripts here, so undoing the delete brings them back.
+ * Only replacing the whole world (open a file, new world) carries the scripts.
+ */
+type HistoryEntry = World & { scripts?: ScriptMap }
+
 const HISTORY_LIMIT = 100
 export const WORLD_NAME_MAX = 40
 
@@ -70,15 +83,17 @@ interface State extends World {
   gridOn: boolean
   gridStep: number
   rotateStepDeg: number
-  past: World[]
-  future: World[]
+  past: HistoryEntry[]
+  future: HistoryEntry[]
+  scripts: ScriptMap
   toast: string | null
   /** Lasting warning about saving (not saving, or an old world was kept aside). */
   saveNotice: SaveNotice | null
   /** Name the kid gave the world ('' = none); used as the file name. Not undoable. */
   worldName: string
 
-  add: (obj: Omit<SceneObject, 'id'>) => string | null
+  /** `scripts` (duplicating, pasting) are copied with fresh ids. */
+  add: (obj: Omit<SceneObject, 'id'>, scripts?: readonly Script[]) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
   remove: (id: string) => void
   select: (id: string | null) => void
@@ -91,9 +106,11 @@ interface State extends World {
   setGrid: (on: boolean, step?: number) => void
   undo: () => void
   redo: () => void
-  loadWorld: (world: World) => void
-  /** Like loadWorld, but undoable (Ctrl+Z brings the old world back). */
-  replaceWorld: (world: World) => void
+  /** Changes an actor's scripts (not a world undo step). */
+  setScripts: (id: string, scripts: Script[]) => void
+  loadWorld: (world: World, scripts?: ScriptMap) => void
+  /** Like loadWorld, but undoable (Ctrl+Z brings the old world back, with its scripts). */
+  replaceWorld: (world: World, scripts?: ScriptMap) => void
   showToast: (msg: string | null) => void
   setSaveNotice: (notice: SaveNotice | null) => void
   setWorldName: (name: string) => void
@@ -131,10 +148,18 @@ const prefsOf = (s: Prefs): Prefs => ({ viewMode: s.viewMode, gridOn: s.gridOn, 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 // Snapshots are cheap: updates are immutable, so we keep references.
-function snapshot(s: State): Pick<State, 'past' | 'future'> {
-  const past = [...s.past, { objects: s.objects, order: s.order }]
+function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'> {
+  const entry: HistoryEntry = { objects: s.objects, order: s.order }
+  if (withScripts) entry.scripts = s.scripts
+  const past = [...s.past, entry]
   if (past.length > HISTORY_LIMIT) past.shift()
   return { past, future: [] }
+}
+
+// The step undo/redo puts on the other stack: with the scripts only when the
+// step it applies swaps them (a whole-world replace).
+function current(s: State, withScripts: boolean): HistoryEntry {
+  return withScripts ? { objects: s.objects, order: s.order, scripts: s.scripts } : { objects: s.objects, order: s.order }
 }
 
 // After undo/redo: keep the selection (and align mode) only if still there.
@@ -162,11 +187,12 @@ export const useStore = create<State>((set, get) => ({
   rotateStepDeg: DEFAULT_ROTATE_STEP_DEG,
   past: [],
   future: [],
+  scripts: {},
   toast: null,
   saveNotice: null,
   worldName: '',
 
-  add: (obj) => {
+  add: (obj, scripts) => {
     const s = get()
     if (s.order.length >= MAX_OBJECTS) {
       s.showToast(t('Seu mundo já tem {n} objetos! Apague alguns para colocar mais.', { n: MAX_OBJECTS }))
@@ -178,6 +204,7 @@ export const useStore = create<State>((set, get) => ({
       objects: { ...s.objects, [id]: { ...obj, id } },
       order: [...s.order, id],
       selectedId: id,
+      ...(scripts?.length ? { scripts: { ...s.scripts, [id]: cloneScripts(scripts) } } : {}),
     })
     track('object_added', { kind: obj.kind })
     return id
@@ -226,7 +253,7 @@ export const useStore = create<State>((set, get) => ({
     if (!prev) return
     set({
       past: s.past.slice(0, -1),
-      future: [{ objects: s.objects, order: s.order }, ...s.future],
+      future: [current(s, !!prev.scripts), ...s.future],
       ...prev,
       ...keepSelection(s, prev),
     })
@@ -237,15 +264,25 @@ export const useStore = create<State>((set, get) => ({
     const next = s.future[0]
     if (!next) return
     set({
-      past: [...s.past, { objects: s.objects, order: s.order }],
+      past: [...s.past, current(s, !!next.scripts)],
       future: s.future.slice(1),
       ...next,
       ...keepSelection(s, next),
     })
   },
 
-  loadWorld: (world) => set({ ...world, past: [], future: [], selectedId: null, align: null }),
-  replaceWorld: (world) => set((s) => ({ ...snapshot(s), ...world, selectedId: null, align: null })),
+  setScripts: (id, scripts) =>
+    set((s) => {
+      if (!s.objects[id]) return {}
+      const next = { ...s.scripts }
+      if (scripts.length) next[id] = scripts
+      else delete next[id]
+      return { scripts: next }
+    }),
+
+  loadWorld: (world, scripts = {}) => set({ ...world, scripts, past: [], future: [], selectedId: null, align: null }),
+  replaceWorld: (world, scripts = {}) =>
+    set((s) => ({ ...snapshot(s, true), ...world, scripts, selectedId: null, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
   setSaveNotice: (saveNotice) => set({ saveNotice }),

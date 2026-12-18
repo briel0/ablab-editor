@@ -1,6 +1,7 @@
 import { Vector2, Vector3 } from 'three'
 import { useStore } from './store'
 import type { PartShape, SceneObject, Vec3 } from './store'
+import type { Script } from './blocks/ast'
 import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
 import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
@@ -61,11 +62,13 @@ export function duplicateSelected() {
   if (!obj || !root) return
   const size = boundsOf(root).getSize(half)
   const { id: _id, ...rest } = obj
-  s.add({ ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false })
+  // The copy takes the blocks along (like Scratch); "este objeto" becomes the copy.
+  s.add({ ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false }, s.scripts[obj.id])
 }
 
 // Ctrl+C / Ctrl+V: an in-memory copy (one world per tab, no system clipboard).
 let copied: Omit<SceneObject, 'id'> | null = null
+let copiedScripts: Script[] | undefined
 
 export function copySelected(): boolean {
   const s = useStore.getState()
@@ -73,6 +76,7 @@ export function copySelected(): boolean {
   if (!obj) return false
   const { id: _id, ...rest } = obj
   copied = { ...rest, anchored: false }
+  copiedScripts = s.scripts[obj.id]
   return true
 }
 
@@ -84,7 +88,7 @@ export function cutSelected() {
 export function paste() {
   const s = useStore.getState()
   if (!copied) return s.showToast(t('Primeiro clique num objeto e aperte Ctrl+C para copiar.'))
-  s.add({ ...copied })
+  s.add({ ...copied }, copiedScripts)
 }
 
 export function deleteSelected() {

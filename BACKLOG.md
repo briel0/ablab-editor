@@ -11,6 +11,24 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 ## Agora
 
+0. **Programação em blocos estilo Scratch** (pedido do professor, 18/12/2026).
+   As decisões estão no CLAUDE.md, seção "Programação em blocos". Etapas,
+   cada uma testada e mostrada antes da próxima:
+   1. Base: `scripts` no formato salvo (versão 2), cópias levam os blocos,
+      desfazer do mundo separado dos blocos, testes (Vitest).
+   2. Aba Programar + editor de blocos (ainda sem executar). **É o ponto de
+      decisão**: se arrastar o meio de uma pilha, soltar entre blocos, soltar
+      dentro de um "C" (inclusive aninhado), encaixar o hexágono, mostrar a
+      prévia do encaixe, rolar na borda e apagar soltando na paleta não
+      ficarem sólidos no teste, trocar o editor pelo Blockly.
+   3. Execução: ▶ ■ com foto do mundo, 30 passos/s com fatia de tempo,
+      Eventos, Controle, Movimento, "tecla pressionada?", teclado dos scripts,
+      frente de cada modelo no catálogo + seta no chão.
+   4. Aparência + câmera: balões, cor da paleta (tingir modelos), tamanho,
+      mostrar/esconder (sem refazer o lote de arestas), câmera segue, ⛶.
+   5. Medição: mundo de estresse com 100 atores "sempre gire 5", CPU 6×.
+      Ajustar os tetos ou desligar as arestas durante a execução.
+
 1. **Tamanho do JS inicial** (357,4 KB > 350 KB, 17/12/2026): já estava em 352,5 KB antes
    da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle); o
    Desenhar virou carregamento sob demanda (-1 KB). Investigar o que pesa

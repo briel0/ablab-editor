@@ -90,6 +90,8 @@ Vite + TypeScript + React + React Three Fiber + Zustand. As alças de
 mover/girar/escalar são nossas (`src/scene/Handles.tsx`), estilo Studio: por
 fora do objeto, tamanho constante na tela, picking em espaço de tela.
 Persistência: IndexedDB (`idb-keyval`) com autosave + exportar/importar `.json`.
+Testes: `npm test` (Vitest, em `tests/`), para a lógica que roda sem
+navegador (formato salvo, execução dos blocos).
 Hospedagem: Vercel (site estático) + Vercel Web Analytics (só tráfego, sem
 cookies). Eventos de uso passam por `track()` em `src/analytics.ts`, hoje um
 no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
@@ -123,7 +125,54 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
   ≤ 15° (lisas no "Com arestas", que marca a partir de 30°).
 
 **Fora da v1:** seleção múltipla/agrupar, Explorer, vários
-mundos, modo Play, comportamentos/scripts.
+mundos.
+
+## Programação em blocos (decidido em 18/12/2026)
+
+Cada objeto pode virar um **ator** com scripts em blocos, o mais perto
+possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
+`BACKLOG.md`.
+
+- **Aba "Programar"** (o botão do topo alterna com "Construir"): layout do
+  Scratch, com paleta, área de scripts, a vista 3D pequena no lugar do palco,
+  ▶ ■ e o botão ⛶ (tela cheia). O ator é o objeto selecionado (clique na vista);
+  embaixo da vista fica a lista **só dos objetos que têm blocos**. Não há
+  scripts do Palco.
+- **▶ tira uma foto do estado dos objetos e ■ volta para ela** (estilo
+  Roblox). Durante a execução o mundo fica travado (alças, colocar, apagar),
+  mas **os blocos continuam editáveis**, e o ■ não desfaz os blocos.
+- **Blocos da 1ª versão**: Eventos, Movimento, Aparência, Controle (sem clones)
+  e "tecla pressionada?". Ficam para depois: colisão ("tocando em"),
+  variáveis, operadores, clones, som e Meus blocos.
+- **Sem física.** "Travar" vale só no editor: os scripts movem qualquer objeto.
+- **Movimento**: 1 passo = 1 unidade. Só o giro em torno do eixo vertical. A
+  "frente" de cada modelo vem do catálogo, e uma seta no chão mostra a frente
+  do ator na aba Programar.
+- **Execução**: 30 passos por segundo fixos (como o Scratch). A tela só é
+  redesenhada nos passos em que algo mudou. Os scripts rodam no máximo
+  `TICK_WORK_MS` por passo, e o que sobrar continua no passo seguinte (o PC
+  fraco fica mais lento, mas não trava). A execução mexe direto nos
+  `Object3D` e nunca grava no store (regra 6), nem no desfazer, nem no autosave.
+- **Durante a execução, o teclado é todo dos scripts.** A câmera fica só no
+  mouse. Blocos "câmera segue [objeto]" / "câmera solta". O ■ devolve a câmera.
+- **Aparência**: as cores vêm só da paleta (os modelos ficam tingidos, com o
+  material em cache por modelo+cor). Não há "efeito cor".
+- **Outro objeto** num bloco: "este objeto" (`self`), os já usados e
+  "🎯 escolher no mundo". A referência é pelo id. Se o objeto for apagado, o
+  bloco fica vermelho e não faz nada.
+- **Desfazer**: na aba Programar, uma pilha por ator (`BLOCK_HISTORY_LIMIT`).
+  O Ctrl+Z do mundo nunca mexe nos blocos. Apagar um objeto e desfazer
+  devolve os blocos junto, e abrir um mundo novo e desfazer também.
+- **Ctrl+D e Ctrl+C/V copiam os blocos.** "Este objeto" passa a ser a cópia.
+- **Tetos** (`src/config.ts`): `BLOCKS_PER_ACTOR_MAX`, `MAX_THREADS`,
+  `TICK_WORK_MS`. Se as arestas pesarem durante a execução, desligá-las
+  enquanto o ▶ roda.
+- **Editor de blocos feito por nós** (HTML/SVG), carregado só quando a
+  criança abre a aba Programar. O formato salvo (`src/blocks/ast.ts`) não
+  depende do editor. Se arrastar e encaixar não ficarem bons, o plano B é
+  trocar só o editor pelo Blockly.
+- **Formato**: no arquivo, cada objeto leva `scripts` (versão 2). Na memória,
+  os scripts ficam em `scripts` no store, por id do objeto.
 
 **Fase 2:** aba "buscar mais" no Poly Pizza via proxy serverless no Vercel
 (chave da API nunca exposta no cliente; respeitar atribuição CC-BY).
