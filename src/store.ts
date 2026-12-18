@@ -69,6 +69,9 @@ export type Mode = 'build' | 'code'
 
 interface State extends World {
   mode: Mode
+  /** ▶ was pressed: the blocks are running (the world is moved outside the store). */
+  running: boolean
+  setRunning: (on: boolean) => void
   /** "🎯 escolher no mundo": the next click on an object goes here instead of selecting. */
   picking: ((id: string) => void) | null
   /** The block editor has something to undo / redo for the open actor. */
@@ -185,6 +188,8 @@ export const useStore = create<State>((set, get) => ({
   objects: {},
   order: [],
   mode: 'build',
+  running: false,
+  setRunning: (running) => set({ running }),
   picking: null,
   codeCanUndo: false,
   codeCanRedo: false,

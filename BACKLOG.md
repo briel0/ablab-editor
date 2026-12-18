@@ -29,6 +29,8 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
    3. Execução: ▶ ■ com foto do mundo, 30 passos/s com fatia de tempo,
       Eventos, Controle, Movimento, "tecla pressionada?", teclado dos scripts,
       frente de cada modelo no catálogo + seta no chão.
+      Feito em 18/12/2026 (`src/blocks/run.ts`, testado no navegador com
+      tecla, giro, clique, ■). Falta testar com as crianças.
    4. Aparência + câmera: balões, cor da paleta (tingir modelos), tamanho,
       mostrar/esconder (sem refazer o lote de arestas), câmera segue, ⛶.
    5. Medição: mundo de estresse com 100 atores "sempre gire 5", CPU 6×.

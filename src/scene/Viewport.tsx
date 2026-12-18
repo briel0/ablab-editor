@@ -21,6 +21,15 @@ function SketchToolLoader() {
     </Suspense>
   ) : null
 }
+const FrontArrow = lazy(() => import('../blocks/editor/FrontArrow'))
+function FrontArrowLoader() {
+  const on = useStore((s) => s.mode === 'code')
+  return on ? (
+    <Suspense fallback={null}>
+      <FrontArrow />
+    </Suspense>
+  ) : null
+}
 import { setHintElement } from './hint'
 import { SketchBar } from '../ui/Panels'
 import { AlignTool } from './AlignTool'
@@ -110,6 +119,7 @@ export function Viewport() {
         <Selection />
         <SketchToolLoader />
         <AlignTool />
+        <FrontArrowLoader />
         <StudioCamera />
         {PerfProbe && (
           <Suspense fallback={null}>

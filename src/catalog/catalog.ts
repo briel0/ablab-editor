@@ -9,6 +9,8 @@ export interface CatalogModel {
   category: string
   url: string
   thumb: string
+  /** Degrees, see front.ts. */
+  front?: number
   /** Pack scale applied to the raw model. */
   scale: number
   /** Size in world units after `scale`. */

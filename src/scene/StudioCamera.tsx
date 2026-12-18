@@ -1,3 +1,4 @@
+import { useStore } from '../store'
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Spherical, Vector2, Vector3 } from 'three'
@@ -57,7 +58,8 @@ export function StudioCamera() {
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
+      // While blocks run, the keyboard belongs to them (the mouse still moves the camera).
+      if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey || useStore.getState().running) return
       const k = e.key.toLowerCase()
       if (k === 'f') return focusSelected()
       if (k === 'h') return resetView()

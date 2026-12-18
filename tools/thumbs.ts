@@ -54,6 +54,7 @@ for (const m of selection.models) {
     category: m.category,
     url,
     thumb: `/thumbs/${m.id}.png`,
+    front: m.front,
     scale,
     // size in world units after the model (or pack) scale, rounded
     size: [size.x, size.y, size.z].map((v) => Math.round(v * scale * 100) / 100),

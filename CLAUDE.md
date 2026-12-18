@@ -146,8 +146,9 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
   variáveis, operadores, clones, som e Meus blocos.
 - **Sem física.** "Travar" vale só no editor: os scripts movem qualquer objeto.
 - **Movimento**: 1 passo = 1 unidade. Só o giro em torno do eixo vertical. A
-  "frente" de cada modelo vem do catálogo, e uma seta no chão mostra a frente
-  do ator na aba Programar.
+  "frente" é +Z (o lado que a câmera inicial vê); modelo que olha pra outro
+  lado ganha `front` (graus) em `catalog/selection.json` (hoje nenhum precisa).
+  Uma seta no chão mostra a frente do ator na aba Programar.
 - **Execução**: 30 passos por segundo fixos (como o Scratch). A tela só é
   redesenhada nos passos em que algo mudou. Os scripts rodam no máximo
   `TICK_WORK_MS` por passo, e o que sobrar continua no passo seguinte (o PC

@@ -1,0 +1,147 @@
+import { useEffect } from 'react'
+import { useStore } from '../../store'
+import type { ScriptMap } from '../../store'
+import { MAX_THREADS, TICK_WORK_MS, TICKS_PER_SECOND } from '../../config'
+import { registry, sceneApi } from '../../scene/sceneApi'
+import { frontOf } from '../../catalog/front'
+import { t } from '../../i18n'
+import { createRunner } from '../run'
+import type { Host, Runner } from '../run'
+
+// ▶ ■ over the small stage. Running moves the Object3Ds directly and never
+// writes to the store (so no undo step, no autosave): ■ just puts every object
+// back to what the store says.
+
+const DEG = Math.PI / 180
+const held = new Set<string>()
+let runner: Runner | null = null
+let timer: ReturnType<typeof setInterval> | undefined
+let dirty = false
+
+const EMPTY: ScriptMap[string] = []
+
+const host: Host = {
+  scripts: (id) => useStore.getState().scripts[id] ?? EMPTY,
+  actors: () => {
+    const s = useStore.getState()
+    return s.order.filter((id) => s.scripts[id]?.length)
+  },
+  pose: (id) => {
+    const g = registry.get(id)
+    if (!g) return null
+    return { x: g.position.x, y: g.position.y, z: g.position.z, dir: -g.rotation.y / DEG - frontOf(useStore.getState().objects[id]) }
+  },
+  setPose: (id, p) => {
+    const g = registry.get(id)
+    if (!g) return
+    if (p.x !== undefined) g.position.x = p.x
+    if (p.y !== undefined) g.position.y = p.y
+    if (p.z !== undefined) g.position.z = p.z
+    if (p.dir !== undefined) g.rotation.y = -(p.dir + frontOf(useStore.getState().objects[id])) * DEG
+    dirty = true
+  },
+  keyDown: (k) => (k === 'any' ? held.size > 0 : held.has(k)),
+  now: () => performance.now(),
+  full: () => useStore.getState().showToast(t('Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.')),
+}
+
+function restore() {
+  const s = useStore.getState()
+  for (const id of s.order) {
+    const g = registry.get(id)
+    const o = s.objects[id]
+    if (!g || !o) continue
+    g.position.fromArray(o.position)
+    g.rotation.set(o.rotation[0], o.rotation[1], o.rotation[2], 'YXZ')
+    g.scale.fromArray(o.scale)
+  }
+  sceneApi.invalidate()
+}
+
+function tick() {
+  runner?.step()
+  if (dirty) sceneApi.invalidate()
+  dirty = false
+}
+
+function go() {
+  if (runner) restore() // ▶ again: from the start, like a fresh run
+  runner?.stopAll()
+  runner = createRunner(host, { maxThreads: MAX_THREADS, workMs: TICK_WORK_MS })
+  sceneApi.stageClick = (id) => void runner?.click(id)
+  clearInterval(timer)
+  timer = setInterval(tick, 1000 / TICKS_PER_SECOND)
+  useStore.getState().setRunning(true)
+  ;(document.activeElement as HTMLElement | null)?.blur() // space must not press ▶ again
+  runner.flag()
+}
+
+function stop() {
+  if (!runner) return
+  clearInterval(timer)
+  runner.stopAll()
+  runner = null
+  sceneApi.stageClick = null
+  held.clear()
+  useStore.getState().setRunning(false)
+  restore()
+}
+
+/** KeyboardEvent.key -> the names blocks use. */
+function keyName(e: KeyboardEvent): string | null {
+  if (e.key === ' ') return 'space'
+  if (e.key.startsWith('Arrow')) return e.key.slice(5).toLowerCase()
+  const k = e.key.toLowerCase()
+  return /^[a-z0-9]$/.test(k) ? k : null
+}
+
+const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
+
+export default function Stage() {
+  const running = useStore((s) => s.running)
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const k = keyName(e)
+      if (!k || !runner || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
+      e.preventDefault()
+      held.add(k)
+      runner.key(k)
+    }
+    const up = (e: KeyboardEvent) => {
+      const k = keyName(e)
+      if (k) held.delete(k)
+    }
+    const blur = () => held.clear()
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    // "Novo" or "Abrir" while running: the world changed, stop.
+    const unsubscribe = useStore.subscribe((s, prev) => {
+      if (s.objects !== prev.objects) stop()
+    })
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+      unsubscribe()
+      stop()
+    }
+  }, [])
+
+  return (
+    <div className="stage-controls">
+      <button className={running ? 'flag on' : 'flag'} title={t('Rodar os blocos')} aria-label={t('Rodar os blocos')} onClick={go}>
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M4 2 V23" stroke="#45993d" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M5 3 c5 -3 9 3 15 0 v11 c-6 3 -10 -3 -15 0 z" fill="#4cbf56" stroke="#45993d" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <button className="halt" disabled={!running} title={t('Parar')} aria-label={t('Parar')} onClick={stop}>
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="#ec5959" stroke="#b84848" strokeWidth="1.5" />
+        </svg>
+      </button>
+    </div>
+  )
+}

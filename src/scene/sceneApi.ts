@@ -8,6 +8,8 @@ export const sceneApi = {
   scene: null as Scene | null,
   canvas: null as HTMLCanvasElement | null,
   ground: null as Object3D | null,
+  /** While the blocks run: "quando este objeto for clicado". */
+  stageClick: null as ((id: string) => void) | null,
   // Set while the transform gizmo exists; `axis` is non-null when hovered/dragged.
   gizmo: null as { axis: string | null } | null,
   invalidate: () => {},

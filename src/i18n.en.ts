@@ -210,4 +210,7 @@ export const EN = {
   'Objetos com blocos': 'Objects with blocks',
   'Nenhum ainda. Clique num objeto no mundo e arraste blocos para ele.': 'None yet. Click an object in the world and drag blocks to it.',
   '{n} blocos': '{n} blocks',
+  'Rodar os blocos': 'Run the blocks',
+  Parar: 'Stop',
+  'Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.': 'Too much is going on at once! Some blocks will not run.',
 } as const

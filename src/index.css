@@ -299,3 +299,11 @@ button.save-notice { cursor: pointer; box-shadow: 0 3px 0 #d99a20; }
 }
 .mode-switch button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }
 .mode-switch button:hover:not(.on) { background: var(--papel); color: var(--tinta); }
+
+.stage-controls { position: absolute; top: 6px; left: 6px; display: flex; gap: 6px; z-index: 3; }
+.stage-controls button {
+  display: grid; place-items: center; width: 36px; height: 34px; padding: 0;
+  background: var(--papel); border: 2px solid var(--linha); border-radius: 10px;
+}
+.stage-controls button.flag.on { background: #d8f2da; border-color: #4cbf56; }
+.stage-controls button:disabled { opacity: 0.45; }

@@ -12,7 +12,7 @@ import { PART_GEOMETRY, materialFor } from './parts'
 import { edgesFor, noRaycast } from './edges'
 import type { BufferGeometry, Material } from 'three'
 import { captureStart, hideReadout, showReadout } from './readout'
-import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition } from './sceneApi'
+import { gizmoHovered, boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './sceneApi'
 
 // After the world changes (and settles for a moment), free drawn-shape
 // geometries that no object uses any more.
@@ -82,6 +82,7 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
       return s.setPicking(null)
     }
     s.select(id)
+    if (s.running) sceneApi.stageClick?.(id)
     // In Programar the stage only selects (objects are moved by blocks).
     if (s.mode === 'code' || s.tool !== 'select' || obj.anchored || !ref.current) return
 

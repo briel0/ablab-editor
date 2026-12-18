@@ -8,6 +8,7 @@ import logo from './ui/logo.svg'
 
 // The block editor (Programar tab) loads only the first time it is opened.
 const CodeEditor = lazy(() => import('./blocks/editor/CodeEditor'))
+const Stage = lazy(() => import('./blocks/editor/Stage'))
 const ActorList = lazy(() => import('./blocks/editor/ActorList'))
 
 export default function App() {
@@ -35,6 +36,11 @@ export default function App() {
       )}
       <main className="viewport">
         <Viewport />
+        {code && (
+          <Suspense fallback={null}>
+            <Stage />
+          </Suspense>
+        )}
         {!code && <HomeViewButton />}
         {!code && <ViewBar />}
         <Toast />
