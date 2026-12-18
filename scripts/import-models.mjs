@@ -68,6 +68,20 @@ function stats(doc) {
   return { draws, tris: Math.round(tris) }
 }
 
+/** Draw calls in the app: flat colors become one mesh (src/scene/mergeParts.ts),
+ *  each textured piece still costs its own. */
+function appDraws(doc) {
+  let textured = 0
+  let flat = 0
+  for (const node of doc.getRoot().listNodes()) {
+    for (const p of node.getMesh()?.listPrimitives() ?? []) {
+      if (p.getMaterial()?.getBaseColorTexture()) textured++
+      else flat = 1
+    }
+  }
+  return textured + flat
+}
+
 async function processModel(doc, packId) {
   const r = doc.getRoot()
   // Animations: channels and samplers too, or join() still sees the parts as animated.
@@ -117,6 +131,7 @@ for (const m of sel.models) {
   const kb = bin.byteLength / 1024
   if (kb > MAX_KB) problems.push(`${m.id}: ${kb.toFixed(0)} KB > ${MAX_KB} KB`)
   if (after.tris > MAX_TRIS) problems.push(`${m.id}: ${after.tris} triangles > ${MAX_TRIS}`)
+  if (appDraws(doc) > 1) problems.push(`${m.id}: ${appDraws(doc)} draw calls (textured pieces can't be merged)`)
   mkdirSync(join(out, m.category), { recursive: true })
   writeFileSync(join(out, m.category, `${m.id}.glb`), bin)
   totalKB += kb

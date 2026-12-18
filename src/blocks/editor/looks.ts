@@ -33,6 +33,7 @@ export function tint(g: Object3D, part: boolean, color: string) {
     if (!t) {
       const copy = original.clone()
       copy.color = new Color(color)
+      copy.vertexColors = false // merged models: the whole object takes the color
       tints.set(key, (t = copy))
     }
     m.material = t

@@ -3,6 +3,7 @@ import type { Material, MeshStandardMaterial, Object3D, Texture } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { MODEL_BY_ID } from '../catalog/catalog'
+import { mergeParts } from './mergeParts'
 
 // Catalog models load on demand, once each. Every placed copy is a clone that
 // shares geometry and materials with the cached original (performance rule 4).
@@ -69,6 +70,7 @@ async function loadPrepared(id: string): Promise<Object3D> {
   raw.position.sub(center)
   const wrapper = new Group()
   wrapper.add(raw)
+  mergeParts(wrapper)
   return wrapper
 }
 
