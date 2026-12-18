@@ -36,6 +36,12 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       Feito em 18/12/2026, junto com ▶ ■ na aba Construir (pedido do professor).
    5. Medição: mundo de estresse com 100 atores "sempre gire 5", CPU 6×.
       Ajustar os tetos ou desligar as arestas durante a execução.
+      **Parcial (18/12/2026).** `node scripts/medir-scripts.mjs` (com o
+      `npm run dev` rodando; `RATE=1` tira o limite de CPU). Sem limite: os
+      100 scripts não pesam (p95 ~17 ms parado ou rodando, Normal e arestas).
+      Com 6×: inconclusivo, o PC estava carregado e o mesmo caso variou de
+      59 a 173 ms, mesmo sem scripts. **Repetir com os outros programas
+      fechados** antes de mexer nos tetos.
 
 1. **Tamanho do JS inicial** (357,4 KB > 350 KB, 17/12/2026): já estava em 352,5 KB antes
    da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle); o
@@ -142,6 +148,8 @@ Mundo de estresse (`/?medir&estresse`, 300 objetos), botão "Girar 10 s".
 | 17/12/2026 | Mundo de estresse, "Com arestas" com as linhas juntas num desenho só | 47,9* | 21,4 ms (pior 21,8) | **385** | 115 mil | **356,7 KB** |
 | 17/12/2026 | Idem, com chão/luz novos e arestas cinza semitransparentes | 48* | 21,3 ms (pior 23,3) | **385** | 115 mil | **358,3 KB** |
 | 16/12/2026 | Pior caso: 300 esboços pesados, todos diferentes, Normal / Com arestas | 47,9* | 21,2 / 21,2 ms (pior 22,7) | 302 / **602** | **688 mil** | **356,7 KB** |
+| 18/12/2026 | Estresse, parado, sem limitar CPU, Normal / Com arestas | 60 | 17,1 / 17,6 ms (pior 19) | 385 | 115 mil | **360,9 KB** |
+| 18/12/2026 | Idem, 100 scripts rodando, girando | 60 | 17 / 18,8 ms (pior 33) | 385 | 115 mil | **360,9 KB** |
 
 \* No Chrome da automação o FPS fica preso perto do limite da tela; vale o
 tempo de quadro e os draw calls, não o FPS.

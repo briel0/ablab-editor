@@ -1,7 +1,7 @@
 import { MAX_OBJECTS } from '../config'
 import { MODELS } from '../catalog/catalog'
 import { PALETTE, PART_DEFAULT_SCALE } from '../scene/parts'
-import type { PartShape, SceneObject, SketchPoints, Vec3 } from '../store'
+import type { PartShape, SceneObject, ScriptMap, SketchPoints, Vec3 } from '../store'
 
 // Dev only (`/?estresse`): the "mundo de estresse" from the performance budget
 // in CLAUDE.md. Always the same world, so numbers can be compared over time:
@@ -14,6 +14,15 @@ const SKETCH: SketchPoints = [
 ]
 const COLS = 20
 const SPACING = 4
+
+/** 100 actors spinning forever: the script part of the budget. */
+export function stressScripts(order: string[]): ScriptMap {
+  const out: ScriptMap = {}
+  for (const id of order.slice(0, 100)) {
+    out[id] = [{ id: 's', x: 0, y: 0, blocks: [{ id: 'f', op: 'flag' }, { id: 'v', op: 'forever', body: [{ id: 't', op: 'turnRight', args: { deg: 5 } }] }] }]
+  }
+  return out
+}
 
 export function stressWorld(): { objects: Record<string, SceneObject>; order: string[] } {
   const objects: Record<string, SceneObject> = {}
