@@ -6,13 +6,13 @@ import { OPS, SELF } from './ast'
 import type { Block, Op, Script } from './ast'
 import { childPath, rootPath } from './edit'
 import type { ListPath, Loc, Mouth } from './edit'
-import { COLORS, KEY_NAMES, STOP_NAMES, VIEW } from './specs'
+import { KEY_NAMES, STOP_NAMES, VIEW } from './specs'
 import type { Category } from './specs'
 import { t } from '../i18n'
 import { LOCALE } from '../i18n'
 
 export const SCALE = 0.675
-export const FONT = '500 12pt "Helvetica Neue", Helvetica, Arial, sans-serif'
+export const FONT = '500 12pt "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif'
 
 const MIN_H = 48 // stack block row
 const BOOL_H = 40
@@ -24,6 +24,19 @@ const BOTTOM_ARM = 24
 const ELSE_H = 44 // the "senão" bar
 const LOOP_ARM = 32 // repeat/forever: room for the ↻ arrow
 const HAT_MIN_W = 100
+
+/** The animal on the hat blocks ("when …"), like Scratch's cat blocks. */
+export type Pet = 'cat' | 'dog'
+let pet: Pet | null = null
+/** Set it before laying out; boxes made earlier keep their shape. */
+export function setLayoutPet(p: Pet | null) {
+  pet = p
+}
+/** Room a hat needs above itself, in block units. */
+export const hatRoom = () => (pet ? 28 : 20)
+
+/** Top edge of a hat, from (0, 0) to (96, 0). A pet's ears and face are drawn over it (PetFace). */
+const HAT = 'c 25,-22 71,-22 96,0'
 const NOTCH = 'c 2,0 3,1 4,2 l 4,4 c 1,1 2,2 4,2 h 12 c 2,0 3,-1 4,-2 l 4,-4 c 1,-1 2,-2 4,-2'
 const NOTCH_BACK = 'c -2,0 -3,1 -4,2 l -4,4 c -1,1 -2,2 -4,2 h -12 c -2,0 -3,-1 -4,-2 l -4,-4 c -1,-1 -2,-2 -4,-2'
 /** x where the notch starts, its width. */
@@ -71,6 +84,8 @@ export interface BlockBox {
   rows: Row[]
   mouths: { y: number; h: number; list: ListPath; boxes: BlockBox[] }[]
   path: string
+  /** Hat blocks only. */
+  pet?: Pet
 }
 
 export interface ScriptBox {
@@ -199,6 +214,7 @@ export function layoutBlock(b: Block, names: Names, loc: Loc, x: number, y: numb
   }
 
   const box: BlockBox = { block: b, loc, x, y, w, h, cat, rows, mouths, path: '' }
+  if (shape === 'hat' && pet) box.pet = pet
   box.path = outline(box, shape, b.op === 'forever' || (b.op === 'stop' && b.args?.what !== 'others'))
   return box
 }
@@ -210,7 +226,7 @@ function outline(box: BlockBox, shape: string, end: boolean): string {
     return `m ${r},0 h ${w - 2 * r} l ${r},${r} l ${-r},${r} h ${-(w - 2 * r)} l ${-r},${-r} z`
   }
   const run = w - 4 - 8 - NOTCH_W - 4
-  let d = shape === 'hat' ? `m 0,0 c 25,-22 71,-22 96,0 H ${w - 4} a 4 4 0 0,1 4,4` : `m 0,4 a 4 4 0 0,1 4,-4 h 8 ${NOTCH} h ${run} a 4 4 0 0,1 4,4`
+  let d = shape === 'hat' ? `m 0,0 ${HAT} H ${w - 4} a 4 4 0 0,1 4,4` : `m 0,4 a 4 4 0 0,1 4,-4 h 8 ${NOTCH} h ${run} a 4 4 0 0,1 4,4`
   // Right side, with the C mouths.
   for (const m of box.mouths) {
     d += ` V ${m.y - 4} a 4 4 0 0,1 -4,4 H ${ARM + NOTCH_X + NOTCH_W} ${NOTCH_BACK} h -8 a 4 4 0 0,0 -4,4`
@@ -260,4 +276,3 @@ export function spotsOf(sb: ScriptBox): Spot[] {
   return out
 }
 
-export { COLORS }

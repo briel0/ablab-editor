@@ -220,6 +220,11 @@ export const EN = {
   'Aumentar os blocos': 'Zoom in',
   'Diminuir os blocos': 'Zoom out',
   'Tamanho normal': 'Reset zoom',
+  'Alto contraste': 'High contrast',
+  'Bichinho nos blocos': 'Pet on the blocks',
+  'Sem bichinho': 'No pet',
+  'Gatinho': 'Kitten',
+  'Cachorrinho': 'Puppy',
   'Palco pequeno': 'Small stage',
   'Palco grande': 'Large stage',
 } as const

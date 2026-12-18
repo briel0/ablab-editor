@@ -12,9 +12,9 @@ import {
   takeOne, targetsIn, toFront, canInsert,
 } from '../edit'
 import type { Loc } from '../edit'
-import { layoutBlock, layoutScript, SCALE, spotsOf } from '../layout'
-import type { BlockBox, Names, ScriptBox, Spot } from '../layout'
-import { CATEGORIES, COLORS, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
+import { hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf } from '../layout'
+import type { BlockBox, Names, Pet, ScriptBox, Spot } from '../layout'
+import { CATEGORIES, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
 import type { Category } from '../specs'
 import { PALETTE as COLOR_PALETTE } from '../../scene/parts'
 import { BlockShape, GHOST, StackView } from './BlockView'
@@ -30,7 +30,7 @@ const SNAP = 48 // Scratch's snap radius, in block units
 const EDGE = 36 // px from the code area's edge where dragging scrolls it
 /** Margin before script (0, 0), in block units: room for the title and a hat's bump. */
 const OX = 16
-const OY = 56
+const OY = 64
 const HOME = { x: 0, y: 0, zoom: 1 }
 // Scratch's limits: block scale from 0.25 to 4 (SCALE, the normal one, is 0.675).
 const ZOOM_MIN = 0.25 / SCALE
@@ -122,7 +122,54 @@ function blockCount(blocks: readonly Block[]) {
   return countBlocks([{ id: '', x: 0, y: 0, blocks: blocks as Block[] }])
 }
 
+const CONTRAST_KEY = 'ablab:blocks-contrast'
+function readContrast() {
+  try {
+    return localStorage.getItem(CONTRAST_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+const PET_KEY = 'ablab:blocks-pet'
+function readPet(): Pet | null {
+  try {
+    const p = localStorage.getItem(PET_KEY)
+    return p === 'cat' || p === 'dog' ? p : null
+  } catch {
+    return null
+  }
+}
+const PETS: { id: Pet | null; name: () => string }[] = [
+  { id: null, name: () => t('Sem bichinho') },
+  { id: 'cat', name: () => '🐱 ' + t('Gatinho') },
+  { id: 'dog', name: () => '🐶 ' + t('Cachorrinho') },
+]
+
 export default function CodeEditor() {
+  const [pet, setPet] = useState(readPet)
+  const [petMenu, setPetMenu] = useState(false)
+  // Before the layouts below; they list `pet` to be redone when it changes.
+  setLayoutPet(pet)
+  const choosePet = (p: Pet | null) => {
+    setPet(p)
+    setPetMenu(false)
+    try {
+      localStorage.setItem(PET_KEY, p ?? '')
+    } catch {
+      // Storage blocked: the choice lasts until the editor closes.
+    }
+  }
+  // High contrast is only a class on the editor: CSS does the rest.
+  const [contrast, setContrast] = useState(readContrast)
+  const toggleContrast = () => {
+    setContrast(!contrast)
+    try {
+      localStorage.setItem(CONTRAST_KEY, contrast ? '' : '1')
+    } catch {
+      // Storage blocked: the choice lasts until the editor closes.
+    }
+  }
   const actorId = useStore((s) => s.selectedId)
   const actor = useStore((s) => (s.selectedId ? s.objects[s.selectedId] : null))
   const saved = useStore((s) => (s.selectedId ? s.scripts[s.selectedId] : undefined)) ?? EMPTY
@@ -237,7 +284,7 @@ export default function CodeEditor() {
   }, [saved, drag, target])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const boxes = useMemo(() => shown.map((s) => layoutScript(s, NAMES)), [shown, objects])
+  const boxes = useMemo(() => shown.map((s) => layoutScript(s, NAMES)), [shown, objects, pet])
 
   // Block id -> its box, for clicks.
   const byId = useMemo(() => {
@@ -359,7 +406,7 @@ export default function CodeEditor() {
           return null
         }
         const r = el.getBoundingClientRect()
-        return startDrag(copy, scripts, false, (sx - r.left) / SCALE, (sy - r.top) / SCALE + (opSpec(grab.block.op).shape === 'hat' ? -20 : 0))
+        return startDrag(copy, scripts, false, (sx - r.left) / SCALE, (sy - r.top) / SCALE + (opSpec(grab.block.op).shape === 'hat' ? -hatRoom() : 0))
       }
       const info = grab
       const script = scripts.find((s) => s.id === info.scriptId)
@@ -569,6 +616,7 @@ export default function CodeEditor() {
   }
 
   const onWsDown = (e: React.PointerEvent) => {
+    setPetMenu(false)
     const target = e.target as Element
     if (target.closest('.block-menu, .field-input')) return
     if (e.button === 1) return startPan(e)
@@ -588,9 +636,22 @@ export default function CodeEditor() {
   }
 
   return (
-    <section className="code" onContextMenu={(e) => e.preventDefault()}>
-      <Palette actor={actor} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
+    <section className={contrast ? 'code contrast' : 'code'} onContextMenu={(e) => e.preventDefault()}>
+      <Palette actor={actor} pet={pet} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
       <div className="code-zoom">
+        <button title={t('Bichinho nos blocos')} aria-label={t('Bichinho nos blocos')} aria-expanded={petMenu} onClick={() => setPetMenu(!petMenu)}>
+          {pet === 'cat' ? '🐱' : pet === 'dog' ? '🐶' : '🐾'}
+        </button>
+        {petMenu && (
+          <div className="block-menu">
+            {PETS.map((p) => (
+              <button key={p.id ?? 'none'} className={p.id === pet ? 'on' : ''} onClick={() => choosePet(p.id)}>
+                {p.name()}
+              </button>
+            ))}
+          </div>
+        )}
+        <button title={t('Alto contraste')} aria-label={t('Alto contraste')} aria-pressed={contrast} onClick={toggleContrast}>◐</button>
         <button title={t('Aumentar os blocos')} aria-label={t('Aumentar os blocos')} onClick={() => zoomAt(1.2)}>+</button>
         <button title={t('Diminuir os blocos')} aria-label={t('Diminuir os blocos')} onClick={() => zoomAt(1 / 1.2)}>−</button>
         <button title={t('Tamanho normal')} aria-label={t('Tamanho normal')} onClick={() => look(homeOf(actorId))}>=</button>
@@ -682,7 +743,7 @@ function cleanUp(scripts: Script[]): Script[] {
   let out = scripts
   for (const s of sorted) {
     const hat = opSpec(s.blocks[0].op).shape === 'hat'
-    if (hat) y += 20
+    if (hat) y += hatRoom()
     out = moveScript(out, s.id, 24, y)
     y += layoutScript(s, NAMES).h + 40
   }
@@ -726,8 +787,8 @@ const HEADER_H = 40
 const GAP = 24
 
 function Palette({
-  actor, flyout, onGrab,
-}: { actor: SceneObject | null; flyout: React.RefObject<HTMLDivElement | null>; onGrab: (e: React.PointerEvent, el: Element, b: Block) => void }) {
+  actor, pet, flyout, onGrab,
+}: { actor: SceneObject | null; pet: Pet | null; flyout: React.RefObject<HTMLDivElement | null>; onGrab: (e: React.PointerEvent, el: Element, b: Block) => void }) {
   const [active, setActive] = useState<Category>('motion')
   const pos = actor?.position
   const round = (n: number) => Math.round(n * 10) / 10
@@ -747,7 +808,7 @@ function Palette({
         }
         const over = (op === 'goTo' || op === 'glide') && pos ? { x: round(pos[0]), y: round(pos[1]), z: round(pos[2]) } : undefined
         const b = paletteBlock(op as Op, over)
-        if (opSpec(b.op).shape === 'hat') y += 20
+        if (opSpec(b.op).shape === 'hat') y += hatRoom()
         const box = layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 12, y)
         items.push({ cat: c.id, y, box })
         y += box.h + GAP
@@ -756,7 +817,7 @@ function Palette({
     }
     return { items, h: y }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pos?.[0], pos?.[1], pos?.[2], objectsVersion])
+  }, [pos?.[0], pos?.[1], pos?.[2], objectsVersion, pet])
 
   const headerY = (c: Category) => content.items.find((i) => i.header && i.cat === c)!.y
   const go = (c: Category) => {
@@ -776,7 +837,7 @@ function Palette({
       <nav className="code-cats">
         {CATEGORIES.map((c) => (
           <button key={c.id} className={active === c.id ? 'on' : ''} onClick={() => go(c.id)}>
-            <span className="cat-dot" style={{ background: COLORS[c.id].fill, borderColor: COLORS[c.id].line }} />
+            <span className={`cat-dot blk-${c.id}`} />
             {c.name()}
           </button>
         ))}

@@ -7,12 +7,12 @@
 .code-cats { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-right: 1px solid #ddd; background: #fff; overflow-y: auto; }
 .code-cats button {
   display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: 0; background: none;
-  font: 500 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #575e75;
+  font: 500 11px 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; color: #575e75;
 }
 .code-cats button.on { background: #e9f1fc; }
-.cat-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid; }
+.cat-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: var(--fill); }
 .code-flyout { overflow-y: auto; overflow-x: hidden; background: #f9f9f9; border-right: 1px solid #ddd; }
-.flyout-head { font: 700 14pt 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #575e75; }
+.flyout-head { font: 700 14pt 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; fill: #575e75; }
 .flyout-block { cursor: grab; }
 .flyout-block.off { cursor: not-allowed; opacity: 0.55; }
 .code-ws {
@@ -23,11 +23,59 @@
 }
 .code-svg { display: block; }
 .blk { cursor: grab; }
-.blk-text { font: 500 12pt 'Helvetica Neue', Helvetica, Arial, sans-serif; fill: #fff; dominant-baseline: central; pointer-events: none; }
+/* Scratch 3 colors: fill, darker (menus, empty slots), outline. */
+.blk-motion { --fill: #4c97ff; --dark: #4280d7; --line: #3373cc; }
+.blk-looks { --fill: #9966ff; --dark: #855cd6; --line: #774dcb; }
+.blk-events { --fill: #ffbf00; --dark: #e6ac00; --line: #cc9900; }
+.blk-control { --fill: #ffab19; --dark: #ec9c13; --line: #cf8b17; }
+.blk-shape { fill: var(--fill); stroke: var(--line); }
+.blk.ghost .blk-shape { fill: #c8c8c8; stroke: #a0a0a0; }
+.blk-slot { fill: var(--dark); stroke: var(--line); }
+.blk-slot.bad { fill: #e5484d; }
+.blk-box { fill: #fff; stroke: rgb(0 0 0 / 0.15); }
+.blk-swatch { stroke: #fff; }
+.blk-text { font: 500 12pt 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; fill: #fff; dominant-baseline: central; pointer-events: none; }
 .blk-input { fill: #575e75; }
 .blk-arrow { font-size: 10pt; }
 .blk-field { cursor: text; }
 .blk.ghost { cursor: default; }
+/* Cat or dog on the hat blocks (PetFace.tsx). Moves only under the mouse. */
+.pet { fill: rgb(0 0 0 / 0.6); pointer-events: none; }
+.pet-line { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 1.1; stroke-linecap: round; }
+.pet-line.soft { stroke: rgb(0 0 0 / 0.3); }
+.pet-pink { fill: #ff8fa3; }
+.pet-skin { fill: var(--fill); stroke: var(--line); stroke-linejoin: round; }
+.pet-flap { fill: var(--dark); stroke: var(--line); }
+.code.contrast .pet { fill: #000; }
+.code.contrast .pet-line { stroke: #000; }
+.code.contrast .pet-pink { fill: #e0486a; }
+.pet-eye, .pet-ear { transform-box: fill-box; }
+.pet-eye { transform-origin: center; }
+.blk:hover .pet-eye { transform: scaleY(0.2); }
+/* Two quick twitches. Cat ears bend: only the tip moves, so they never come
+   off the head. Dog ears swing from the top. */
+.pet-dog .pet-ear.left { transform-origin: 100% 0; }
+.pet-dog .pet-ear.right { transform-origin: 0 0; }
+.blk:hover .pet-dog .pet-ear.left { animation: ear-left 0.4s ease-in-out 2; }
+.blk:hover .pet-dog .pet-ear.right { animation: ear-right 0.4s ease-in-out 2; }
+.blk:hover .pet-cat .left .pet-skin { animation: skin-left 0.4s ease-in-out 2; }
+.blk:hover .pet-cat .left .pet-inner { animation: inner-left 0.4s ease-in-out 2; }
+.blk:hover .pet-cat .right .pet-skin { animation: skin-right 0.4s ease-in-out 2; }
+.blk:hover .pet-cat .right .pet-inner { animation: inner-right 0.4s ease-in-out 2; }
+@keyframes skin-left { 50% { d: path('M13,-8.5 L10.5,-20.5 Q10.5,-24 14,-22.8 L31,-14.5'); } }
+@keyframes inner-left { 50% { d: path('M17,-13 L14,-19 L25,-15.5 Z'); } }
+@keyframes skin-right { 50% { d: path('M83,-8.5 L85.5,-20.5 Q85.5,-24 82,-22.8 L65,-14.5'); } }
+@keyframes inner-right { 50% { d: path('M79,-13 L82,-19 L71,-15.5 Z'); } }
+@keyframes ear-left { 50% { transform: rotate(-16deg); } }
+@keyframes ear-right { 50% { transform: rotate(16deg); } }
+/* High contrast (Scratch's theme): light blocks, black text, dark outlines. */
+.code.contrast .blk-motion { --fill: #80b5ff; --dark: #b3d2ff; --line: #1d4f94; }
+.code.contrast .blk-looks { --fill: #ccb3ff; --dark: #e5d9ff; --line: #4f2f99; }
+.code.contrast .blk-events { --fill: #ffd966; --dark: #ffecb3; --line: #7a5c00; }
+.code.contrast .blk-control { --fill: #ffbe4c; --dark: #ffdea6; --line: #7d5208; }
+.code.contrast .blk-text { fill: #000; }
+.code.contrast .blk-box, .code.contrast .blk-swatch { stroke: #000; }
+.code.contrast .blk-pole, .code.contrast .blk-pole + path { stroke: #14450f; }
 .code-title {
   /* Out of the flow: the SVG must start at the code area's top-left (drag math). */
   position: absolute; top: 0; left: 0; z-index: 2; padding: 8px 12px; white-space: nowrap;
@@ -45,7 +93,7 @@
 .block-menu {
   position: absolute; z-index: 5; display: flex; flex-direction: column; min-width: 120px; max-height: 280px; overflow-y: auto; overflow-x: hidden;
   padding: 4px; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
-  font: 500 13px 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font: 500 13px 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif;
 }
 .block-menu button { text-align: left; padding: 7px 12px; border: 0; border-radius: 6px; background: none; color: #575e75; white-space: nowrap; }
 .block-menu button:hover:not(:disabled) { background: #e9f1fc; }
@@ -55,7 +103,7 @@
 .menu-swatch { display: block; width: 32px; height: 32px; border-radius: 16px; border: 2px solid rgb(0 0 0 / 0.15); }
 .field-input {
   position: absolute; z-index: 5; height: 22px; padding: 0 8px; border: 2px solid #4c97ff; border-radius: 11px; outline: none;
-  font: 500 12px 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #575e75; text-align: center; background: #fff;
+  font: 500 12px 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; color: #575e75; text-align: center; background: #fff;
 }
 .actors { grid-area: actors; overflow-y: auto; padding: 12px; background: var(--fundo); border-top: 3px solid var(--linha); }
 .actors h2 { font-size: 15px; margin: 0 0 8px; }
@@ -74,5 +122,9 @@
 .code-zoom { position: absolute; right: 22px; bottom: 22px; z-index: 4; display: flex; flex-direction: column; gap: 6px; }
 .code-zoom button {
   width: 34px; height: 34px; padding: 0; border: 1px solid #ccc; border-radius: 50%; background: #fff;
-  font: 600 18px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #575e75;
+  font: 600 18px/1 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; color: #575e75;
 }
+.code-zoom .block-menu { right: 42px; bottom: 0; width: max-content; }
+.code-zoom .block-menu button { width: auto; height: auto; padding: 7px 12px; border: 0; border-radius: 6px; font: inherit; text-align: left; }
+.code-zoom .block-menu button.on { background: #e9f1fc; }
+.code-zoom button[aria-pressed='true'] { background: #000; border-color: #000; color: #fff; }

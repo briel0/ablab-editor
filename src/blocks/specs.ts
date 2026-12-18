@@ -9,14 +9,6 @@ import type { Block, Op } from './ast'
 
 export type Category = 'motion' | 'looks' | 'events' | 'control'
 
-/** Scratch 3 colors: fill, darker (fields, empty slots), outline. */
-export const COLORS: Record<Category, { fill: string; dark: string; line: string }> = {
-  motion: { fill: '#4c97ff', dark: '#4280d7', line: '#3373cc' },
-  looks: { fill: '#9966ff', dark: '#855cd6', line: '#774dcb' },
-  events: { fill: '#ffbf00', dark: '#e6ac00', line: '#cc9900' },
-  control: { fill: '#ffab19', dark: '#ec9c13', line: '#cf8b17' },
-}
-
 export const CATEGORIES: { id: Category; name: () => string }[] = [
   { id: 'motion', name: () => t('Movimento') },
   { id: 'looks', name: () => t('Aparência') },
