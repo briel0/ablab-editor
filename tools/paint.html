@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AbLab · protótipo de pintura</title>
+    <style>
+      body { margin: 0; font: 14px system-ui; background: #1e1f24; color: #eee; overflow: hidden; }
+      canvas { display: block; touch-action: none; }
+      #bar { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      button, select { font: inherit; padding: 5px 9px; border: 0; border-radius: 6px; background: #3a3d46; color: #eee; }
+      button.on { background: #0d69ac; }
+      .color { width: 28px; height: 28px; border: 2px solid transparent; padding: 0; }
+      .color.on { border-color: #fff; }
+      #info { position: fixed; left: 8px; bottom: 8px; margin: 0; font: 12px ui-monospace, monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <select id="piece"></select>
+      <button id="eraser">Borracha</button>
+      <button id="mirror">Espelho</button>
+      <label>Pincel <input id="size" type="range" min="1" max="40" value="10" /></label>
+      <span id="colors"></span>
+      <span id="views"></span>
+      <button id="clear">Apagar tudo</button>
+    </div>
+    <pre id="info"></pre>
+    <script type="module" src="./paint.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,11805 @@
+{
+ "app": "ablab",
+ "version": 2,
+ "savedAt": "2026-12-18T20:14:01.259Z",
+ "name": "Caos no Dohyo (Gabriel Abreu)",
+ "objects": [
+  {
+   "id": "arena_plinth",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Base Octogonal do Dohyo",
+   "color": "#2a2f3d",
+   "position": [
+    0,
+    0.12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    26.6004,
+    0.24,
+    26.6004
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0.2071
+      ],
+      [
+       0.2071,
+       0.5
+      ],
+      [
+       -0.2071,
+       0.5
+      ],
+      [
+       -0.5,
+       0.2071
+      ],
+      [
+       -0.5,
+       -0.2071
+      ],
+      [
+       -0.2071,
+       -0.5
+      ],
+      [
+       0.2071,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.2071
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35
+  },
+  {
+   "id": "arena_mat",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Tatame do Dohyo",
+   "color": "#171920",
+   "position": [
+    0,
+    0.29,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    25.016,
+    0.1,
+    25.016
+   ],
+   "anchored": true
+  },
+  {
+   "id": "arena_tawara",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Anel Tawara (Furado)",
+   "color": "#f4f6fa",
+   "position": [
+    0,
+    0.36,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    24.426,
+    0.05,
+    24.426
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4957,
+       0.0653
+      ],
+      [
+       0.483,
+       0.1294
+      ],
+      [
+       0.4619,
+       0.1913
+      ],
+      [
+       0.433,
+       0.25
+      ],
+      [
+       0.3967,
+       0.3044
+      ],
+      [
+       0.3536,
+       0.3536
+      ],
+      [
+       0.3044,
+       0.3967
+      ],
+      [
+       0.25,
+       0.433
+      ],
+      [
+       0.1913,
+       0.4619
+      ],
+      [
+       0.1294,
+       0.483
+      ],
+      [
+       0.0653,
+       0.4957
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.0653,
+       0.4957
+      ],
+      [
+       -0.1294,
+       0.483
+      ],
+      [
+       -0.1913,
+       0.4619
+      ],
+      [
+       -0.25,
+       0.433
+      ],
+      [
+       -0.3044,
+       0.3967
+      ],
+      [
+       -0.3536,
+       0.3536
+      ],
+      [
+       -0.3967,
+       0.3044
+      ],
+      [
+       -0.433,
+       0.25
+      ],
+      [
+       -0.4619,
+       0.1913
+      ],
+      [
+       -0.483,
+       0.1294
+      ],
+      [
+       -0.4957,
+       0.0653
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4957,
+       -0.0653
+      ],
+      [
+       -0.483,
+       -0.1294
+      ],
+      [
+       -0.4619,
+       -0.1913
+      ],
+      [
+       -0.433,
+       -0.25
+      ],
+      [
+       -0.3967,
+       -0.3044
+      ],
+      [
+       -0.3536,
+       -0.3536
+      ],
+      [
+       -0.3044,
+       -0.3967
+      ],
+      [
+       -0.25,
+       -0.433
+      ],
+      [
+       -0.1913,
+       -0.4619
+      ],
+      [
+       -0.1294,
+       -0.483
+      ],
+      [
+       -0.0653,
+       -0.4957
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.0653,
+       -0.4957
+      ],
+      [
+       0.1294,
+       -0.483
+      ],
+      [
+       0.1913,
+       -0.4619
+      ],
+      [
+       0.25,
+       -0.433
+      ],
+      [
+       0.3044,
+       -0.3967
+      ],
+      [
+       0.3536,
+       -0.3536
+      ],
+      [
+       0.3967,
+       -0.3044
+      ],
+      [
+       0.433,
+       -0.25
+      ],
+      [
+       0.4619,
+       -0.1913
+      ],
+      [
+       0.483,
+       -0.1294
+      ],
+      [
+       0.4957,
+       -0.0653
+      ]
+     ],
+     [
+      [
+       0.4614,
+       0
+      ],
+      [
+       0.4574,
+       -0.0602
+      ],
+      [
+       0.4456,
+       -0.1194
+      ],
+      [
+       0.4262,
+       -0.1766
+      ],
+      [
+       0.3995,
+       -0.2307
+      ],
+      [
+       0.366,
+       -0.2809
+      ],
+      [
+       0.3262,
+       -0.3262
+      ],
+      [
+       0.2809,
+       -0.366
+      ],
+      [
+       0.2307,
+       -0.3995
+      ],
+      [
+       0.1766,
+       -0.4262
+      ],
+      [
+       0.1194,
+       -0.4456
+      ],
+      [
+       0.0602,
+       -0.4574
+      ],
+      [
+       0,
+       -0.4614
+      ],
+      [
+       -0.0602,
+       -0.4574
+      ],
+      [
+       -0.1194,
+       -0.4456
+      ],
+      [
+       -0.1766,
+       -0.4262
+      ],
+      [
+       -0.2307,
+       -0.3995
+      ],
+      [
+       -0.2809,
+       -0.366
+      ],
+      [
+       -0.3262,
+       -0.3262
+      ],
+      [
+       -0.366,
+       -0.2809
+      ],
+      [
+       -0.3995,
+       -0.2307
+      ],
+      [
+       -0.4262,
+       -0.1766
+      ],
+      [
+       -0.4456,
+       -0.1194
+      ],
+      [
+       -0.4574,
+       -0.0602
+      ],
+      [
+       -0.4614,
+       0
+      ],
+      [
+       -0.4574,
+       0.0602
+      ],
+      [
+       -0.4456,
+       0.1194
+      ],
+      [
+       -0.4262,
+       0.1766
+      ],
+      [
+       -0.3995,
+       0.2307
+      ],
+      [
+       -0.366,
+       0.2809
+      ],
+      [
+       -0.3262,
+       0.3262
+      ],
+      [
+       -0.2809,
+       0.366
+      ],
+      [
+       -0.2307,
+       0.3995
+      ],
+      [
+       -0.1766,
+       0.4262
+      ],
+      [
+       -0.1194,
+       0.4456
+      ],
+      [
+       -0.0602,
+       0.4574
+      ],
+      [
+       0,
+       0.4614
+      ],
+      [
+       0.0602,
+       0.4574
+      ],
+      [
+       0.1194,
+       0.4456
+      ],
+      [
+       0.1766,
+       0.4262
+      ],
+      [
+       0.2307,
+       0.3995
+      ],
+      [
+       0.2809,
+       0.366
+      ],
+      [
+       0.3262,
+       0.3262
+      ],
+      [
+       0.366,
+       0.2809
+      ],
+      [
+       0.3995,
+       0.2307
+      ],
+      [
+       0.4262,
+       0.1766
+      ],
+      [
+       0.4456,
+       0.1194
+      ],
+      [
+       0.4574,
+       0.0602
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "arena_inner_ring",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Anel Tático Central",
+   "color": "#232836",
+   "position": [
+    0,
+    0.352,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    12.744,
+    0.05,
+    12.744
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4924,
+       0.0868
+      ],
+      [
+       0.4698,
+       0.171
+      ],
+      [
+       0.433,
+       0.25
+      ],
+      [
+       0.383,
+       0.3214
+      ],
+      [
+       0.3214,
+       0.383
+      ],
+      [
+       0.25,
+       0.433
+      ],
+      [
+       0.171,
+       0.4698
+      ],
+      [
+       0.0868,
+       0.4924
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.0868,
+       0.4924
+      ],
+      [
+       -0.171,
+       0.4698
+      ],
+      [
+       -0.25,
+       0.433
+      ],
+      [
+       -0.3214,
+       0.383
+      ],
+      [
+       -0.383,
+       0.3214
+      ],
+      [
+       -0.433,
+       0.25
+      ],
+      [
+       -0.4698,
+       0.171
+      ],
+      [
+       -0.4924,
+       0.0868
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4924,
+       -0.0868
+      ],
+      [
+       -0.4698,
+       -0.171
+      ],
+      [
+       -0.433,
+       -0.25
+      ],
+      [
+       -0.383,
+       -0.3214
+      ],
+      [
+       -0.3214,
+       -0.383
+      ],
+      [
+       -0.25,
+       -0.433
+      ],
+      [
+       -0.171,
+       -0.4698
+      ],
+      [
+       -0.0868,
+       -0.4924
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.0868,
+       -0.4924
+      ],
+      [
+       0.171,
+       -0.4698
+      ],
+      [
+       0.25,
+       -0.433
+      ],
+      [
+       0.3214,
+       -0.383
+      ],
+      [
+       0.383,
+       -0.3214
+      ],
+      [
+       0.433,
+       -0.25
+      ],
+      [
+       0.4698,
+       -0.171
+      ],
+      [
+       0.4924,
+       -0.0868
+      ]
+     ],
+     [
+      [
+       0.4769,
+       0
+      ],
+      [
+       0.4696,
+       -0.0828
+      ],
+      [
+       0.4481,
+       -0.1631
+      ],
+      [
+       0.413,
+       -0.2384
+      ],
+      [
+       0.3653,
+       -0.3065
+      ],
+      [
+       0.3065,
+       -0.3653
+      ],
+      [
+       0.2384,
+       -0.413
+      ],
+      [
+       0.1631,
+       -0.4481
+      ],
+      [
+       0.0828,
+       -0.4696
+      ],
+      [
+       0,
+       -0.4769
+      ],
+      [
+       -0.0828,
+       -0.4696
+      ],
+      [
+       -0.1631,
+       -0.4481
+      ],
+      [
+       -0.2384,
+       -0.413
+      ],
+      [
+       -0.3065,
+       -0.3653
+      ],
+      [
+       -0.3653,
+       -0.3065
+      ],
+      [
+       -0.413,
+       -0.2384
+      ],
+      [
+       -0.4481,
+       -0.1631
+      ],
+      [
+       -0.4696,
+       -0.0828
+      ],
+      [
+       -0.4769,
+       0
+      ],
+      [
+       -0.4696,
+       0.0828
+      ],
+      [
+       -0.4481,
+       0.1631
+      ],
+      [
+       -0.413,
+       0.2384
+      ],
+      [
+       -0.3653,
+       0.3065
+      ],
+      [
+       -0.3065,
+       0.3653
+      ],
+      [
+       -0.2384,
+       0.413
+      ],
+      [
+       -0.1631,
+       0.4481
+      ],
+      [
+       -0.0828,
+       0.4696
+      ],
+      [
+       0,
+       0.4769
+      ],
+      [
+       0.0828,
+       0.4696
+      ],
+      [
+       0.1631,
+       0.4481
+      ],
+      [
+       0.2384,
+       0.413
+      ],
+      [
+       0.3065,
+       0.3653
+      ],
+      [
+       0.3653,
+       0.3065
+      ],
+      [
+       0.413,
+       0.2384
+      ],
+      [
+       0.4481,
+       0.1631
+      ],
+      [
+       0.4696,
+       0.0828
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "shikiri_frente",
+   "kind": "part",
+   "shape": "block",
+   "name": "Linha Shikiri-sen (frente)",
+   "color": "#d4a348",
+   "position": [
+    0,
+    0.355,
+    7.552
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6.44,
+    0.05,
+    0.28
+   ],
+   "anchored": true
+  },
+  {
+   "id": "shikiri_tras",
+   "kind": "part",
+   "shape": "block",
+   "name": "Linha Shikiri-sen (tras)",
+   "color": "#d4a348",
+   "position": [
+    0,
+    0.355,
+    -7.552
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6.44,
+    0.05,
+    0.28
+   ],
+   "anchored": true
+  },
+  {
+   "id": "sketch_1",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pilar Arena NE",
+   "color": "#1e2430",
+   "position": [
+    10.974,
+    0.18,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.1,
+    0.36,
+    1.8187
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.25,
+       0.5
+      ],
+      [
+       -0.25,
+       0.5
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.25,
+       -0.5
+      ],
+      [
+       0.25,
+       -0.5
+      ]
+     ],
+     [
+      [
+       0.2619,
+       0
+      ],
+      [
+       0.131,
+       -0.2619
+      ],
+      [
+       -0.131,
+       -0.2619
+      ],
+      [
+       -0.2619,
+       0
+      ],
+      [
+       -0.131,
+       0.2619
+      ],
+      [
+       0.131,
+       0.2619
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35
+  },
+  {
+   "id": "cylinder_2",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Farol LED Arena NE",
+   "color": "#00e5ff",
+   "position": [
+    10.974,
+    0.48,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.46,
+    0.42,
+    0.46
+   ],
+   "anchored": true,
+   "scripts": [
+    {
+     "id": "led_start_7",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_1",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "repeat_6",
+       "op": "repeat",
+       "args": {
+        "times": 8
+       },
+       "body": [
+        {
+         "id": "setColor_2",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_3",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_4",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_5",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_kaiju_14",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_8",
+       "op": "receive",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "repeat_13",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "setColor_9",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_10",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        },
+        {
+         "id": "setColor_11",
+         "op": "setColor",
+         "args": {
+          "color": "#1b2a35"
+         }
+        },
+        {
+         "id": "wait_12",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_rave_23",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_15",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "forever_22",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_16",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_17",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_18",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_19",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_20",
+         "op": "setColor",
+         "args": {
+          "color": "#6e99ca"
+         }
+        },
+        {
+         "id": "wait_21",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cylinder_3",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Tampa Pilar NE",
+   "color": "#d92638",
+   "position": [
+    10.974,
+    0.74,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.64,
+    0.12,
+    0.64
+   ],
+   "anchored": true
+  },
+  {
+   "id": "sketch_4",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pilar Arena NO",
+   "color": "#1e2430",
+   "position": [
+    -10.974,
+    0.18,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.1,
+    0.36,
+    1.8187
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.25,
+       0.5
+      ],
+      [
+       -0.25,
+       0.5
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.25,
+       -0.5
+      ],
+      [
+       0.25,
+       -0.5
+      ]
+     ],
+     [
+      [
+       0.2619,
+       0
+      ],
+      [
+       0.131,
+       -0.2619
+      ],
+      [
+       -0.131,
+       -0.2619
+      ],
+      [
+       -0.2619,
+       0
+      ],
+      [
+       -0.131,
+       0.2619
+      ],
+      [
+       0.131,
+       0.2619
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35
+  },
+  {
+   "id": "cylinder_5",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Farol LED Arena NO",
+   "color": "#00e5ff",
+   "position": [
+    -10.974,
+    0.48,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.46,
+    0.42,
+    0.46
+   ],
+   "anchored": true,
+   "scripts": [
+    {
+     "id": "led_start_30",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_24",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "repeat_29",
+       "op": "repeat",
+       "args": {
+        "times": 8
+       },
+       "body": [
+        {
+         "id": "setColor_25",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_26",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_27",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_28",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_kaiju_37",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_31",
+       "op": "receive",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "repeat_36",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "setColor_32",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_33",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        },
+        {
+         "id": "setColor_34",
+         "op": "setColor",
+         "args": {
+          "color": "#1b2a35"
+         }
+        },
+        {
+         "id": "wait_35",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_rave_46",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_38",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "forever_45",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_39",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_40",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_41",
+         "op": "setColor",
+         "args": {
+          "color": "#b480d5"
+         }
+        },
+        {
+         "id": "wait_42",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_43",
+         "op": "setColor",
+         "args": {
+          "color": "#ff98dc"
+         }
+        },
+        {
+         "id": "wait_44",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cylinder_6",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Tampa Pilar NO",
+   "color": "#d92638",
+   "position": [
+    -10.974,
+    0.74,
+    10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.64,
+    0.12,
+    0.64
+   ],
+   "anchored": true
+  },
+  {
+   "id": "sketch_7",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pilar Arena SE",
+   "color": "#1e2430",
+   "position": [
+    10.974,
+    0.18,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.1,
+    0.36,
+    1.8187
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.25,
+       0.5
+      ],
+      [
+       -0.25,
+       0.5
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.25,
+       -0.5
+      ],
+      [
+       0.25,
+       -0.5
+      ]
+     ],
+     [
+      [
+       0.2619,
+       0
+      ],
+      [
+       0.131,
+       -0.2619
+      ],
+      [
+       -0.131,
+       -0.2619
+      ],
+      [
+       -0.2619,
+       0
+      ],
+      [
+       -0.131,
+       0.2619
+      ],
+      [
+       0.131,
+       0.2619
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35
+  },
+  {
+   "id": "cylinder_8",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Farol LED Arena SE",
+   "color": "#00e5ff",
+   "position": [
+    10.974,
+    0.48,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.46,
+    0.42,
+    0.46
+   ],
+   "anchored": true,
+   "scripts": [
+    {
+     "id": "led_start_53",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_47",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "repeat_52",
+       "op": "repeat",
+       "args": {
+        "times": 8
+       },
+       "body": [
+        {
+         "id": "setColor_48",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_49",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_50",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_51",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_kaiju_60",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_54",
+       "op": "receive",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "repeat_59",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "setColor_55",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_56",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        },
+        {
+         "id": "setColor_57",
+         "op": "setColor",
+         "args": {
+          "color": "#1b2a35"
+         }
+        },
+        {
+         "id": "wait_58",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_rave_69",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_61",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "forever_68",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_62",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_63",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_64",
+         "op": "setColor",
+         "args": {
+          "color": "#6e99ca"
+         }
+        },
+        {
+         "id": "wait_65",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_66",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_67",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cylinder_9",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Tampa Pilar SE",
+   "color": "#d92638",
+   "position": [
+    10.974,
+    0.74,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.64,
+    0.12,
+    0.64
+   ],
+   "anchored": true
+  },
+  {
+   "id": "sketch_10",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pilar Arena SO",
+   "color": "#1e2430",
+   "position": [
+    -10.974,
+    0.18,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.1,
+    0.36,
+    1.8187
+   ],
+   "anchored": true,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.25,
+       0.5
+      ],
+      [
+       -0.25,
+       0.5
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.25,
+       -0.5
+      ],
+      [
+       0.25,
+       -0.5
+      ]
+     ],
+     [
+      [
+       0.2619,
+       0
+      ],
+      [
+       0.131,
+       -0.2619
+      ],
+      [
+       -0.131,
+       -0.2619
+      ],
+      [
+       -0.2619,
+       0
+      ],
+      [
+       -0.131,
+       0.2619
+      ],
+      [
+       0.131,
+       0.2619
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35
+  },
+  {
+   "id": "cylinder_11",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Farol LED Arena SO",
+   "color": "#00e5ff",
+   "position": [
+    -10.974,
+    0.48,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.46,
+    0.42,
+    0.46
+   ],
+   "anchored": true,
+   "scripts": [
+    {
+     "id": "led_start_76",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_70",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "repeat_75",
+       "op": "repeat",
+       "args": {
+        "times": 8
+       },
+       "body": [
+        {
+         "id": "setColor_71",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "wait_72",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_73",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_74",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_kaiju_83",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_77",
+       "op": "receive",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "repeat_82",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "setColor_78",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_79",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        },
+        {
+         "id": "setColor_80",
+         "op": "setColor",
+         "args": {
+          "color": "#1b2a35"
+         }
+        },
+        {
+         "id": "wait_81",
+         "op": "wait",
+         "args": {
+          "secs": 0.15
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_rave_92",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_84",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "forever_91",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_85",
+         "op": "setColor",
+         "args": {
+          "color": "#b480d5"
+         }
+        },
+        {
+         "id": "wait_86",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_87",
+         "op": "setColor",
+         "args": {
+          "color": "#ff98dc"
+         }
+        },
+        {
+         "id": "wait_88",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_89",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_90",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cylinder_12",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Tampa Pilar SO",
+   "color": "#d92638",
+   "position": [
+    -10.974,
+    0.74,
+    -10.974
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.64,
+    0.12,
+    0.64
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cls_chassi_corpo",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Chassi Principal",
+   "color": "#222834",
+   "position": [
+    0,
+    1.24,
+    -5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.2,
+    1.24,
+    3.3
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35,
+   "scripts": [
+    {
+     "id": "sf_103",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_93",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_94",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_104",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_95",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_96",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_102",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_97",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_99",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_98",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_101",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_100",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sumo_ato2_110",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_105",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "say_106",
+       "op": "say",
+       "args": {
+        "text": "SUMOOOOOOOO!!"
+       }
+      },
+      {
+       "id": "repeat_108",
+       "op": "repeat",
+       "args": {
+        "times": 24
+       },
+       "body": [
+        {
+         "id": "broadcast_107",
+         "op": "broadcast",
+         "args": {
+          "msg": "sumo_frente"
+         }
+        }
+       ]
+      },
+      {
+       "id": "think_109",
+       "op": "think",
+       "args": {
+        "text": "Opa... o que tá caindo do céu?!"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_ato3_115",
+     "x": 320,
+     "y": 260,
+     "blocks": [
+      {
+       "id": "receive_111",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_112",
+       "op": "say",
+       "args": {
+        "text": "QUE AULA É ESSA?! RECUAR!!"
+       }
+      },
+      {
+       "id": "repeat_114",
+       "op": "repeat",
+       "args": {
+        "times": 24
+       },
+       "body": [
+        {
+         "id": "broadcast_113",
+         "op": "broadcast",
+         "args": {
+          "msg": "sumo_tras"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sumo_susto_118",
+     "x": 320,
+     "y": 440,
+     "blocks": [
+      {
+       "id": "receive_116",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "sayFor_117",
+       "op": "sayFor",
+       "args": {
+        "text": "SOCORRO!! UM PINTINHO GIGANTE!!",
+        "secs": 2.5
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_festa_128",
+     "x": 640,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_119",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "say_120",
+       "op": "say",
+       "args": {
+        "text": "60 FPS NO CELERON!!"
+       }
+      },
+      {
+       "id": "forever_127",
+       "op": "forever",
+       "body": [
+        {
+         "id": "repeat_122",
+         "op": "repeat",
+         "args": {
+          "times": 18
+         },
+         "body": [
+          {
+           "id": "broadcast_121",
+           "op": "broadcast",
+           "args": {
+            "msg": "sumo_frente"
+           }
+          }
+         ]
+        },
+        {
+         "id": "wait_123",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        },
+        {
+         "id": "repeat_125",
+         "op": "repeat",
+         "args": {
+          "times": 18
+         },
+         "body": [
+          {
+           "id": "broadcast_124",
+           "op": "broadcast",
+           "args": {
+            "msg": "sumo_tras"
+           }
+          }
+         ]
+        },
+        {
+         "id": "wait_126",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sumo_turbo_131",
+     "x": 640,
+     "y": 360,
+     "blocks": [
+      {
+       "id": "receive_129",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "sayFor_130",
+       "op": "sayFor",
+       "args": {
+        "text": "TURBO GABRIEL ABREU!!",
+        "secs": 1.5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_tampa_superior",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Tampa Superior Azul",
+   "color": "#1d5bbf",
+   "position": [
+    0,
+    1.94,
+    -5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.85,
+    0.16,
+    2.95
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35,
+   "scripts": [
+    {
+     "id": "sf_142",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_132",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_133",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_143",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_134",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_135",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_141",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_136",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_138",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_137",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_140",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_139",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_parachoque_tras",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Para-choque Traseiro",
+   "color": "#3a4354",
+   "position": [
+    0,
+    0.99,
+    -6.72
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.4,
+    0.34,
+    0.32
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "round": 0.7,
+   "scripts": [
+    {
+     "id": "sf_154",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_144",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_145",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_155",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_146",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_147",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_153",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_148",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_150",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_149",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_152",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_151",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_rampa_principal",
+   "kind": "part",
+   "shape": "wedge",
+   "name": "Rampa Frontal de Aço",
+   "color": "#cbd5e1",
+   "position": [
+    0,
+    1.06,
+    -2.4
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.4,
+    1.38,
+    1.9
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_166",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_156",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_157",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_167",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_158",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_159",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_165",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_160",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_162",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_161",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_164",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_163",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_lamina_ponta",
+   "kind": "part",
+   "shape": "wedge",
+   "name": "Lâmina da Rampa",
+   "color": "#475569",
+   "position": [
+    0,
+    0.45,
+    -1.32
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    3.4,
+    0.16,
+    0.36
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_178",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_168",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_169",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_179",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_170",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_171",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_177",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_172",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_174",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_173",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_176",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_175",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_faixa_tampa",
+   "kind": "part",
+   "shape": "block",
+   "name": "Faixa Decorativa",
+   "color": "#f59e0b",
+   "position": [
+    0,
+    2.03,
+    -4.18
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2.4,
+    0.05,
+    0.22
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_190",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_180",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_181",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_191",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_182",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_183",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_189",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_184",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_186",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_185",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_188",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_187",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_sketch_1",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pneu Esq",
+   "color": "#111318",
+   "position": [
+    -1.92,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    1.9,
+    0.58,
+    1.9
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4904,
+       0.0975
+      ],
+      [
+       0.4619,
+       0.1913
+      ],
+      [
+       0.4157,
+       0.2778
+      ],
+      [
+       0.3536,
+       0.3536
+      ],
+      [
+       0.2778,
+       0.4157
+      ],
+      [
+       0.1913,
+       0.4619
+      ],
+      [
+       0.0975,
+       0.4904
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.0975,
+       0.4904
+      ],
+      [
+       -0.1913,
+       0.4619
+      ],
+      [
+       -0.2778,
+       0.4157
+      ],
+      [
+       -0.3536,
+       0.3536
+      ],
+      [
+       -0.4157,
+       0.2778
+      ],
+      [
+       -0.4619,
+       0.1913
+      ],
+      [
+       -0.4904,
+       0.0975
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4904,
+       -0.0975
+      ],
+      [
+       -0.4619,
+       -0.1913
+      ],
+      [
+       -0.4157,
+       -0.2778
+      ],
+      [
+       -0.3536,
+       -0.3536
+      ],
+      [
+       -0.2778,
+       -0.4157
+      ],
+      [
+       -0.1913,
+       -0.4619
+      ],
+      [
+       -0.0975,
+       -0.4904
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.0975,
+       -0.4904
+      ],
+      [
+       0.1913,
+       -0.4619
+      ],
+      [
+       0.2778,
+       -0.4157
+      ],
+      [
+       0.3536,
+       -0.3536
+      ],
+      [
+       0.4157,
+       -0.2778
+      ],
+      [
+       0.4619,
+       -0.1913
+      ],
+      [
+       0.4904,
+       -0.0975
+      ]
+     ],
+     [
+      [
+       0.3263,
+       0
+      ],
+      [
+       0.3181,
+       -0.0726
+      ],
+      [
+       0.294,
+       -0.1416
+      ],
+      [
+       0.2551,
+       -0.2035
+      ],
+      [
+       0.2035,
+       -0.2551
+      ],
+      [
+       0.1416,
+       -0.294
+      ],
+      [
+       0.0726,
+       -0.3181
+      ],
+      [
+       0,
+       -0.3263
+      ],
+      [
+       -0.0726,
+       -0.3181
+      ],
+      [
+       -0.1416,
+       -0.294
+      ],
+      [
+       -0.2035,
+       -0.2551
+      ],
+      [
+       -0.2551,
+       -0.2035
+      ],
+      [
+       -0.294,
+       -0.1416
+      ],
+      [
+       -0.3181,
+       -0.0726
+      ],
+      [
+       -0.3263,
+       0
+      ],
+      [
+       -0.3181,
+       0.0726
+      ],
+      [
+       -0.294,
+       0.1416
+      ],
+      [
+       -0.2551,
+       0.2035
+      ],
+      [
+       -0.2035,
+       0.2551
+      ],
+      [
+       -0.1416,
+       0.294
+      ],
+      [
+       -0.0726,
+       0.3181
+      ],
+      [
+       0,
+       0.3263
+      ],
+      [
+       0.0726,
+       0.3181
+      ],
+      [
+       0.1416,
+       0.294
+      ],
+      [
+       0.2035,
+       0.2551
+      ],
+      [
+       0.2551,
+       0.2035
+      ],
+      [
+       0.294,
+       0.1416
+      ],
+      [
+       0.3181,
+       0.0726
+      ]
+     ]
+    ]
+   ],
+   "scripts": [
+    {
+     "id": "sf_204",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_192",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_193",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_196",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_205",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_194",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_195",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_197",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_203",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_198",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_200",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_199",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_202",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_201",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_sketch_2",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Roda 4 Furos Esq",
+   "color": "#f59e0b",
+   "position": [
+    -1.96,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    1.28,
+    0.44,
+    1.28
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4875,
+       0.1113
+      ],
+      [
+       0.4505,
+       0.2169
+      ],
+      [
+       0.3909,
+       0.3117
+      ],
+      [
+       0.3117,
+       0.3909
+      ],
+      [
+       0.2169,
+       0.4505
+      ],
+      [
+       0.1113,
+       0.4875
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.1113,
+       0.4875
+      ],
+      [
+       -0.2169,
+       0.4505
+      ],
+      [
+       -0.3117,
+       0.3909
+      ],
+      [
+       -0.3909,
+       0.3117
+      ],
+      [
+       -0.4505,
+       0.2169
+      ],
+      [
+       -0.4875,
+       0.1113
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4875,
+       -0.1113
+      ],
+      [
+       -0.4505,
+       -0.2169
+      ],
+      [
+       -0.3909,
+       -0.3117
+      ],
+      [
+       -0.3117,
+       -0.3909
+      ],
+      [
+       -0.2169,
+       -0.4505
+      ],
+      [
+       -0.1113,
+       -0.4875
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.1113,
+       -0.4875
+      ],
+      [
+       0.2169,
+       -0.4505
+      ],
+      [
+       0.3117,
+       -0.3909
+      ],
+      [
+       0.3909,
+       -0.3117
+      ],
+      [
+       0.4505,
+       -0.2169
+      ],
+      [
+       0.4875,
+       -0.1113
+      ]
+     ],
+     [
+      [
+       0.0938,
+       0
+      ],
+      [
+       0.0812,
+       -0.0469
+      ],
+      [
+       0.0469,
+       -0.0812
+      ],
+      [
+       0,
+       -0.0937
+      ],
+      [
+       -0.0469,
+       -0.0812
+      ],
+      [
+       -0.0812,
+       -0.0469
+      ],
+      [
+       -0.0937,
+       0
+      ],
+      [
+       -0.0812,
+       0.0469
+      ],
+      [
+       -0.0469,
+       0.0812
+      ],
+      [
+       0,
+       0.0938
+      ],
+      [
+       0.0469,
+       0.0812
+      ],
+      [
+       0.0812,
+       0.0469
+      ]
+     ],
+     [
+      [
+       0.3216,
+       0.2044
+      ],
+      [
+       0.31,
+       0.1536
+      ],
+      [
+       0.2775,
+       0.1128
+      ],
+      [
+       0.2305,
+       0.0901
+      ],
+      [
+       0.1783,
+       0.0901
+      ],
+      [
+       0.1313,
+       0.1128
+      ],
+      [
+       0.0988,
+       0.1536
+      ],
+      [
+       0.0872,
+       0.2044
+      ],
+      [
+       0.0988,
+       0.2552
+      ],
+      [
+       0.1313,
+       0.296
+      ],
+      [
+       0.1783,
+       0.3186
+      ],
+      [
+       0.2305,
+       0.3186
+      ],
+      [
+       0.2775,
+       0.296
+      ],
+      [
+       0.31,
+       0.2552
+      ]
+     ],
+     [
+      [
+       -0.0872,
+       0.2044
+      ],
+      [
+       -0.0988,
+       0.1536
+      ],
+      [
+       -0.1313,
+       0.1128
+      ],
+      [
+       -0.1783,
+       0.0901
+      ],
+      [
+       -0.2305,
+       0.0901
+      ],
+      [
+       -0.2775,
+       0.1128
+      ],
+      [
+       -0.31,
+       0.1536
+      ],
+      [
+       -0.3216,
+       0.2044
+      ],
+      [
+       -0.31,
+       0.2552
+      ],
+      [
+       -0.2775,
+       0.296
+      ],
+      [
+       -0.2305,
+       0.3186
+      ],
+      [
+       -0.1783,
+       0.3186
+      ],
+      [
+       -0.1313,
+       0.296
+      ],
+      [
+       -0.0988,
+       0.2552
+      ]
+     ],
+     [
+      [
+       -0.0872,
+       -0.2044
+      ],
+      [
+       -0.0988,
+       -0.2552
+      ],
+      [
+       -0.1313,
+       -0.296
+      ],
+      [
+       -0.1783,
+       -0.3186
+      ],
+      [
+       -0.2305,
+       -0.3186
+      ],
+      [
+       -0.2775,
+       -0.296
+      ],
+      [
+       -0.31,
+       -0.2552
+      ],
+      [
+       -0.3216,
+       -0.2044
+      ],
+      [
+       -0.31,
+       -0.1536
+      ],
+      [
+       -0.2775,
+       -0.1128
+      ],
+      [
+       -0.2305,
+       -0.0901
+      ],
+      [
+       -0.1783,
+       -0.0901
+      ],
+      [
+       -0.1313,
+       -0.1128
+      ],
+      [
+       -0.0988,
+       -0.1536
+      ]
+     ],
+     [
+      [
+       0.3216,
+       -0.2044
+      ],
+      [
+       0.31,
+       -0.2552
+      ],
+      [
+       0.2775,
+       -0.296
+      ],
+      [
+       0.2305,
+       -0.3186
+      ],
+      [
+       0.1783,
+       -0.3186
+      ],
+      [
+       0.1313,
+       -0.296
+      ],
+      [
+       0.0988,
+       -0.2552
+      ],
+      [
+       0.0872,
+       -0.2044
+      ],
+      [
+       0.0988,
+       -0.1536
+      ],
+      [
+       0.1313,
+       -0.1128
+      ],
+      [
+       0.1783,
+       -0.0901
+      ],
+      [
+       0.2305,
+       -0.0901
+      ],
+      [
+       0.2775,
+       -0.1128
+      ],
+      [
+       0.31,
+       -0.1536
+      ]
+     ]
+    ]
+   ],
+   "scripts": [
+    {
+     "id": "sf_218",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_206",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_207",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_210",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_219",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_208",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_209",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_211",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_217",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_212",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_214",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_213",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_216",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_215",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_3",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Eixo Esq",
+   "color": "#d1d5db",
+   "position": [
+    -1.78,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    0.22,
+    0.98,
+    0.22
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_232",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_220",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_221",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_224",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_233",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_222",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_223",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_225",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_231",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_226",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_228",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_227",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_230",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_229",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_sketch_4",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Pneu Dir",
+   "color": "#111318",
+   "position": [
+    1.92,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    1.9,
+    0.58,
+    1.9
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4904,
+       0.0975
+      ],
+      [
+       0.4619,
+       0.1913
+      ],
+      [
+       0.4157,
+       0.2778
+      ],
+      [
+       0.3536,
+       0.3536
+      ],
+      [
+       0.2778,
+       0.4157
+      ],
+      [
+       0.1913,
+       0.4619
+      ],
+      [
+       0.0975,
+       0.4904
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.0975,
+       0.4904
+      ],
+      [
+       -0.1913,
+       0.4619
+      ],
+      [
+       -0.2778,
+       0.4157
+      ],
+      [
+       -0.3536,
+       0.3536
+      ],
+      [
+       -0.4157,
+       0.2778
+      ],
+      [
+       -0.4619,
+       0.1913
+      ],
+      [
+       -0.4904,
+       0.0975
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4904,
+       -0.0975
+      ],
+      [
+       -0.4619,
+       -0.1913
+      ],
+      [
+       -0.4157,
+       -0.2778
+      ],
+      [
+       -0.3536,
+       -0.3536
+      ],
+      [
+       -0.2778,
+       -0.4157
+      ],
+      [
+       -0.1913,
+       -0.4619
+      ],
+      [
+       -0.0975,
+       -0.4904
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.0975,
+       -0.4904
+      ],
+      [
+       0.1913,
+       -0.4619
+      ],
+      [
+       0.2778,
+       -0.4157
+      ],
+      [
+       0.3536,
+       -0.3536
+      ],
+      [
+       0.4157,
+       -0.2778
+      ],
+      [
+       0.4619,
+       -0.1913
+      ],
+      [
+       0.4904,
+       -0.0975
+      ]
+     ],
+     [
+      [
+       0.3263,
+       0
+      ],
+      [
+       0.3181,
+       -0.0726
+      ],
+      [
+       0.294,
+       -0.1416
+      ],
+      [
+       0.2551,
+       -0.2035
+      ],
+      [
+       0.2035,
+       -0.2551
+      ],
+      [
+       0.1416,
+       -0.294
+      ],
+      [
+       0.0726,
+       -0.3181
+      ],
+      [
+       0,
+       -0.3263
+      ],
+      [
+       -0.0726,
+       -0.3181
+      ],
+      [
+       -0.1416,
+       -0.294
+      ],
+      [
+       -0.2035,
+       -0.2551
+      ],
+      [
+       -0.2551,
+       -0.2035
+      ],
+      [
+       -0.294,
+       -0.1416
+      ],
+      [
+       -0.3181,
+       -0.0726
+      ],
+      [
+       -0.3263,
+       0
+      ],
+      [
+       -0.3181,
+       0.0726
+      ],
+      [
+       -0.294,
+       0.1416
+      ],
+      [
+       -0.2551,
+       0.2035
+      ],
+      [
+       -0.2035,
+       0.2551
+      ],
+      [
+       -0.1416,
+       0.294
+      ],
+      [
+       -0.0726,
+       0.3181
+      ],
+      [
+       0,
+       0.3263
+      ],
+      [
+       0.0726,
+       0.3181
+      ],
+      [
+       0.1416,
+       0.294
+      ],
+      [
+       0.2035,
+       0.2551
+      ],
+      [
+       0.2551,
+       0.2035
+      ],
+      [
+       0.294,
+       0.1416
+      ],
+      [
+       0.3181,
+       0.0726
+      ]
+     ]
+    ]
+   ],
+   "scripts": [
+    {
+     "id": "sf_246",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_234",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_235",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_238",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_247",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_236",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_237",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_239",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_245",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_240",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_242",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_241",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_244",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_243",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_sketch_5",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Roda 4 Furos Dir",
+   "color": "#f59e0b",
+   "position": [
+    1.96,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    1.28,
+    0.44,
+    1.28
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       0.5,
+       0
+      ],
+      [
+       0.4875,
+       0.1113
+      ],
+      [
+       0.4505,
+       0.2169
+      ],
+      [
+       0.3909,
+       0.3117
+      ],
+      [
+       0.3117,
+       0.3909
+      ],
+      [
+       0.2169,
+       0.4505
+      ],
+      [
+       0.1113,
+       0.4875
+      ],
+      [
+       0,
+       0.5
+      ],
+      [
+       -0.1113,
+       0.4875
+      ],
+      [
+       -0.2169,
+       0.4505
+      ],
+      [
+       -0.3117,
+       0.3909
+      ],
+      [
+       -0.3909,
+       0.3117
+      ],
+      [
+       -0.4505,
+       0.2169
+      ],
+      [
+       -0.4875,
+       0.1113
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       -0.4875,
+       -0.1113
+      ],
+      [
+       -0.4505,
+       -0.2169
+      ],
+      [
+       -0.3909,
+       -0.3117
+      ],
+      [
+       -0.3117,
+       -0.3909
+      ],
+      [
+       -0.2169,
+       -0.4505
+      ],
+      [
+       -0.1113,
+       -0.4875
+      ],
+      [
+       0,
+       -0.5
+      ],
+      [
+       0.1113,
+       -0.4875
+      ],
+      [
+       0.2169,
+       -0.4505
+      ],
+      [
+       0.3117,
+       -0.3909
+      ],
+      [
+       0.3909,
+       -0.3117
+      ],
+      [
+       0.4505,
+       -0.2169
+      ],
+      [
+       0.4875,
+       -0.1113
+      ]
+     ],
+     [
+      [
+       0.0938,
+       0
+      ],
+      [
+       0.0812,
+       -0.0469
+      ],
+      [
+       0.0469,
+       -0.0812
+      ],
+      [
+       0,
+       -0.0937
+      ],
+      [
+       -0.0469,
+       -0.0812
+      ],
+      [
+       -0.0812,
+       -0.0469
+      ],
+      [
+       -0.0937,
+       0
+      ],
+      [
+       -0.0812,
+       0.0469
+      ],
+      [
+       -0.0469,
+       0.0812
+      ],
+      [
+       0,
+       0.0938
+      ],
+      [
+       0.0469,
+       0.0812
+      ],
+      [
+       0.0812,
+       0.0469
+      ]
+     ],
+     [
+      [
+       0.3216,
+       0.2044
+      ],
+      [
+       0.31,
+       0.1536
+      ],
+      [
+       0.2775,
+       0.1128
+      ],
+      [
+       0.2305,
+       0.0901
+      ],
+      [
+       0.1783,
+       0.0901
+      ],
+      [
+       0.1313,
+       0.1128
+      ],
+      [
+       0.0988,
+       0.1536
+      ],
+      [
+       0.0872,
+       0.2044
+      ],
+      [
+       0.0988,
+       0.2552
+      ],
+      [
+       0.1313,
+       0.296
+      ],
+      [
+       0.1783,
+       0.3186
+      ],
+      [
+       0.2305,
+       0.3186
+      ],
+      [
+       0.2775,
+       0.296
+      ],
+      [
+       0.31,
+       0.2552
+      ]
+     ],
+     [
+      [
+       -0.0872,
+       0.2044
+      ],
+      [
+       -0.0988,
+       0.1536
+      ],
+      [
+       -0.1313,
+       0.1128
+      ],
+      [
+       -0.1783,
+       0.0901
+      ],
+      [
+       -0.2305,
+       0.0901
+      ],
+      [
+       -0.2775,
+       0.1128
+      ],
+      [
+       -0.31,
+       0.1536
+      ],
+      [
+       -0.3216,
+       0.2044
+      ],
+      [
+       -0.31,
+       0.2552
+      ],
+      [
+       -0.2775,
+       0.296
+      ],
+      [
+       -0.2305,
+       0.3186
+      ],
+      [
+       -0.1783,
+       0.3186
+      ],
+      [
+       -0.1313,
+       0.296
+      ],
+      [
+       -0.0988,
+       0.2552
+      ]
+     ],
+     [
+      [
+       -0.0872,
+       -0.2044
+      ],
+      [
+       -0.0988,
+       -0.2552
+      ],
+      [
+       -0.1313,
+       -0.296
+      ],
+      [
+       -0.1783,
+       -0.3186
+      ],
+      [
+       -0.2305,
+       -0.3186
+      ],
+      [
+       -0.2775,
+       -0.296
+      ],
+      [
+       -0.31,
+       -0.2552
+      ],
+      [
+       -0.3216,
+       -0.2044
+      ],
+      [
+       -0.31,
+       -0.1536
+      ],
+      [
+       -0.2775,
+       -0.1128
+      ],
+      [
+       -0.2305,
+       -0.0901
+      ],
+      [
+       -0.1783,
+       -0.0901
+      ],
+      [
+       -0.1313,
+       -0.1128
+      ],
+      [
+       -0.0988,
+       -0.1536
+      ]
+     ],
+     [
+      [
+       0.3216,
+       -0.2044
+      ],
+      [
+       0.31,
+       -0.2552
+      ],
+      [
+       0.2775,
+       -0.296
+      ],
+      [
+       0.2305,
+       -0.3186
+      ],
+      [
+       0.1783,
+       -0.3186
+      ],
+      [
+       0.1313,
+       -0.296
+      ],
+      [
+       0.0988,
+       -0.2552
+      ],
+      [
+       0.0872,
+       -0.2044
+      ],
+      [
+       0.0988,
+       -0.1536
+      ],
+      [
+       0.1313,
+       -0.1128
+      ],
+      [
+       0.1783,
+       -0.0901
+      ],
+      [
+       0.2305,
+       -0.0901
+      ],
+      [
+       0.2775,
+       -0.1128
+      ],
+      [
+       0.31,
+       -0.1536
+      ]
+     ]
+    ]
+   ],
+   "scripts": [
+    {
+     "id": "sf_260",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_248",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_249",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_252",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_261",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_250",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_251",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_253",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_259",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_254",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_256",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_255",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_258",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_257",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_6",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Eixo Dir",
+   "color": "#d1d5db",
+   "position": [
+    1.78,
+    1.29,
+    -5.25
+   ],
+   "rotation": [
+    0,
+    0,
+    1.5708
+   ],
+   "scale": [
+    0.22,
+    0.98,
+    0.22
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_274",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_262",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_263",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "turnAxis_266",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": 15
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_275",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_264",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_265",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "turnAxis_267",
+       "op": "turnAxis",
+       "args": {
+        "axis": "x",
+        "deg": -15
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_273",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_268",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_270",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_269",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_272",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_271",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_suporte_ultrassonico",
+   "kind": "part",
+   "shape": "block",
+   "name": "Suporte do Sensor",
+   "color": "#334155",
+   "position": [
+    0,
+    2.14,
+    -3.74
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.4,
+    0.24,
+    0.34
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_286",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_276",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_277",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_287",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_278",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_279",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_285",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_280",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_282",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_281",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_284",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_283",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_placa_hcsr04",
+   "kind": "part",
+   "shape": "block",
+   "name": "Placa Ultrassônico HC-SR04",
+   "color": "#1e40af",
+   "position": [
+    0,
+    2.52,
+    -3.66
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.85,
+    0.72,
+    0.16
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_298",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_288",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_289",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_299",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_290",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_291",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_297",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_292",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_294",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_293",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_296",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_295",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cristal_hcsr04",
+   "kind": "part",
+   "shape": "block",
+   "name": "Cristal do Sensor",
+   "color": "#cbd5e1",
+   "position": [
+    0,
+    2.76,
+    -3.55
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.24,
+    0.12,
+    0.08
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_310",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_300",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_301",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_311",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_302",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_303",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_309",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_304",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_306",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_305",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_308",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_307",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_7",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Olho Ultrassônico Esq",
+   "color": "#e2e8f0",
+   "position": [
+    -0.48,
+    2.52,
+    -3.46
+   ],
+   "rotation": [
+    1.5708,
+    0,
+    0
+   ],
+   "scale": [
+    0.54,
+    0.32,
+    0.54
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_322",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_312",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_313",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_323",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_314",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_315",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_321",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_316",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_318",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_317",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_320",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_319",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_8",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Grade Sensor Esq",
+   "color": "#1e293b",
+   "position": [
+    -0.48,
+    2.52,
+    -3.29
+   ],
+   "rotation": [
+    1.5708,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.05,
+    0.4
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_334",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_324",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_325",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_335",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_326",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_327",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_333",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_328",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_330",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_329",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_332",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_331",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_9",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Olho Ultrassônico Dir",
+   "color": "#e2e8f0",
+   "position": [
+    0.48,
+    2.52,
+    -3.46
+   ],
+   "rotation": [
+    1.5708,
+    0,
+    0
+   ],
+   "scale": [
+    0.54,
+    0.32,
+    0.54
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_346",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_336",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_337",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_347",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_338",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_339",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_345",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_340",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_342",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_341",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_344",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_343",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_10",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Grade Sensor Dir",
+   "color": "#1e293b",
+   "position": [
+    0.48,
+    2.52,
+    -3.29
+   ],
+   "rotation": [
+    1.5708,
+    0,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.05,
+    0.4
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_358",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_348",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_349",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_359",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_350",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_351",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_357",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_352",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_354",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_353",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_356",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_355",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_modulo_controle",
+   "kind": "part",
+   "shape": "sketch",
+   "name": "Módulo Controlador",
+   "color": "#1e293b",
+   "position": [
+    0,
+    2.19,
+    -5.58
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    2,
+    0.34,
+    1.15
+   ],
+   "anchored": false,
+   "profile": [
+    [
+     [
+      [
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.5,
+       0.5
+      ]
+     ]
+    ]
+   ],
+   "round": 0.35,
+   "scripts": [
+    {
+     "id": "sf_370",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_360",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_361",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_371",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_362",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_363",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_369",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_364",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_366",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_365",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_368",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_367",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_botao_start",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "Botão Ligar/Partida",
+   "color": "#ef4444",
+   "position": [
+    -0.58,
+    2.44,
+    -5.58
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.36,
+    0.16,
+    0.36
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_382",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_372",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_373",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_383",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_374",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_375",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_381",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_376",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_378",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_377",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_380",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_379",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_led_verde",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "LED Pronto",
+   "color": "#22c55e",
+   "position": [
+    0.42,
+    2.41,
+    -5.58
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.18,
+    0.1,
+    0.18
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_396",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_384",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_385",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      },
+      {
+       "id": "setColor_388",
+       "op": "setColor",
+       "args": {
+        "color": "#4b974b"
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_397",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_386",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_387",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      },
+      {
+       "id": "setColor_389",
+       "op": "setColor",
+       "args": {
+        "color": "#c4281c"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_395",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_390",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_392",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_391",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_394",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_393",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_led_amarelo",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "LED Busca",
+   "color": "#facc15",
+   "position": [
+    0.72,
+    2.41,
+    -5.58
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.18,
+    0.1,
+    0.18
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_408",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_398",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_399",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_409",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_400",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_401",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_407",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_402",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_404",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_403",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_406",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_405",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "led_busca_416",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_410",
+       "op": "flag"
+      },
+      {
+       "id": "forever_415",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_411",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_412",
+         "op": "wait",
+         "args": {
+          "secs": 0.25
+         }
+        },
+        {
+         "id": "setColor_413",
+         "op": "setColor",
+         "args": {
+          "color": "#1b2a35"
+         }
+        },
+        {
+         "id": "wait_414",
+         "op": "wait",
+         "args": {
+          "secs": 0.25
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_block_11",
+   "kind": "part",
+   "shape": "block",
+   "name": "Sensor de Linha Esq",
+   "color": "#111827",
+   "position": [
+    -1.18,
+    0.56,
+    -3.52
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    0.2,
+    0.34
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_427",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_417",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_418",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_428",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_419",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_420",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_426",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_421",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_423",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_422",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_425",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_424",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_12",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "LED Sensor Linha Esq",
+   "color": "#38bdf8",
+   "position": [
+    -1.18,
+    0.43,
+    -3.52
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.16,
+    0.06,
+    0.16
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_439",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_429",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_430",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_440",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_431",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_432",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_438",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_433",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_435",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_434",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_437",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_436",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_block_13",
+   "kind": "part",
+   "shape": "block",
+   "name": "Sensor de Linha Dir",
+   "color": "#111827",
+   "position": [
+    1.18,
+    0.56,
+    -3.52
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.34,
+    0.2,
+    0.34
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_451",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_441",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_442",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_452",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_443",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_444",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_450",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_445",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_447",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_446",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_449",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_448",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cls_cylinder_14",
+   "kind": "part",
+   "shape": "cylinder",
+   "name": "LED Sensor Linha Dir",
+   "color": "#38bdf8",
+   "position": [
+    1.18,
+    0.43,
+    -3.52
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.16,
+    0.06,
+    0.16
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "sf_463",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_453",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_frente"
+       }
+      },
+      {
+       "id": "move_454",
+       "op": "move",
+       "args": {
+        "steps": 0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "st_464",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_455",
+       "op": "receive",
+       "args": {
+        "msg": "sumo_tras"
+       }
+      },
+      {
+       "id": "move_456",
+       "op": "move",
+       "args": {
+        "steps": -0.25
+       }
+      }
+     ]
+    },
+    {
+     "id": "sumo_pulo_462",
+     "x": 24,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_457",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "repeat_459",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_458",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_461",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_460",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gyro_core",
+   "kind": "part",
+   "shape": "sphere",
+   "name": "Núcleo do Portal",
+   "color": "#b480d5",
+   "position": [
+    0,
+    11.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "gc_spin_469",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_465",
+       "op": "flag"
+      },
+      {
+       "id": "forever_468",
+       "op": "forever",
+       "body": [
+        {
+         "id": "turnAxis_466",
+         "op": "turnAxis",
+         "args": {
+          "axis": "y",
+          "deg": 6
+         }
+        },
+        {
+         "id": "turnAxis_467",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 4
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "gc_color_481",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_470",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "forever_480",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_471",
+         "op": "setColor",
+         "args": {
+          "color": "#b480d5"
+         }
+        },
+        {
+         "id": "setSize_472",
+         "op": "setSize",
+         "args": {
+          "pct": 140
+         }
+        },
+        {
+         "id": "wait_473",
+         "op": "wait",
+         "args": {
+          "secs": 0.25
+         }
+        },
+        {
+         "id": "setColor_474",
+         "op": "setColor",
+         "args": {
+          "color": "#ff98dc"
+         }
+        },
+        {
+         "id": "setSize_475",
+         "op": "setSize",
+         "args": {
+          "pct": 80
+         }
+        },
+        {
+         "id": "wait_476",
+         "op": "wait",
+         "args": {
+          "secs": 0.25
+         }
+        },
+        {
+         "id": "setColor_477",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "setSize_478",
+         "op": "setSize",
+         "args": {
+          "pct": 120
+         }
+        },
+        {
+         "id": "wait_479",
+         "op": "wait",
+         "args": {
+          "secs": 0.25
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gyro_bar_1",
+   "kind": "part",
+   "shape": "block",
+   "name": "Anel Giroscópio X",
+   "color": "#6e99ca",
+   "position": [
+    0,
+    11.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    6.5,
+    0.35,
+    0.35
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "gb1_486",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_482",
+       "op": "flag"
+      },
+      {
+       "id": "forever_485",
+       "op": "forever",
+       "body": [
+        {
+         "id": "turnAxis_483",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 7
+         }
+        },
+        {
+         "id": "turnAxis_484",
+         "op": "turnAxis",
+         "args": {
+          "axis": "y",
+          "deg": 4
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gyro_bar_2",
+   "kind": "part",
+   "shape": "block",
+   "name": "Anel Giroscópio Y",
+   "color": "#f5cd30",
+   "position": [
+    0,
+    11.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.35,
+    0.35,
+    6.5
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "gb2_491",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_487",
+       "op": "flag"
+      },
+      {
+       "id": "forever_490",
+       "op": "forever",
+       "body": [
+        {
+         "id": "turnAxis_488",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": -9
+         }
+        },
+        {
+         "id": "turnAxis_489",
+         "op": "turnAxis",
+         "args": {
+          "axis": "y",
+          "deg": 5
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gyro_bar_3",
+   "kind": "part",
+   "shape": "block",
+   "name": "Anel Giroscópio Z",
+   "color": "#c4281c",
+   "position": [
+    0,
+    11.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.35,
+    5.2,
+    0.35
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "gb3_496",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_492",
+       "op": "flag"
+      },
+      {
+       "id": "forever_495",
+       "op": "forever",
+       "body": [
+        {
+         "id": "turnAxis_493",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 6
+         }
+        },
+        {
+         "id": "turnAxis_494",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": -8
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prof_gabriel",
+   "kind": "model",
+   "modelId": "pessoa-1",
+   "name": "Prof. Gabriel",
+   "color": "#a3a2a5",
+   "position": [
+    8.5,
+    1.23,
+    6.5
+   ],
+   "rotation": [
+    0,
+    -2.35,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "diretor_show_528",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_497",
+       "op": "flag"
+      },
+      {
+       "id": "camFollow_498",
+       "op": "camFollow",
+       "args": {
+        "target": "self"
+       }
+      },
+      {
+       "id": "pointTo_499",
+       "op": "pointTo",
+       "args": {
+        "target": "cls_chassi_corpo"
+       }
+      },
+      {
+       "id": "sayFor_500",
+       "op": "sayFor",
+       "args": {
+        "text": "Fala galera! Hoje é só um sumô bem simples...",
+        "secs": 2.6
+       }
+      },
+      {
+       "id": "broadcastWait_501",
+       "op": "broadcastWait",
+       "args": {
+        "msg": "ato1_juiz"
+       }
+      },
+      {
+       "id": "camFollow_502",
+       "op": "camFollow",
+       "args": {
+        "target": "cls_chassi_corpo"
+       }
+      },
+      {
+       "id": "broadcast_503",
+       "op": "broadcast",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_504",
+       "op": "wait",
+       "args": {
+        "secs": 1.5
+       }
+      },
+      {
+       "id": "broadcast_505",
+       "op": "broadcast",
+       "args": {
+        "msg": "ato2_megarobo"
+       }
+      },
+      {
+       "id": "wait_506",
+       "op": "wait",
+       "args": {
+        "secs": 3.6
+       }
+      },
+      {
+       "id": "camFollow_507",
+       "op": "camFollow",
+       "args": {
+        "target": "carro_esporte"
+       }
+      },
+      {
+       "id": "broadcast_508",
+       "op": "broadcast",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "wait_509",
+       "op": "wait",
+       "args": {
+        "secs": 4.5
+       }
+      },
+      {
+       "id": "camFollow_510",
+       "op": "camFollow",
+       "args": {
+        "target": "vaca_turbo"
+       }
+      },
+      {
+       "id": "wait_511",
+       "op": "wait",
+       "args": {
+        "secs": 3.2
+       }
+      },
+      {
+       "id": "camFollow_512",
+       "op": "camFollow",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "broadcast_513",
+       "op": "broadcast",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "wait_514",
+       "op": "wait",
+       "args": {
+        "secs": 5.2
+       }
+      },
+      {
+       "id": "sayFor_515",
+       "op": "sayFor",
+       "args": {
+        "text": "CALMA PINTINHO! E O ORÇAMENTO DE TRIÂNGULOS?!",
+        "secs": 2.4
+       }
+      },
+      {
+       "id": "camFollow_516",
+       "op": "camFollow",
+       "args": {
+        "target": "vaca_turbo"
+       }
+      },
+      {
+       "id": "broadcast_517",
+       "op": "broadcast",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_518",
+       "op": "wait",
+       "args": {
+        "secs": 1.2
+       }
+      },
+      {
+       "id": "say_519",
+       "op": "say",
+       "args": {
+        "text": "RODOU LISO! Aperte ESPAÇO ou 1-4!"
+       }
+      },
+      {
+       "id": "forever_527",
+       "op": "forever",
+       "body": [
+        {
+         "id": "repeat_522",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_520",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_521",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "repeat_525",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_523",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_524",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "wait_526",
+         "op": "wait",
+         "args": {
+          "secs": 0.4
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cam_1_532",
+     "x": 360,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "key_529",
+       "op": "key",
+       "args": {
+        "key": "1"
+       }
+      },
+      {
+       "id": "camFollow_530",
+       "op": "camFollow",
+       "args": {
+        "target": "self"
+       }
+      },
+      {
+       "id": "sayFor_531",
+       "op": "sayFor",
+       "args": {
+        "text": "Câmera 1: Prof. Gabriel!",
+        "secs": 1.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "cam_2_535",
+     "x": 360,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "key_533",
+       "op": "key",
+       "args": {
+        "key": "2"
+       }
+      },
+      {
+       "id": "camFollow_534",
+       "op": "camFollow",
+       "args": {
+        "target": "cls_chassi_corpo"
+       }
+      }
+     ]
+    },
+    {
+     "id": "cam_3_538",
+     "x": 360,
+     "y": 290,
+     "blocks": [
+      {
+       "id": "key_536",
+       "op": "key",
+       "args": {
+        "key": "3"
+       }
+      },
+      {
+       "id": "camFollow_537",
+       "op": "camFollow",
+       "args": {
+        "target": "carro_esporte"
+       }
+      }
+     ]
+    },
+    {
+     "id": "cam_4_541",
+     "x": 360,
+     "y": 410,
+     "blocks": [
+      {
+       "id": "key_539",
+       "op": "key",
+       "args": {
+        "key": "4"
+       }
+      },
+      {
+       "id": "camFollow_540",
+       "op": "camFollow",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      }
+     ]
+    },
+    {
+     "id": "cam_free_545",
+     "x": 360,
+     "y": 530,
+     "blocks": [
+      {
+       "id": "key_542",
+       "op": "key",
+       "args": {
+        "key": "c"
+       }
+      },
+      {
+       "id": "camFree_543",
+       "op": "camFree"
+      },
+      {
+       "id": "sayFor_544",
+       "op": "sayFor",
+       "args": {
+        "text": "Câmera livre!",
+        "secs": 1.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "turbo_key_548",
+     "x": 680,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "key_546",
+       "op": "key",
+       "args": {
+        "key": "space"
+       }
+      },
+      {
+       "id": "broadcast_547",
+       "op": "broadcast",
+       "args": {
+        "msg": "turbo"
+       }
+      }
+     ]
+    },
+    {
+     "id": "click_prof_553",
+     "x": 680,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "clicked_549",
+       "op": "clicked"
+      },
+      {
+       "id": "sayFor_550",
+       "op": "sayFor",
+       "args": {
+        "text": "Sem física, só alegria e 30 Hz!",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_552",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_551",
+         "op": "turnAxis",
+         "args": {
+          "axis": "y",
+          "deg": 30
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elefante_juiz",
+   "kind": "model",
+   "modelId": "elefante",
+   "name": "Juiz Elefante",
+   "color": "#a3a2a5",
+   "position": [
+    -9,
+    1.77,
+    0
+   ],
+   "rotation": [
+    0,
+    1.5707963267948966,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "juiz_ato1_556",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_554",
+       "op": "receive",
+       "args": {
+        "msg": "ato1_juiz"
+       }
+      },
+      {
+       "id": "sayFor_555",
+       "op": "sayFor",
+       "args": {
+        "text": "3... 2... 1... HAKKEYOI!!",
+        "secs": 1.8
+       }
+      }
+     ]
+    },
+    {
+     "id": "juiz_susto_564",
+     "x": 24,
+     "y": 170,
+     "blocks": [
+      {
+       "id": "receive_557",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "sayFor_558",
+       "op": "sayFor",
+       "args": {
+        "text": "ISSO NÃO TÁ NAS REGRAS DO SUMÔ!!",
+        "secs": 2.5
+       }
+      },
+      {
+       "id": "setSize_559",
+       "op": "setSize",
+       "args": {
+        "pct": 45
+       }
+      },
+      {
+       "id": "wait_560",
+       "op": "wait",
+       "args": {
+        "secs": 0.6
+       }
+      },
+      {
+       "id": "setSize_561",
+       "op": "setSize",
+       "args": {
+        "pct": 140
+       }
+      },
+      {
+       "id": "wait_562",
+       "op": "wait",
+       "args": {
+        "secs": 0.5
+       }
+      },
+      {
+       "id": "setSize_563",
+       "op": "setSize",
+       "args": {
+        "pct": 100
+       }
+      }
+     ]
+    },
+    {
+     "id": "juiz_festa_574",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_565",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "say_566",
+       "op": "say",
+       "args": {
+        "text": "EMPATE TÉCNICO!"
+       }
+      },
+      {
+       "id": "forever_573",
+       "op": "forever",
+       "body": [
+        {
+         "id": "pointTo_567",
+         "op": "pointTo",
+         "args": {
+          "target": "pintinho_boss"
+         }
+        },
+        {
+         "id": "repeat_569",
+         "op": "repeat",
+         "args": {
+          "times": 5
+         },
+         "body": [
+          {
+           "id": "rise_568",
+           "op": "rise",
+           "args": {
+            "steps": 0.25
+           }
+          }
+         ]
+        },
+        {
+         "id": "repeat_571",
+         "op": "repeat",
+         "args": {
+          "times": 5
+         },
+         "body": [
+          {
+           "id": "rise_570",
+           "op": "rise",
+           "args": {
+            "steps": -0.25
+           }
+          }
+         ]
+        },
+        {
+         "id": "wait_572",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "robo_chefe",
+   "kind": "model",
+   "modelId": "robo",
+   "name": "MEGA-ROBÔ 3000",
+   "color": "#a3a2a5",
+   "position": [
+    0,
+    22.97,
+    6
+   ],
+   "rotation": [
+    0,
+    3.141592653589793,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "mr_init_577",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_575",
+       "op": "flag"
+      },
+      {
+       "id": "hide_576",
+       "op": "hide"
+      }
+     ]
+    },
+    {
+     "id": "mr_drop_588",
+     "x": 24,
+     "y": 150,
+     "blocks": [
+      {
+       "id": "receive_578",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_megarobo"
+       }
+      },
+      {
+       "id": "show_579",
+       "op": "show"
+      },
+      {
+       "id": "say_580",
+       "op": "say",
+       "args": {
+        "text": "CHEGUEI PRO BENCHMARK!!"
+       }
+      },
+      {
+       "id": "glide_581",
+       "op": "glide",
+       "args": {
+        "secs": 1.1,
+        "x": 0,
+        "y": 1.31,
+        "z": 5.5
+       }
+      },
+      {
+       "id": "setColor_582",
+       "op": "setColor",
+       "args": {
+        "color": "#c4281c"
+       }
+      },
+      {
+       "id": "repeat_585",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "changeSize_583",
+         "op": "changeSize",
+         "args": {
+          "by": 10
+         }
+        },
+        {
+         "id": "turnRight_584",
+         "op": "turnRight",
+         "args": {
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "pointTo_586",
+       "op": "pointTo",
+       "args": {
+        "target": "cls_chassi_corpo"
+       }
+      },
+      {
+       "id": "sayFor_587",
+       "op": "sayFor",
+       "args": {
+        "text": "ALGUÉM DISSE 60 FPS?!",
+        "secs": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "mr_caos_597",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_589",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "setColor_590",
+       "op": "setColor",
+       "args": {
+        "color": "#b480d5"
+       }
+      },
+      {
+       "id": "say_591",
+       "op": "say",
+       "args": {
+        "text": "MODO OVERCLOCK!!"
+       }
+      },
+      {
+       "id": "repeat_595",
+       "op": "repeat",
+       "args": {
+        "times": 45
+       },
+       "body": [
+        {
+         "id": "pointTo_592",
+         "op": "pointTo",
+         "args": {
+          "target": "cls_chassi_corpo"
+         }
+        },
+        {
+         "id": "move_593",
+         "op": "move",
+         "args": {
+          "steps": 0.14
+         }
+        },
+        {
+         "id": "turnAxis_594",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 12
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_596",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "mr_susto_602",
+     "x": 320,
+     "y": 280,
+     "blocks": [
+      {
+       "id": "receive_598",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "sayFor_599",
+       "op": "sayFor",
+       "args": {
+        "text": "PERDÃO, MESTRE PINTINHO!!",
+        "secs": 2.2
+       }
+      },
+      {
+       "id": "glide_600",
+       "op": "glide",
+       "args": {
+        "secs": 0.9,
+        "x": -6.5,
+        "y": 2.44,
+        "z": -5.5
+       }
+      },
+      {
+       "id": "setSize_601",
+       "op": "setSize",
+       "args": {
+        "pct": 90
+       }
+      }
+     ]
+    },
+    {
+     "id": "mr_festa_612",
+     "x": 620,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_603",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "say_604",
+       "op": "say",
+       "args": {
+        "text": "ZERO DROP DE FRAME!"
+       }
+      },
+      {
+       "id": "forever_611",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_605",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "repeat_607",
+         "op": "repeat",
+         "args": {
+          "times": 12
+         },
+         "body": [
+          {
+           "id": "turnRight_606",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_608",
+         "op": "setColor",
+         "args": {
+          "color": "#0d69ac"
+         }
+        },
+        {
+         "id": "repeat_610",
+         "op": "repeat",
+         "args": {
+          "times": 12
+         },
+         "body": [
+          {
+           "id": "turnLeft_609",
+           "op": "turnLeft",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pinguim_hacker",
+   "kind": "model",
+   "modelId": "pinguim",
+   "name": "Pinguim do Linux",
+   "color": "#a3a2a5",
+   "position": [
+    6.5,
+    0.74,
+    -6.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "ph_init_615",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "flag_613",
+       "op": "flag"
+      },
+      {
+       "id": "hide_614",
+       "op": "hide"
+      }
+     ]
+    },
+    {
+     "id": "ph_caos_629",
+     "x": 24,
+     "y": 150,
+     "blocks": [
+      {
+       "id": "receive_616",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "wait_617",
+       "op": "wait",
+       "args": {
+        "secs": 0.8
+       }
+      },
+      {
+       "id": "show_618",
+       "op": "show"
+      },
+      {
+       "id": "say_619",
+       "op": "say",
+       "args": {
+        "text": "Roda no Celeron N4020?"
+       }
+      },
+      {
+       "id": "glide_620",
+       "op": "glide",
+       "args": {
+        "secs": 0.8,
+        "x": 4.5,
+        "y": 0.74,
+        "z": 2.5
+       }
+      },
+      {
+       "id": "repeat_623",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_621",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        },
+        {
+         "id": "rise_622",
+         "op": "rise",
+         "args": {
+          "steps": 0.15
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_626",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_624",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        },
+        {
+         "id": "rise_625",
+         "op": "rise",
+         "args": {
+          "steps": -0.15
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_627",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      },
+      {
+       "id": "sayFor_628",
+       "op": "sayFor",
+       "args": {
+        "text": "RODOU LISO!! 🐧",
+        "secs": 2.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "ph_festa_638",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_630",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "say_631",
+       "op": "say",
+       "args": {
+        "text": "OPEN SOURCE!"
+       }
+      },
+      {
+       "id": "forever_637",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_632",
+         "op": "setColor",
+         "args": {
+          "color": "#6e99ca"
+         }
+        },
+        {
+         "id": "repeat_634",
+         "op": "repeat",
+         "args": {
+          "times": 12
+         },
+         "body": [
+          {
+           "id": "turnAxis_633",
+           "op": "turnAxis",
+           "args": {
+            "axis": "z",
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_635",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_636",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vaca_turbo",
+   "kind": "model",
+   "modelId": "vaca",
+   "name": "Vaca Orbital",
+   "color": "#a3a2a5",
+   "position": [
+    -6,
+    1.145,
+    6
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "vaca_caos_650",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_639",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "wait_640",
+       "op": "wait",
+       "args": {
+        "secs": 1.8
+       }
+      },
+      {
+       "id": "say_641",
+       "op": "say",
+       "args": {
+        "text": "MUUU!! CADÊ A FÍSICA?!"
+       }
+      },
+      {
+       "id": "repeat_645",
+       "op": "repeat",
+       "args": {
+        "times": 60
+       },
+       "body": [
+        {
+         "id": "rise_642",
+         "op": "rise",
+         "args": {
+          "steps": 0.18
+         }
+        },
+        {
+         "id": "turnRight_643",
+         "op": "turnRight",
+         "args": {
+          "deg": 18
+         }
+        },
+        {
+         "id": "move_644",
+         "op": "move",
+         "args": {
+          "steps": 0.22
+         }
+        }
+       ]
+      },
+      {
+       "id": "say_646",
+       "op": "say",
+       "args": {
+        "text": "TO EM ÓRBITA!! 🐄🚀"
+       }
+      },
+      {
+       "id": "forever_649",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_647",
+         "op": "move",
+         "args": {
+          "steps": 0.35
+         }
+        },
+        {
+         "id": "turnRight_648",
+         "op": "turnRight",
+         "args": {
+          "deg": 4
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vaca_turbo_key_655",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_651",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_653",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_652",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_654",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pintinho_boss",
+   "kind": "model",
+   "modelId": "pintinho",
+   "name": "Pintinho Supremo",
+   "color": "#a3a2a5",
+   "position": [
+    0,
+    0.532,
+    -9.8
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "pin_kaiju_671",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_656",
+       "op": "receive",
+       "args": {
+        "msg": "ato4_kaiju"
+       }
+      },
+      {
+       "id": "thinkFor_657",
+       "op": "thinkFor",
+       "args": {
+        "text": "Hmm... minha vez.",
+        "secs": 1
+       }
+      },
+      {
+       "id": "say_658",
+       "op": "say",
+       "args": {
+        "text": "PIU..."
+       }
+      },
+      {
+       "id": "glide_659",
+       "op": "glide",
+       "args": {
+        "secs": 0.9,
+        "x": 0,
+        "y": 0.532,
+        "z": 0
+       }
+      },
+      {
+       "id": "repeat_662",
+       "op": "repeat",
+       "args": {
+        "times": 26
+       },
+       "body": [
+        {
+         "id": "changeSize_660",
+         "op": "changeSize",
+         "args": {
+          "by": 22
+         }
+        },
+        {
+         "id": "turnRight_661",
+         "op": "turnRight",
+         "args": {
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "pointTo_663",
+       "op": "pointTo",
+       "args": {
+        "target": "prof_gabriel"
+       }
+      },
+      {
+       "id": "setColor_664",
+       "op": "setColor",
+       "args": {
+        "color": "#f5cd30"
+       }
+      },
+      {
+       "id": "say_665",
+       "op": "say",
+       "args": {
+        "text": "PIUUUUU!! EU SOU O CHEFÃO!! 🐥🔥"
+       }
+      },
+      {
+       "id": "broadcast_666",
+       "op": "broadcast",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "wait_667",
+       "op": "wait",
+       "args": {
+        "secs": 1.5
+       }
+      },
+      {
+       "id": "setColor_668",
+       "op": "setColor",
+       "args": {
+        "color": "#c4281c"
+       }
+      },
+      {
+       "id": "wait_669",
+       "op": "wait",
+       "args": {
+        "secs": 0.4
+       }
+      },
+      {
+       "id": "setColor_670",
+       "op": "setColor",
+       "args": {
+        "color": "#f5cd30"
+       }
+      }
+     ]
+    },
+    {
+     "id": "pin_festa_685",
+     "x": 320,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_672",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "say_673",
+       "op": "say",
+       "args": {
+        "text": "REI DO DOHYO!! 👑🐥"
+       }
+      },
+      {
+       "id": "forever_684",
+       "op": "forever",
+       "body": [
+        {
+         "id": "repeat_676",
+         "op": "repeat",
+         "args": {
+          "times": 8
+         },
+         "body": [
+          {
+           "id": "rise_674",
+           "op": "rise",
+           "args": {
+            "steps": 0.3
+           }
+          },
+          {
+           "id": "turnRight_675",
+           "op": "turnRight",
+           "args": {
+            "deg": 15
+           }
+          }
+         ]
+        },
+        {
+         "id": "repeat_679",
+         "op": "repeat",
+         "args": {
+          "times": 8
+         },
+         "body": [
+          {
+           "id": "rise_677",
+           "op": "rise",
+           "args": {
+            "steps": -0.3
+           }
+          },
+          {
+           "id": "turnRight_678",
+           "op": "turnRight",
+           "args": {
+            "deg": 15
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_680",
+         "op": "setColor",
+         "args": {
+          "color": "#da8541"
+         }
+        },
+        {
+         "id": "wait_681",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        },
+        {
+         "id": "setColor_682",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "wait_683",
+         "op": "wait",
+         "args": {
+          "secs": 0.3
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "pin_click_691",
+     "x": 320,
+     "y": 320,
+     "blocks": [
+      {
+       "id": "clicked_686",
+       "op": "clicked"
+      },
+      {
+       "id": "sayFor_687",
+       "op": "sayFor",
+       "args": {
+        "text": "PIU SUPREMO ATIVADO!!",
+        "secs": 1.5
+       }
+      },
+      {
+       "id": "repeat_689",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_688",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_690",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carro_esporte",
+   "kind": "model",
+   "modelId": "carro-esporte",
+   "name": "Drift 3000",
+   "color": "#a3a2a5",
+   "position": [
+    17.5,
+    0.99,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "v_drift_697",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_692",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_693",
+       "op": "say",
+       "args": {
+        "text": "DEJA VU!! 🏎️💨"
+       }
+      },
+      {
+       "id": "forever_696",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_694",
+         "op": "move",
+         "args": {
+          "steps": 0.92
+         }
+        },
+        {
+         "id": "turnRight_695",
+         "op": "turnRight",
+         "args": {
+          "deg": 3.01
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v_turbo_702",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_698",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_700",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_699",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_701",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "policia_caos",
+   "kind": "model",
+   "modelId": "policia",
+   "name": "Viatura do Caos",
+   "color": "#a3a2a5",
+   "position": [
+    15.7578,
+    1.17,
+    -7.6119
+   ],
+   "rotation": [
+    0,
+    0.45,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "v_drift_708",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_703",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_704",
+       "op": "say",
+       "args": {
+        "text": "PARE! LIMITE DE 30 PASSOS/S!! 🚔"
+       }
+      },
+      {
+       "id": "forever_707",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_705",
+         "op": "move",
+         "args": {
+          "steps": 0.92
+         }
+        },
+        {
+         "id": "turnRight_706",
+         "op": "turnRight",
+         "args": {
+          "deg": 3.01
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v_turbo_713",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_709",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_711",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_710",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_712",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "v_siren_720",
+     "x": 300,
+     "y": 210,
+     "blocks": [
+      {
+       "id": "receive_714",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "forever_719",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_715",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "wait_716",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        },
+        {
+         "id": "setColor_717",
+         "op": "setColor",
+         "args": {
+          "color": "#0d69ac"
+         }
+        },
+        {
+         "id": "wait_718",
+         "op": "wait",
+         "args": {
+          "secs": 0.2
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "taxi_doido",
+   "kind": "model",
+   "modelId": "taxi",
+   "name": "Táxi da UFABC",
+   "color": "#a3a2a5",
+   "position": [
+    0.0139,
+    1.35,
+    17.5
+   ],
+   "rotation": [
+    0,
+    -1.57,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "v_drift_726",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_721",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_722",
+       "op": "say",
+       "args": {
+        "text": "VAI PRO BLOCO A OU B?! 🚕"
+       }
+      },
+      {
+       "id": "forever_725",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_723",
+         "op": "move",
+         "args": {
+          "steps": 0.92
+         }
+        },
+        {
+         "id": "turnRight_724",
+         "op": "turnRight",
+         "args": {
+          "deg": 3.01
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v_turbo_731",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_727",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_729",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_728",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_730",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bombeiro_festa",
+   "kind": "model",
+   "modelId": "bombeiros",
+   "name": "Bombeiro da GPU",
+   "color": "#a3a2a5",
+   "position": [
+    -17.5,
+    1.53,
+    0.0279
+   ],
+   "rotation": [
+    0,
+    -3.14,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "v_drift_737",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_732",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_733",
+       "op": "say",
+       "args": {
+        "text": "ESFRIANDO A UHD 600!! 🚒"
+       }
+      },
+      {
+       "id": "forever_736",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_734",
+         "op": "move",
+         "args": {
+          "steps": 0.92
+         }
+        },
+        {
+         "id": "turnRight_735",
+         "op": "turnRight",
+         "args": {
+          "deg": 3.01
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v_turbo_742",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_738",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_740",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_739",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_741",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trator_turbo",
+   "kind": "model",
+   "modelId": "trator",
+   "name": "Trator Turbo",
+   "color": "#a3a2a5",
+   "position": [
+    -0.0418,
+    1.44,
+    -17.5
+   ],
+   "rotation": [
+    0,
+    -4.71,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "v_drift_748",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_743",
+       "op": "receive",
+       "args": {
+        "msg": "ato3_caos"
+       }
+      },
+      {
+       "id": "say_744",
+       "op": "say",
+       "args": {
+        "text": "ABRE CAMINHO!! 🚜"
+       }
+      },
+      {
+       "id": "forever_747",
+       "op": "forever",
+       "body": [
+        {
+         "id": "move_745",
+         "op": "move",
+         "args": {
+          "steps": 0.92
+         }
+        },
+        {
+         "id": "turnRight_746",
+         "op": "turnRight",
+         "args": {
+          "deg": 3.01
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v_turbo_753",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_749",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_751",
+       "op": "repeat",
+       "args": {
+        "times": 12
+       },
+       "body": [
+        {
+         "id": "turnAxis_750",
+         "op": "turnAxis",
+         "args": {
+          "axis": "z",
+          "deg": 30
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_752",
+       "op": "setRotation",
+       "args": {
+        "axis": "z",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_cachorro",
+   "kind": "model",
+   "modelId": "cachorro",
+   "name": "Caramelo Fã",
+   "color": "#a3a2a5",
+   "position": [
+    12.6883,
+    0.395,
+    5.9167
+   ],
+   "rotation": [
+    0,
+    -2.0071286397934793,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_761",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_754",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_755",
+       "op": "wait",
+       "args": {
+        "secs": 0
+       }
+      },
+      {
+       "id": "sayFor_756",
+       "op": "sayFor",
+       "args": {
+        "text": "AU AU!! 🐕",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_758",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_757",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_760",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_759",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_768",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_762",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_763",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_765",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_764",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_767",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_766",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_780",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_769",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_770",
+       "op": "wait",
+       "args": {
+        "secs": 0
+       }
+      },
+      {
+       "id": "forever_779",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_771",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "repeat_774",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_772",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_773",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_775",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_778",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_776",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_777",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_785",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_781",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_783",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_782",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_784",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_gato",
+   "kind": "model",
+   "modelId": "gato",
+   "name": "Gato do Scratch",
+   "color": "#a3a2a5",
+   "position": [
+    7,
+    0.34,
+    12.1244
+   ],
+   "rotation": [
+    0,
+    -2.617993877991494,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_793",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_786",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_787",
+       "op": "wait",
+       "args": {
+        "secs": 0.12
+       }
+      },
+      {
+       "id": "sayFor_788",
+       "op": "sayFor",
+       "args": {
+        "text": "MIAU! ROUBARAM MEUS BLOCOS! 🐱",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_790",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_789",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_792",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_791",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_800",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_794",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_795",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_797",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_796",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_799",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_798",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_812",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_801",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_802",
+       "op": "wait",
+       "args": {
+        "secs": 0.12
+       }
+      },
+      {
+       "id": "forever_811",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_803",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "repeat_806",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_804",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_805",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_807",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_810",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_808",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_809",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_817",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_813",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_815",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_814",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_816",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_panda",
+   "kind": "model",
+   "modelId": "panda",
+   "name": "Panda Zen",
+   "color": "#a3a2a5",
+   "position": [
+    -5.9167,
+    0.675,
+    12.6883
+   ],
+   "rotation": [
+    0,
+    2.705260340591211,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_825",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_818",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_819",
+       "op": "wait",
+       "args": {
+        "secs": 0.24
+       }
+      },
+      {
+       "id": "sayFor_820",
+       "op": "sayFor",
+       "args": {
+        "text": "INCRÍVEL! 🐼",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_822",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_821",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_824",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_823",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_832",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_826",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_827",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_829",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_828",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_831",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_830",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_844",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_833",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_834",
+       "op": "wait",
+       "args": {
+        "secs": 0.24
+       }
+      },
+      {
+       "id": "forever_843",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_835",
+         "op": "setColor",
+         "args": {
+          "color": "#c4281c"
+         }
+        },
+        {
+         "id": "repeat_838",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_836",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_837",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_839",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_842",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_840",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_841",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_849",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_845",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_847",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_846",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_848",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_leao",
+   "kind": "model",
+   "modelId": "leao",
+   "name": "Leão Torcedor",
+   "color": "#a3a2a5",
+   "position": [
+    -12.1244,
+    0.785,
+    7
+   ],
+   "rotation": [
+    0,
+    2.0943951023931957,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_857",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_850",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_851",
+       "op": "wait",
+       "args": {
+        "secs": 0.36
+       }
+      },
+      {
+       "id": "sayFor_852",
+       "op": "sayFor",
+       "args": {
+        "text": "ROAAAR!! 🦁",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_854",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_853",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_856",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_855",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_864",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_858",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_859",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_861",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_860",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_863",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_862",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_876",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_865",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_866",
+       "op": "wait",
+       "args": {
+        "secs": 0.36
+       }
+      },
+      {
+       "id": "forever_875",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_867",
+         "op": "setColor",
+         "args": {
+          "color": "#b480d5"
+         }
+        },
+        {
+         "id": "repeat_870",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_868",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_869",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_871",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_874",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_872",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_873",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_881",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_877",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_879",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_878",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_880",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_girafa",
+   "kind": "model",
+   "modelId": "girafa",
+   "name": "Girafa Camarote",
+   "color": "#a3a2a5",
+   "position": [
+    -12.6883,
+    1.715,
+    -5.9167
+   ],
+   "rotation": [
+    0,
+    1.1344640137963145,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_889",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_882",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_883",
+       "op": "wait",
+       "args": {
+        "secs": 0.48
+       }
+      },
+      {
+       "id": "sayFor_884",
+       "op": "sayFor",
+       "args": {
+        "text": "TÔ VENDO TUDO DAQUI! 🦒",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_886",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_885",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_888",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_887",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_896",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_890",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_891",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_893",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_892",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_895",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_894",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_908",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_897",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_898",
+       "op": "wait",
+       "args": {
+        "secs": 0.48
+       }
+      },
+      {
+       "id": "forever_907",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_899",
+         "op": "setColor",
+         "args": {
+          "color": "#6e99ca"
+         }
+        },
+        {
+         "id": "repeat_902",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_900",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_901",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_903",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_906",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_904",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_905",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_913",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_909",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_911",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_910",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_912",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_porco",
+   "kind": "model",
+   "modelId": "porco",
+   "name": "Porco Piloto",
+   "color": "#a3a2a5",
+   "position": [
+    -5.9167,
+    0.475,
+    -12.6883
+   ],
+   "rotation": [
+    0,
+    0.43633231299858294,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_921",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_914",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_915",
+       "op": "wait",
+       "args": {
+        "secs": 0.6
+       }
+      },
+      {
+       "id": "sayFor_916",
+       "op": "sayFor",
+       "args": {
+        "text": "OINK TURBO! 🐷",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_918",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_917",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_920",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_919",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_928",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_922",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_923",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_925",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_924",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_927",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_926",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_940",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_929",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_930",
+       "op": "wait",
+       "args": {
+        "secs": 0.6
+       }
+      },
+      {
+       "id": "forever_939",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_931",
+         "op": "setColor",
+         "args": {
+          "color": "#ff98dc"
+         }
+        },
+        {
+         "id": "repeat_934",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_932",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_933",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_935",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_938",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_936",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_937",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_945",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_941",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_943",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_942",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_944",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_coelho",
+   "kind": "model",
+   "modelId": "coelho",
+   "name": "Coelho Saltador",
+   "color": "#a3a2a5",
+   "position": [
+    5.9167,
+    0.35,
+    -12.6883
+   ],
+   "rotation": [
+    0,
+    -0.4363323129985826,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_953",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_946",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_947",
+       "op": "wait",
+       "args": {
+        "secs": 0.72
+       }
+      },
+      {
+       "id": "sayFor_948",
+       "op": "sayFor",
+       "args": {
+        "text": "PULA PULA! 🐰",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_950",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_949",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_952",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_951",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_960",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_954",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_955",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_957",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_956",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_959",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_958",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_972",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_961",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_962",
+       "op": "wait",
+       "args": {
+        "secs": 0.72
+       }
+      },
+      {
+       "id": "forever_971",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_963",
+         "op": "setColor",
+         "args": {
+          "color": "#4b974b"
+         }
+        },
+        {
+         "id": "repeat_966",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_964",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_965",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_967",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_970",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_968",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_969",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_977",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_973",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_975",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_974",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_976",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torc_cavaleiro",
+   "kind": "model",
+   "modelId": "cavaleiro",
+   "name": "Cavaleiro Medieval",
+   "color": "#a3a2a5",
+   "position": [
+    12.1244,
+    0.935,
+    -7
+   ],
+   "rotation": [
+    0,
+    -1.0471975511965972,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": false,
+   "scripts": [
+    {
+     "id": "c_ola_985",
+     "x": 24,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_978",
+       "op": "receive",
+       "args": {
+        "msg": "ato2_sumo"
+       }
+      },
+      {
+       "id": "wait_979",
+       "op": "wait",
+       "args": {
+        "secs": 0.84
+       }
+      },
+      {
+       "id": "sayFor_980",
+       "op": "sayFor",
+       "args": {
+        "text": "PELA HONRA DO DOHYO! ⚔️",
+        "secs": 2
+       }
+      },
+      {
+       "id": "repeat_982",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_981",
+         "op": "rise",
+         "args": {
+          "steps": 0.25
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_984",
+       "op": "repeat",
+       "args": {
+        "times": 5
+       },
+       "body": [
+        {
+         "id": "rise_983",
+         "op": "rise",
+         "args": {
+          "steps": -0.25
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_susto_992",
+     "x": 24,
+     "y": 240,
+     "blocks": [
+      {
+       "id": "receive_986",
+       "op": "receive",
+       "args": {
+        "msg": "susto_kaiju"
+       }
+      },
+      {
+       "id": "pointTo_987",
+       "op": "pointTo",
+       "args": {
+        "target": "pintinho_boss"
+       }
+      },
+      {
+       "id": "repeat_989",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_988",
+         "op": "rise",
+         "args": {
+          "steps": 0.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "repeat_991",
+       "op": "repeat",
+       "args": {
+        "times": 6
+       },
+       "body": [
+        {
+         "id": "rise_990",
+         "op": "rise",
+         "args": {
+          "steps": -0.35
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_festa_1004",
+     "x": 300,
+     "y": 36,
+     "blocks": [
+      {
+       "id": "receive_993",
+       "op": "receive",
+       "args": {
+        "msg": "festa"
+       }
+      },
+      {
+       "id": "wait_994",
+       "op": "wait",
+       "args": {
+        "secs": 0.84
+       }
+      },
+      {
+       "id": "forever_1003",
+       "op": "forever",
+       "body": [
+        {
+         "id": "setColor_995",
+         "op": "setColor",
+         "args": {
+          "color": "#f5cd30"
+         }
+        },
+        {
+         "id": "repeat_998",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_996",
+           "op": "rise",
+           "args": {
+            "steps": 0.2
+           }
+          },
+          {
+           "id": "turnRight_997",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        },
+        {
+         "id": "setColor_999",
+         "op": "setColor",
+         "args": {
+          "color": "#f2f3f3"
+         }
+        },
+        {
+         "id": "repeat_1002",
+         "op": "repeat",
+         "args": {
+          "times": 6
+         },
+         "body": [
+          {
+           "id": "rise_1000",
+           "op": "rise",
+           "args": {
+            "steps": -0.2
+           }
+          },
+          {
+           "id": "turnRight_1001",
+           "op": "turnRight",
+           "args": {
+            "deg": 30
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "c_turbo_1009",
+     "x": 300,
+     "y": 310,
+     "blocks": [
+      {
+       "id": "receive_1005",
+       "op": "receive",
+       "args": {
+        "msg": "turbo"
+       }
+      },
+      {
+       "id": "repeat_1007",
+       "op": "repeat",
+       "args": {
+        "times": 18
+       },
+       "body": [
+        {
+         "id": "turnAxis_1006",
+         "op": "turnAxis",
+         "args": {
+          "axis": "x",
+          "deg": 20
+         }
+        }
+       ]
+      },
+      {
+       "id": "setRotation_1008",
+       "op": "setRotation",
+       "args": {
+        "axis": "x",
+        "deg": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen_casa1",
+   "kind": "model",
+   "modelId": "casa-1",
+   "name": "Casa 1",
+   "color": "#a3a2a5",
+   "position": [
+    -26,
+    2.915,
+    -24
+   ],
+   "rotation": [
+    0,
+    0.7,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_casa2",
+   "kind": "model",
+   "modelId": "casa-2",
+   "name": "Casa 2",
+   "color": "#a3a2a5",
+   "position": [
+    26,
+    4.33,
+    -24
+   ],
+   "rotation": [
+    0,
+    -0.7,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_casa3",
+   "kind": "model",
+   "modelId": "casa-3",
+   "name": "Casa 3",
+   "color": "#a3a2a5",
+   "position": [
+    -26,
+    2.58,
+    24
+   ],
+   "rotation": [
+    0,
+    2.3,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_casa4",
+   "kind": "model",
+   "modelId": "casa-4",
+   "name": "Casa 4",
+   "color": "#a3a2a5",
+   "position": [
+    26,
+    4.045,
+    24
+   ],
+   "rotation": [
+    0,
+    -2.3,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv1",
+   "kind": "model",
+   "modelId": "coqueiro",
+   "name": "Coqueiro 1",
+   "color": "#a3a2a5",
+   "position": [
+    -22,
+    2.71,
+    -8
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv2",
+   "kind": "model",
+   "modelId": "coqueiro",
+   "name": "Coqueiro 2",
+   "color": "#a3a2a5",
+   "position": [
+    22,
+    2.71,
+    -8
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv3",
+   "kind": "model",
+   "modelId": "arvore-outono",
+   "name": "Árvore Outono 1",
+   "color": "#a3a2a5",
+   "position": [
+    -23,
+    2.3,
+    9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv4",
+   "kind": "model",
+   "modelId": "arvore-neve",
+   "name": "Árvore Neve",
+   "color": "#a3a2a5",
+   "position": [
+    23,
+    3.36,
+    9
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv5",
+   "kind": "model",
+   "modelId": "pinheiro",
+   "name": "Pinheiro 1",
+   "color": "#a3a2a5",
+   "position": [
+    0,
+    3.06,
+    -25
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv6",
+   "kind": "model",
+   "modelId": "carvalho",
+   "name": "Carvalho",
+   "color": "#a3a2a5",
+   "position": [
+    -10,
+    2.45,
+    -24
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_arv7",
+   "kind": "model",
+   "modelId": "arvore",
+   "name": "Árvore",
+   "color": "#a3a2a5",
+   "position": [
+    10,
+    3.415,
+    -24
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_boneco",
+   "kind": "model",
+   "modelId": "boneco-de-neve",
+   "name": "Boneco de Neve",
+   "color": "#a3a2a5",
+   "position": [
+    20,
+    0.96,
+    14
+   ],
+   "rotation": [
+    0,
+    -2.4,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_fogueira",
+   "kind": "model",
+   "modelId": "fogueira",
+   "name": "Fogueira",
+   "color": "#a3a2a5",
+   "position": [
+    -16,
+    0.155,
+    -16
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_barraca",
+   "kind": "model",
+   "modelId": "barraca",
+   "name": "Barraca VIP",
+   "color": "#a3a2a5",
+   "position": [
+    -19,
+    1.12,
+    -18
+   ],
+   "rotation": [
+    0,
+    0.8,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_cone1",
+   "kind": "model",
+   "modelId": "cone",
+   "name": "Cone 1",
+   "color": "#a3a2a5",
+   "position": [
+    14.5,
+    0.535,
+    14.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_cone2",
+   "kind": "model",
+   "modelId": "cone",
+   "name": "Cone 2",
+   "color": "#a3a2a5",
+   "position": [
+    -14.5,
+    0.535,
+    14.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_cone3",
+   "kind": "model",
+   "modelId": "cone",
+   "name": "Cone 3",
+   "color": "#a3a2a5",
+   "position": [
+    14.5,
+    0.535,
+    -14.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  },
+  {
+   "id": "cen_cone4",
+   "kind": "model",
+   "modelId": "cone",
+   "name": "Cone 4",
+   "color": "#a3a2a5",
+   "position": [
+    -14.5,
+    0.535,
+    -14.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "anchored": true
+  }
+ ]
+}
