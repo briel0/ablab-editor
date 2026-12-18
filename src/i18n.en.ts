@@ -213,4 +213,5 @@ export const EN = {
   'Rodar os blocos': 'Run the blocks',
   Parar: 'Stop',
   'Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.': 'Too much is going on at once! Some blocks will not run.',
+  'Tela cheia (Esc sai)': 'Full screen (Esc leaves)',
 } as const

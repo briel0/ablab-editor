@@ -138,6 +138,8 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
   ▶ ■ e o botão ⛶ (tela cheia). O ator é o objeto selecionado (clique na vista);
   embaixo da vista fica a lista **só dos objetos que têm blocos**. Não há
   scripts do Palco.
+- **▶ ■ aparecem nas duas abas** (no canto da vista). Em Construir, rodando,
+  ferramentas e painéis ficam apagados e travados.
 - **▶ tira uma foto do estado dos objetos e ■ volta para ela** (estilo
   Roblox). Durante a execução o mundo fica travado (alças, colocar, apagar),
   mas **os blocos continuam editáveis**, e o ■ não desfaz os blocos.

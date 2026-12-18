@@ -15,10 +15,11 @@ export default function App() {
   useShortcuts()
   const code = useStore((s) => s.mode === 'code')
   const picking = useStore((s) => !!s.picking)
+  const running = useStore((s) => s.running)
   return (
     // The viewport stays the same element in both tabs (only the grid moves
     // it), so the 3D canvas is never rebuilt when switching.
-    <div className={'app' + (code ? ' code' : '') + (picking ? ' picking' : '')}>
+    <div className={'app' + (code ? ' code' : '') + (picking ? ' picking' : '') + (running ? ' running' : '')}>
       <header className="topbar">
         <span className="brand">
           <img src={logo} alt="" width={36} height={36} />
@@ -36,11 +37,9 @@ export default function App() {
       )}
       <main className="viewport">
         <Viewport />
-        {code && (
-          <Suspense fallback={null}>
-            <Stage />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <Stage />
+        </Suspense>
         {!code && <HomeViewButton />}
         {!code && <ViewBar />}
         <Toast />

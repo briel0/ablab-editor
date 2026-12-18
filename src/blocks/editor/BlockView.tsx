@@ -38,7 +38,7 @@ function PieceView({ p, cat, y }: { p: Piece; cat: BlockBox['cat']; y: number })
         </g>
       ) : (
         <path
-          d={`m ${p.x + 16},${y - 16} h 8 l 16,16 l -16,16 h -8 l -16,-16 z`}
+          d={`m ${p.x + 16},${y - 16} h 16 l 16,16 l -16,16 h -16 l -16,-16 z`}
           fill={c.dark}
           stroke={c.line}
         />

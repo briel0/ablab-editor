@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { BufferAttribute, BufferGeometry, LineSegments } from 'three'
-import type { Material, Mesh } from 'three'
+import type { Material, Mesh, Object3D } from 'three'
 import { useStore } from '../store'
 import { EDGE_MATERIAL, edgesFor, noRaycast } from './edges'
 import { registry } from './sceneApi'
@@ -18,7 +18,13 @@ import { registry } from './sceneApi'
 //   number) gets only its own slice rewritten and uploaded.
 // The lines are in world space, so nothing lags behind while dragging.
 
-type Slot = { mesh: Mesh; geometry: BufferGeometry; src: Float32Array; offset: number; matrix: Float64Array }
+type Slot = { mesh: Mesh; geometry: BufferGeometry; src: Float32Array; offset: number; matrix: Float64Array; hidden: boolean }
+
+/** "esconda" hides the object's group, not the mesh itself. */
+function isHidden(o: Object3D | null) {
+  for (; o; o = o.parent) if (!o.visible) return true
+  return false
+}
 
 const meshes: Mesh[] = []
 function collectMeshes() {
@@ -42,13 +48,15 @@ function sameMatrix(a: Float64Array, b: ArrayLike<number>) {
 function writeSlot(s: Slot, out: Float32Array) {
   const e = s.mesh.matrixWorld.elements
   const src = s.src
+  s.matrix.set(e)
+  // Hidden: zero-length lines, so the buffer keeps its size (no rebuild).
+  if (s.hidden) return void out.fill(0, s.offset * 3, s.offset * 3 + src.length)
   for (let i = 0, o = s.offset * 3; i < src.length; i += 3, o += 3) {
     const x = src[i], y = src[i + 1], z = src[i + 2]
     out[o] = e[0] * x + e[4] * y + e[8] * z + e[12]
     out[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
     out[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
   }
-  s.matrix.set(e)
 }
 
 // One canvas, one batch: kept at module level (it is mutable render state, not
@@ -88,7 +96,7 @@ export function EdgeBatch() {
       let total = 0
       state.slots = list.map((mesh) => {
         const src = edgesFor(mesh.geometry).attributes.position.array as Float32Array
-        const slot = { mesh, geometry: mesh.geometry, src, offset: total, matrix: new Float64Array(16) }
+        const slot = { mesh, geometry: mesh.geometry, src, offset: total, matrix: new Float64Array(16), hidden: isHidden(mesh) }
         total += src.length / 3
         return slot
       })
@@ -105,7 +113,9 @@ export function EdgeBatch() {
     const out = attr.array as Float32Array
     let dirty = false
     for (const s of slots) {
-      if (sameMatrix(s.matrix, s.mesh.matrixWorld.elements)) continue
+      const hidden = isHidden(s.mesh)
+      if (hidden === s.hidden && sameMatrix(s.matrix, s.mesh.matrixWorld.elements)) continue
+      s.hidden = hidden
       writeSlot(s, out)
       attr.addUpdateRange(s.offset * 3, s.src.length)
       dirty = true

@@ -32,6 +32,7 @@ export function Selection() {
   const selectedId = useStore((s) => s.selectedId)
   const anchored = useStore((s) => (s.selectedId ? s.objects[s.selectedId]?.anchored : false))
   const tool = useStore((s) => s.tool)
+  const running = useStore((s) => s.running)
   const aligning = useStore((s) => s.align !== null)
   const invalidate = useThree((s) => s.invalidate)
   const [target, setTarget] = useState<Object3D | null>(null)
@@ -75,7 +76,7 @@ export function Selection() {
     outline.line.geometry.setPositions(outline.pts)
   })
 
-  const showGizmo = target && selectedId && !anchored && !aligning && (tool === 'move' || tool === 'rotate' || tool === 'scale')
+  const showGizmo = target && selectedId && !running && !anchored && !aligning && (tool === 'move' || tool === 'rotate' || tool === 'scale')
 
   return (
     <>

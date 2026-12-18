@@ -13,6 +13,9 @@ export interface Pose {
   z: number
   /** Where the front points, degrees around the vertical axis (0 = +Z, grows like a compass). */
   dir: number
+  /** % of the size in the editor. */
+  size: number
+  visible: boolean
 }
 
 export interface Host {
@@ -22,6 +25,11 @@ export interface Host {
   pose: (actor: string) => Pose | null
   setPose: (actor: string, p: Partial<Pose>) => void
   keyDown: (key: string) => boolean
+  /** Speech balloon; '' removes it. */
+  say: (actor: string, text: string, think: boolean) => void
+  color: (actor: string, color: string) => void
+  /** Camera follows this object; null lets it go. */
+  follow: (actor: string | null) => void
   /** Milliseconds. */
   now: () => number
   /** The thread limit was hit (some blocks will not run). */
@@ -41,9 +49,19 @@ export interface Limits {
   workMs: number
 }
 
+const clampSize = (n: number) => Math.min(Math.max(n, 5), 1000)
+
 export function createRunner(host: Host, limits: Limits) {
   let threads: Thread[] = []
   let cursor = 0
+  /** Who last wrote each actor's balloon: "diga por 2 s" only removes its own. */
+  const balloons = new Map<string, number>()
+  let balloon = 0
+  const speak = (actor: string, text: string, think: boolean) => {
+    balloons.set(actor, ++balloon)
+    host.say(actor, text, think)
+    return balloon
+  }
   /** Block id -> block, per actor; rebuilt when the actor's scripts change. */
   const index = new Map<string, { from: readonly Script[]; map: Map<string, Block> }>()
 
@@ -179,7 +197,21 @@ export function createRunner(host: Host, limits: Limits) {
       },
       setTo: () => set({ [str('axis')]: num('to') }),
       broadcast: () => void send(str('msg')),
-      // camFollow, camFree and the looks blocks: next stage.
+      say: () => void speak(t.actor, str('text'), false),
+      think: () => void speak(t.actor, str('text'), true),
+      setColor: () => host.color(t.actor, str('color')),
+      setSize: () => set({ size: clampSize(num('pct')) }),
+      changeSize: () => {
+        const p = pose()
+        if (p) set({ size: clampSize(p.size + num('by')) })
+      },
+      show: () => set({ visible: true }),
+      hide: () => set({ visible: false }),
+      camFollow: () => {
+        const id = str('target')
+        host.follow(id === SELF ? t.actor : id)
+      },
+      camFree: () => host.follow(null),
     }
 
     switch (b.op) {
@@ -210,9 +242,12 @@ export function createRunner(host: Host, limits: Limits) {
         yield* waitFor(num('secs'))
         return
       case 'sayFor':
-      case 'thinkFor':
+      case 'thinkFor': {
+        const mine = speak(t.actor, str('text'), b.op === 'thinkFor')
         yield* waitFor(num('secs'))
+        if (balloons.get(t.actor) === mine) speak(t.actor, '', false)
         return
+      }
       case 'glide': {
         const start = pose()
         if (!start) return

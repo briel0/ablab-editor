@@ -9,9 +9,9 @@ const script = (...blocks: Block[]): Script => ({ id: 's' + n++, x: 0, y: 0, blo
 
 function world(scripts: Record<string, Script[]>, limits = { maxThreads: 100, workMs: 8 }) {
   const poses: Record<string, Pose> = {}
-  for (const id in scripts) poses[id] = { x: 0, y: 0, z: 0, dir: 0 }
+  for (const id in scripts) poses[id] = { x: 0, y: 0, z: 0, dir: 0, size: 100, visible: true }
   const keys = new Set<string>()
-  const w = { time: 0, poses, keys, scripts, full: 0 }
+  const w = { time: 0, poses, keys, scripts, full: 0, said: [] as string[], colors: [] as string[], cam: null as string | null }
   const host: Host = {
     scripts: (a) => w.scripts[a] ?? [],
     actors: () => Object.keys(w.scripts),
@@ -20,6 +20,9 @@ function world(scripts: Record<string, Script[]>, limits = { maxThreads: 100, wo
     keyDown: (k) => keys.has(k),
     now: () => w.time,
     full: () => w.full++,
+    say: (_, text) => void w.said.push(text),
+    color: (_, c) => void w.colors.push(c),
+    follow: (a) => void (w.cam = a),
   }
   const r = createRunner(host, limits)
   const steps = (k: number) => {
@@ -50,7 +53,7 @@ describe('runner', () => {
 
   it('pointTo faces the other object', () => {
     const w = world({ a: [script(b('flag'), b('pointTo', { target: 'c' }), b('move', { steps: 5 }))], c: [] })
-    w.poses.c = { x: 3, y: 0, z: 4, dir: 0 }
+    w.poses.c = { x: 3, y: 0, z: 4, dir: 0, size: 100, visible: true }
     w.r.flag()
     w.steps(1)
     expect(w.poses.a.x).toBeCloseTo(3)
@@ -137,6 +140,24 @@ describe('runner', () => {
     expect([w.poses.a.dir, w.poses.c.dir]).toEqual([1, 0])
     w.r.step()
     expect([w.poses.a.dir, w.poses.c.dir]).toEqual([1, 1])
+  })
+
+  it('looks and camera', () => {
+    const w = world({
+      a: [script(b('flag'), b('setSize', { pct: 200 }), b('changeSize', { by: -50 }), b('hide'), b('setColor', { color: '#ff0000' }), b('camFollow', { target: 'self' }), b('sayFor', { text: 'oi', secs: 1 }))],
+    })
+    w.r.flag()
+    w.steps(1)
+    expect([w.poses.a.size, w.poses.a.visible, w.colors, w.cam, w.said]).toEqual([150, false, ['#ff0000'], 'a', ['oi']])
+    w.steps(31)
+    expect(w.said).toEqual(['oi', ''])
+  })
+
+  it('"diga por" does not remove a newer balloon', () => {
+    const w = world({ a: [script(b('flag'), b('sayFor', { text: 'um', secs: 1 })), script(b('flag'), b('say', { text: 'dois' }))] })
+    w.r.flag()
+    w.steps(40)
+    expect(w.said).toEqual(['um', 'dois'])
   })
 
   it('a key hat does not restart while running; the flag does', () => {

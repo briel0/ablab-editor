@@ -15,6 +15,8 @@ export function useShortcuts() {
       const s = useStore.getState()
       const k = e.key.toLowerCase()
       const ctrl = e.ctrlKey || e.metaKey
+      // Blocks running in Construir: the world is locked and the keys are theirs.
+      if (s.running && s.mode === 'build') return
       if (s.mode === 'code') {
         // Programar: only undo/redo (of the blocks) and Esc. Delete, Ctrl+D
         // and the tool keys would change the world by surprise.

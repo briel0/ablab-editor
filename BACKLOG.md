@@ -33,6 +33,7 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       tecla, giro, clique, ■). Falta testar com as crianças.
    4. Aparência + câmera: balões, cor da paleta (tingir modelos), tamanho,
       mostrar/esconder (sem refazer o lote de arestas), câmera segue, ⛶.
+      Feito em 18/12/2026, junto com ▶ ■ na aba Construir (pedido do professor).
    5. Medição: mundo de estresse com 100 atores "sempre gire 5", CPU 6×.
       Ajustar os tetos ou desligar as arestas durante a execução.
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import type { ScriptMap } from '../../store'
 import { MAX_THREADS, TICK_WORK_MS, TICKS_PER_SECOND } from '../../config'
@@ -6,6 +6,7 @@ import { registry, sceneApi } from '../../scene/sceneApi'
 import { frontOf } from '../../catalog/front'
 import { t } from '../../i18n'
 import { createRunner } from '../run'
+import * as looks from './looks'
 import type { Host, Runner } from '../run'
 
 // ▶ ■ over the small stage. Running moves the Object3Ds directly and never
@@ -29,7 +30,12 @@ const host: Host = {
   pose: (id) => {
     const g = registry.get(id)
     if (!g) return null
-    return { x: g.position.x, y: g.position.y, z: g.position.z, dir: -g.rotation.y / DEG - frontOf(useStore.getState().objects[id]) }
+    const o = useStore.getState().objects[id]
+    if (!o) return null
+    return {
+      x: g.position.x, y: g.position.y, z: g.position.z, dir: -g.rotation.y / DEG - frontOf(o),
+      size: (g.scale.x / o.scale[0]) * 100, visible: g.visible,
+    }
   },
   setPose: (id, p) => {
     const g = registry.get(id)
@@ -37,7 +43,24 @@ const host: Host = {
     if (p.x !== undefined) g.position.x = p.x
     if (p.y !== undefined) g.position.y = p.y
     if (p.z !== undefined) g.position.z = p.z
-    if (p.dir !== undefined) g.rotation.y = -(p.dir + frontOf(useStore.getState().objects[id])) * DEG
+    const o = useStore.getState().objects[id]
+    if (p.dir !== undefined) g.rotation.y = -(p.dir + frontOf(o)) * DEG
+    if (p.size !== undefined && o) looks.resize(g, o.scale, p.size)
+    if (p.visible !== undefined) g.visible = p.visible
+    dirty = true
+  },
+  say: (id, text, think) => {
+    looks.say(id, text, think)
+    dirty = true
+  },
+  color: (id, color) => {
+    const g = registry.get(id)
+    const o = useStore.getState().objects[id]
+    if (g && o) looks.tint(g, o.kind === 'part', color)
+    dirty = true
+  },
+  follow: (id) => {
+    looks.follow(id)
     dirty = true
   },
   keyDown: (k) => (k === 'any' ? held.size > 0 : held.has(k)),
@@ -54,12 +77,16 @@ function restore() {
     g.position.fromArray(o.position)
     g.rotation.set(o.rotation[0], o.rotation[1], o.rotation[2], 'YXZ')
     g.scale.fromArray(o.scale)
+    g.visible = true
+    looks.untint(g)
   }
+  looks.reset()
   sceneApi.invalidate()
 }
 
 function tick() {
   runner?.step()
+  if (looks.track()) dirty = true
   if (dirty) sceneApi.invalidate()
   dirty = false
 }
@@ -67,8 +94,13 @@ function tick() {
 function go() {
   if (runner) restore() // ▶ again: from the start, like a fresh run
   runner?.stopAll()
+  const s = useStore.getState()
+  s.setTool('select') // the world is locked while running: no drawing, no align
+  looks.begin()
   runner = createRunner(host, { maxThreads: MAX_THREADS, workMs: TICK_WORK_MS })
-  sceneApi.stageClick = (id) => void runner?.click(id)
+  sceneApi.stageClick = (id) => {
+    if (registry.get(id)?.visible) runner?.click(id)
+  }
   clearInterval(timer)
   timer = setInterval(tick, 1000 / TICKS_PER_SECOND)
   useStore.getState().setRunning(true)
@@ -99,6 +131,22 @@ const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagNa
 
 export default function Stage() {
   const running = useStore((s) => s.running)
+  const code = useStore((s) => s.mode === 'code')
+  const [full, setFull] = useState(false)
+
+  useEffect(() => {
+    if (!code) setFull(false)
+  }, [code])
+  useEffect(() => {
+    if (!full) return
+    document.body.classList.add('stage-full')
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false)
+    window.addEventListener('keydown', esc)
+    return () => {
+      document.body.classList.remove('stage-full')
+      window.removeEventListener('keydown', esc)
+    }
+  }, [full])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -142,6 +190,11 @@ export default function Stage() {
           <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="#ec5959" stroke="#b84848" strokeWidth="1.5" />
         </svg>
       </button>
+      {code && (
+        <button className="full" title={t('Tela cheia (Esc sai)')} aria-label={t('Tela cheia (Esc sai)')} onClick={() => setFull((f) => !f)}>
+          ⛶
+        </button>
+      )}
     </div>
   )
 }

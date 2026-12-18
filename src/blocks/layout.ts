@@ -21,6 +21,7 @@ const PAD = 8 // left/right padding and gap between pieces
 const ARM = 16 // C block wall
 const MOUTH_MIN = 24
 const BOTTOM_ARM = 24
+const ELSE_H = 44 // the "senão" bar
 const LOOP_ARM = 32 // repeat/forever: room for the ↻ arrow
 const HAT_MIN_W = 100
 const NOTCH = 'c 2,0 3,1 4,2 l 4,4 c 1,1 2,2 4,2 h 12 c 2,0 3,-1 4,-2 l 4,-4 c 1,-1 2,-2 4,-2'
@@ -134,7 +135,7 @@ function layoutRow(label: string, b: Block, names: Names, path: ListPath, i: num
       x += 24 + PAD
     } else if (m[1] === 'cond') {
       const box = b.cond ? layoutBlock(b.cond, names, { list: path, i }, 0, 0) : null
-      const w = box ? box.w : 40
+      const w = box ? box.w : 48
       const ch = box ? box.h : FIELD_H
       pieces.push({ kind: 'cond', x, w, h: ch, box })
       h = Math.max(h, ch + 16)
@@ -189,8 +190,9 @@ export function layoutBlock(b: Block, names: Names, loc: Loc, x: number, y: numb
     mouth('body')
     if (spec.else) {
       const r2 = layoutRow(view.label2!(), b, names, loc.list, loc.i, PAD)
-      rows.push({ y: h + BOTTOM_ARM / 2 + 4, h: BOTTOM_ARM + 8, pieces: r2.pieces })
-      h += BOTTOM_ARM + 8
+      // Taller than a plain arm: the tab of the block above hangs 8px into it.
+      rows.push({ y: h + ELSE_H / 2 + 3, h: ELSE_H, pieces: r2.pieces })
+      h += ELSE_H
       mouth('else')
     }
     h += b.op === 'repeat' || b.op === 'forever' ? LOOP_ARM : BOTTOM_ARM
