@@ -35,7 +35,22 @@ function catalogWriter(): Plugin {
   }
 }
 
+// Gives @react-three/fiber only the three.js classes the app uses, so the rest
+// is left out of the bundle (src/scene/r3fThree.ts). Build only: the dev server
+// pre-bundles fiber with the whole of three.
+function slimThree(): Plugin {
+  return {
+    name: 'ablab-slim-three',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      if (id === 'three' && importer?.replace(/\\/g, '/').includes('/@react-three/fiber/'))
+        return resolve('src/scene/r3fThree.ts')
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), catalogWriter()],
+  plugins: [react(), slimThree(), catalogWriter()],
 })
