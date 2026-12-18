@@ -24,6 +24,8 @@ import {
   PROFILE_MAX_PIECES, PROFILE_MAX_POINTS, SKETCH_MAX_POINTS,
 } from './sketchGeometry'
 import type { Profile } from './sketchGeometry'
+import { dragHandle, draftFrom, handles, inside, isCenter, moveDraft, outline } from './sketchShapes'
+import type { Draft, P2 } from './sketchShapes'
 import { t } from '../i18n'
 
 // ✏️ Draw tool, Fusion style but simple: a sketch collects shapes on one
@@ -32,17 +34,21 @@ import { t } from '../i18n'
 // "Dar altura" (Enter) extrudes the whole sketch into one piece.
 // Shapes: free lines (click points, close on the green one), or ready ones
 // with two clicks (rectangle: corner + corner; circle/polygon: center + size).
+// A finished shape stays loose (a "draft") so it can be placed just right:
+// drag inside to move it, pull its points to reshape. A click without
+// dragging (or Enter) puts it in the sketch. While drawing lines, the points
+// already marked can be dragged too.
 // Joining and cutting are 2D (polygon-clipping, loaded with this tool only),
 // so the result is still one mesh: no 3D CSG.
 // Everything here is imperative (refs + invalidate): no React state per move.
 
 const CLOSE_PX = 14
+// The pointer has to travel this far for a press to count as a drag.
+const DRAG_PX = 4
 const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
 // Near the horizon the wall hit runs off to huge heights; keep it sane.
 const MAX_HEIGHT = 50
-// 32 sides: 11.25° steps, smooth even in "Com arestas" (lines from 30°).
-const CIRCLE_SIDES = 32
 const ADD_COLOR = 0xffd60a
 const CUT_COLOR = 0xff5a5a
 
@@ -106,6 +112,14 @@ function SketchSession() {
     // ---- state ----
     let pts: Vector3[] = [] // free lines being drawn
     let anchor: Vector3 | null = null // ready shapes: the first click
+    let draft: Draft | null = null // finished, not in the sketch yet
+    const draftPast: Draft[] = [] // Ctrl+Z takes back one drag at a time
+    // A press on the draft (handle number, or 'body') or on a line point.
+    type Press = { x: number; y: number; at: P2; moved: boolean } & (
+      | { on: 'draft'; handle: number | 'body'; from: Draft }
+      | { on: 'point'; index: number }
+    )
+    let press: Press | null = null
     let sketch: Profile = [] // world x/z
     const history: Profile[] = [] // Ctrl+Z / Backspace take the last shape back
     const future: Profile[] = [] // Ctrl+Y puts it again
@@ -119,7 +133,7 @@ function SketchSession() {
 
     const mode = () => store().sketchMode
     const cutting = () => store().sketchOp === 'cut'
-    const drawing = () => pts.length > 0 || anchor !== null
+    const drawing = () => pts.length > 0 || anchor !== null || draft !== null
 
     const ray = new Raycaster()
     const tmp = new Vector3()
@@ -129,31 +143,12 @@ function SketchSession() {
     }
     const snap = (v: number, st: number | null) => (st ? Math.round(v / st) * st : v)
 
-    // Outline of the ready shape between the first click and the pointer.
-    function readyOutline(a: Vector3, c: Vector3): Vector3[] {
+    const at = (v: Vector3): P2 => [v.x, v.z]
+    const onPlane = ([x, z]: P2) => new Vector3(x, baseY, z)
+    /** The ready shape between the first click and the pointer. */
+    function sized(a: Vector3, c: Vector3): Draft {
       const m = mode()
-      if (m === 'rect') {
-        return [
-          new Vector3(a.x, baseY, a.z),
-          new Vector3(c.x, baseY, a.z),
-          new Vector3(c.x, baseY, c.z),
-          new Vector3(a.x, baseY, c.z),
-        ]
-      }
-      const r = radiusTo(a, c)
-      if (r <= 0) return []
-      const n = m === 'circle' ? CIRCLE_SIDES : store().polygonSides
-      // A corner points away from the child (top of the screen in the top
-      // view); even counts turn half a step so a side lies flat.
-      const start = -Math.PI / 2 + (n % 2 === 0 ? Math.PI / n : 0)
-      return Array.from({ length: n }, (_, k) => {
-        const t = start + (2 * Math.PI * k) / n
-        return new Vector3(a.x + r * Math.cos(t), baseY, a.z + r * Math.sin(t))
-      })
-    }
-    const radiusTo = (a: Vector3, c: Vector3) => {
-      const d = Math.hypot(c.x - a.x, c.z - a.z)
-      return snap(d, step()) || (step() ? 0 : d)
+      return draftFrom(m === 'lines' ? 'rect' : m, at(a), at(c), step())
     }
 
     const START_HINT: Record<SketchMode, string> = {
@@ -169,11 +164,13 @@ function SketchSession() {
       const verb = cutting() ? t('🕳️ Furar:') : '✏️'
       const m = mode()
       let text: string
-      if (m === 'lines' && pts.length) {
+      if (draft) {
+        text = t('{verb} arraste pra mover ou puxe os pontos pra ajustar\nClique fora (ou Enter) pra confirmar', { verb })
+      } else if (m === 'lines' && pts.length) {
         text =
           pts.length < 3
-            ? t('{verb} clique pra marcar mais pontos\nBackspace apaga o último', { verb })
-            : t('{verb} clique no ponto verde (ou Enter) pra fechar\nBackspace apaga o último', { verb })
+            ? t('{verb} clique pra marcar mais pontos\nArraste um ponto pra mover · Backspace apaga o último', { verb })
+            : t('{verb} clique no ponto verde (ou Enter) pra fechar\nArraste um ponto pra mover · Backspace apaga o último', { verb })
       } else if (anchor) {
         text = m === 'rect' ? t('{verb} clique no canto oposto\nEsc cancela', { verb }) : t('{verb} clique pra escolher o tamanho\nEsc cancela', { verb })
       } else if (!sketch.length) {
@@ -203,13 +200,43 @@ function SketchSession() {
       return new Vector3(snap(tmp.x, st), baseY, snap(tmp.z, st))
     }
 
-    function nearFirst(e: PointerEvent) {
-      if (pts.length < 3) return false
+    function screenDist(e: PointerEvent, v: Vector3) {
       const r = canvas.getBoundingClientRect()
-      tmp.copy(pts[0]).project(camera)
+      tmp.copy(v).project(camera)
       const sx = r.left + ((tmp.x + 1) / 2) * r.width
       const sy = r.top + ((1 - tmp.y) / 2) * r.height
-      return Math.hypot(e.clientX - sx, e.clientY - sy) < CLOSE_PX
+      return Math.hypot(e.clientX - sx, e.clientY - sy)
+    }
+    const nearFirst = (e: PointerEvent) => pts.length >= 3 && screenDist(e, pts[0]) < CLOSE_PX
+
+    /** The closest of these points under the pointer, or -1. */
+    function pointAt(e: PointerEvent, list: Vector3[]) {
+      let best = -1
+      let dist = CLOSE_PX
+      list.forEach((v, i) => {
+        const d = screenDist(e, v)
+        if (d < dist) {
+          best = i
+          dist = d
+        }
+      })
+      return best
+    }
+
+    /** Where the pointer meets the drawing plane, off the grid. */
+    function rawPoint(e: PointerEvent): P2 | null {
+      const ndc = ndcFromClient(e.clientX, e.clientY)
+      if (!ndc || !plane) return null
+      ray.setFromCamera(ndc, camera)
+      return ray.ray.intersectPlane(plane, tmp) ? [tmp.x, tmp.z] : null
+    }
+
+    function draftHit(e: PointerEvent, d: Draft): number | 'body' | null {
+      const sides = store().polygonSides
+      const h = pointAt(e, handles(d, sides).map(onPlane))
+      if (h >= 0) return h
+      const p = rawPoint(e)
+      return p && inside(p, outline(d, sides)) ? 'body' : null
     }
 
     function setPoints(obj: Points, list: Vector3[]) {
@@ -240,16 +267,15 @@ function SketchSession() {
         edge.geometry = new LineSegmentsGeometry().setPositions(seg)
         edge.visible = true
       }
-      const s = store()
-      if (s.sketchHasShapes !== sketch.length > 0) useStore.setState({ sketchHasShapes: sketch.length > 0 })
     }
 
     function syncUndo() {
-      const canUndo = phase === 'height' || !!anchor || pts.length > 0 || history.length > 0
+      const canUndo = phase === 'height' || drawing() || history.length > 0
       const canRedo = phase === 'draw' && !drawing() && future.length > 0
+      const hasShapes = sketch.length > 0 || draft !== null
       const s = store()
-      if (s.sketchCanUndo !== canUndo || s.sketchCanRedo !== canRedo)
-        useStore.setState({ sketchCanUndo: canUndo, sketchCanRedo: canRedo })
+      if (s.sketchCanUndo !== canUndo || s.sketchCanRedo !== canRedo || s.sketchHasShapes !== hasShapes)
+        useStore.setState({ sketchCanUndo: canUndo, sketchCanRedo: canRedo, sketchHasShapes: hasShapes })
     }
 
     function redraw() {
@@ -259,7 +285,9 @@ function SketchSession() {
       lineMat.color.set(cutting() ? CUT_COLOR : ADD_COLOR)
       const inDraw = phase === 'draw'
       fill.visible = edge.visible = inDraw && sketch.length > 0
-      const ready = inDraw && anchor && cursor ? readyOutline(anchor, cursor) : null
+      const sides = store().polygonSides
+      const loose = inDraw ? (draft ?? (anchor && cursor ? sized(anchor, cursor) : null)) : null
+      const ready = loose ? outline(loose, sides).map(onPlane) : null
       const path = ready
         ? ready.length
           ? [...ready, ready[0]]
@@ -276,7 +304,8 @@ function SketchSession() {
         line.geometry = new LineGeometry()
         line.visible = false
       }
-      setPoints(dots, inDraw ? (anchor ? [anchor] : pts) : [])
+      dotMat.size = draft ? 12 : 9
+      setPoints(dots, !inDraw ? [] : draft ? handles(draft, sides).map(onPlane) : anchor ? [anchor] : pts)
       setPoints(first, inDraw ? pts.slice(0, 1) : [])
       first.visible = inDraw && pts.length > 0
       firstMat.size = closing ? 20 : 14
@@ -287,31 +316,39 @@ function SketchSession() {
         preview.position.set(shape.cx, baseY + height / 2, shape.cz)
         tmp.set(shape.cx, baseY + height, shape.cz)
         showReadoutAt(`<b>${t('Altura')}</b><div><span class="ax ax-y">Y</span> ${fmt(height)}</div>`, tmp)
-      } else if (anchor && cursor) {
+      } else if (loose && loose.kind !== 'lines') {
         preview.visible = false
-        if (mode() === 'rect') {
-          const w = Math.abs(cursor.x - anchor.x), d = Math.abs(cursor.z - anchor.z)
+        if (loose.kind === 'rect') {
+          const w = Math.abs(loose.c[0] - loose.a[0]), d = Math.abs(loose.c[1] - loose.a[1])
           showReadoutAt(
             `<b>${t('Tamanho')}</b><div><span class="ax ax-x">X</span> ${fmt(w)}</div><div><span class="ax ax-z">Z</span> ${fmt(d)}</div>`,
-            cursor,
+            onPlane(loose.c),
           )
-        } else showReadoutAt(`<b>Raio</b><div>${fmt(radiusTo(anchor, cursor))}</div>`, cursor)
+        } else showReadoutAt(`<b>${t('Raio')}</b><div>${fmt(loose.r)}</div>`, onPlane(handles(loose, sides)[loose.kind === 'circle' ? 2 : 1]))
       } else {
         preview.visible = false
         const last = pts[pts.length - 1]
-        if (last && cursor) {
+        if (!draft && last && cursor) {
           const end = closing ? pts[0] : cursor
-          showReadoutAt(`<b>Lado</b><div>${fmt(last.distanceTo(end))}</div>`, end)
+          showReadoutAt(`<b>${t('Lado')}</b><div>${fmt(last.distanceTo(end))}</div>`, end)
         } else hideReadout()
       }
       invalidate()
     }
 
     /** Drops the shape being drawn (the sketch stays). */
-    function cancelShape() {
+    function dropShape() {
       pts = []
       anchor = null
+      draft = null
+      draftPast.length = 0
+      press = null
       closing = false
+      canvas.style.cursor = 'crosshair'
+    }
+
+    function cancelShape() {
+      dropShape()
       if (!sketch.length) plane = null
       drawHint()
       redraw()
@@ -353,12 +390,29 @@ function SketchSession() {
       }
       history.push(sketch)
       future.length = 0
-      pts = []
-      anchor = null
-      closing = false
+      dropShape()
       setSketch(next)
       return true
     }
+
+    /** A shape was finished: leave it loose so it can still be adjusted. */
+    function propose(d: Draft): boolean {
+      const problem =
+        sketchProblem(outline(d, store().polygonSides).map(onPlane)) ??
+        (cutting() && !sketch.length ? t('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.') : null)
+      if (problem) {
+        store().showToast(problem)
+        return false
+      }
+      dropShape()
+      draft = d
+      drawHint()
+      redraw()
+      return true
+    }
+
+    /** Puts the loose shape in the sketch (false: it can't go in as it is). */
+    const commit = () => !!draft && addShape(outline(draft, store().polygonSides).map(onPlane))
 
     const wall = new Plane()
     const wallNormal = new Vector3()
@@ -379,6 +433,7 @@ function SketchSession() {
 
     /** "Dar altura": the whole sketch becomes the piece to extrude. */
     function toHeight() {
+      if (draft && !commit()) return
       if (!sketch.length || drawing()) return
       shape = normalizeProfile(sketch)
       if (shape.w < 0.1 || shape.d < 0.1) {
@@ -427,12 +482,8 @@ function SketchSession() {
       }
     }
 
-    const onDown = (e: PointerEvent) => {
-      if (e.button !== 0) return // right/middle still drive the camera
-      e.stopImmediatePropagation()
-      e.preventDefault()
-      if (phase === 'height') return finish()
-      if (mode() === 'lines' && nearFirst(e)) return void addShape(pts)
+    /** A click on empty ground: the first or next point of a shape. */
+    function place(e: PointerEvent) {
       const p = pointerPoint(e)
       if (!p) {
         if (!plane) store().showToast(t('Comece no chão ou em cima de um objeto.'))
@@ -447,7 +498,7 @@ function SketchSession() {
           anchor = cursor = p
           drawHint()
           redraw()
-        } else if (!addShape(readyOutline(anchor, p))) redraw() // too small: keep the first click
+        } else if (!propose(sized(anchor, p))) redraw() // too small: keep the first click
         return
       }
       if (pts.length && p.distanceTo(pts[pts.length - 1]) < 1e-3) return
@@ -459,6 +510,70 @@ function SketchSession() {
       cursor = p
       drawHint()
       redraw()
+    }
+
+    function startPress(e: PointerEvent, target: { on: 'draft'; handle: number | 'body'; from: Draft } | { on: 'point'; index: number }) {
+      const start = rawPoint(e)
+      if (!start) return
+      press = { ...target, x: e.clientX, y: e.clientY, at: start, moved: false }
+      canvas.setPointerCapture(e.pointerId)
+    }
+
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return // right/middle still drive the camera
+      e.stopImmediatePropagation()
+      e.preventDefault()
+      if (phase === 'height') return finish()
+      if (draft) {
+        const handle = draftHit(e, draft)
+        if (handle !== null) return startPress(e, { on: 'draft', handle, from: draft })
+        if (!commit()) return
+      } else if (mode() === 'lines') {
+        const index = pointAt(e, pts)
+        if (index >= 0) return startPress(e, { on: 'point', index })
+      }
+      place(e)
+    }
+
+    function drag(e: PointerEvent, p: Press) {
+      if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DRAG_PX) return
+      p.moved = true
+      if (p.on === 'point') {
+        const to = pointerPoint(e)
+        if (to) pts[p.index] = to
+      } else if (p.handle === 'body') {
+        const to = rawPoint(e)
+        const st = step()
+        // Snap the distance moved, so the shape keeps its own size and place on the grid.
+        if (to) draft = moveDraft(p.from, snap(to[0] - p.at[0], st), snap(to[1] - p.at[1], st))
+      } else {
+        const to = pointerPoint(e)
+        if (to) draft = dragHandle(p.from, p.handle, at(to), step())
+      }
+      redraw()
+    }
+
+    const onUp = (e: PointerEvent) => {
+      const p = press
+      if (!p || e.button !== 0) return
+      press = null
+      if (p.on === 'point') {
+        if (p.moved) return
+        // A click, not a drag: close on the green point, or mark another one.
+        if (p.index === 0 && pts.length >= 3) propose({ kind: 'lines', pts: pts.map(at) })
+        else place(e)
+      } else if (p.moved) {
+        draftPast.push(p.from)
+        redraw()
+      } else if (p.handle === 'body' || isCenter(p.from, p.handle)) {
+        // A click inside works like a click outside, so a shape can start
+        // there (a hole in the middle of a circle).
+        if (commit()) place(e)
+      }
+    }
+
+    const onCancel = () => {
+      press = null
     }
 
     const onMove = (e: PointerEvent) => {
@@ -474,6 +589,12 @@ function SketchSession() {
         }
         return
       }
+      if (press) return drag(e, press)
+      if (draft) {
+        const hit = draftHit(e, draft)
+        canvas.style.cursor = hit === null ? 'crosshair' : hit === 'body' ? 'move' : 'grab'
+        return
+      }
       if (anchor) {
         cursor = pointerPoint(e) ?? cursor
         redraw()
@@ -481,13 +602,18 @@ function SketchSession() {
       }
       closing = nearFirst(e)
       cursor = closing ? pts[0] : (pointerPoint(e) ?? cursor)
+      canvas.style.cursor = !closing && pointAt(e, pts) >= 0 ? 'grab' : 'crosshair'
       if (pts.length) redraw()
     }
 
     /** One step back: a point, the half-drawn shape, the height step, a shape. */
     function undoStep() {
+      press = null
       if (phase === 'height') backToSketch()
-      else if (anchor) cancelShape()
+      else if (draft && draftPast.length) {
+        draft = draftPast.pop()!
+        redraw()
+      } else if (draft || anchor) cancelShape()
       else if (pts.length) {
         pts.pop()
         if (!pts.length && !sketch.length) plane = null
@@ -514,7 +640,8 @@ function SketchSession() {
         store().setSketchMode(MODE_KEYS[lower])
       } else if (k === 'Enter') {
         if (phase === 'height') finish()
-        else if (pts.length) addShape(pts)
+        else if (draft) commit()
+        else if (pts.length) propose({ kind: 'lines', pts: pts.map(at) })
         else toHeight()
       } else if (k === 'Backspace' || k === 'Delete') {
         if (phase !== 'draw') return
@@ -538,16 +665,19 @@ function SketchSession() {
     // recolors it; more or fewer sides redraws the polygon; "Dar altura".
     const unsub = useStore.subscribe((s, prev) => {
       if (s.sketchMode !== prev.sketchMode) {
-        if (phase === 'draw') cancelShape()
+        // A finished shape goes in; a half-drawn one is dropped.
+        if (phase === 'draw' && !commit()) cancelShape()
       } else if (s.sketchOp !== prev.sketchOp) {
         drawHint()
         redraw()
-      } else if (s.polygonSides !== prev.polygonSides && anchor) redraw()
+      } else if (s.polygonSides !== prev.polygonSides && (anchor || draft)) redraw()
       if (s.sketchDone !== prev.sketchDone) toHeight()
     })
 
     canvas.addEventListener('pointerdown', onDown, { capture: true })
     canvas.addEventListener('pointermove', onMove)
+    canvas.addEventListener('pointerup', onUp)
+    canvas.addEventListener('pointercancel', onCancel)
     window.addEventListener('keydown', onKey, { capture: true })
     setSketchHistory({ undo: undoStep, redo: redoStep })
     drawHint()
@@ -556,6 +686,8 @@ function SketchSession() {
       unsub()
       canvas.removeEventListener('pointerdown', onDown, { capture: true })
       canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerup', onUp)
+      canvas.removeEventListener('pointercancel', onCancel)
       window.removeEventListener('keydown', onKey, { capture: true })
       canvas.style.cursor = ''
       scene.remove(group)

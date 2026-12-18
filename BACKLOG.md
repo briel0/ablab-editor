@@ -85,6 +85,30 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
      aviso de 300 objetos. Em aberto: o número (300 mil?) e se bloqueia ou
      só avisa.
 
+## Sala de aula (em projeto, 18/12/2026)
+
+Todo mundo no mesmo ambiente, **até ~10 crianças por sala**. A cena desejada é
+construir juntos e também andar e visitar. Ordem decidida: primeiro o mundo
+compartilhado, depois os personagens.
+
+13. **Mundo compartilhado** (sala com código, todos editam o mesmo mundo).
+    Precisa de servidor. Propostas ainda não confirmadas:
+    - Teto de 300 objetos continua valendo para a sala (~30 por criança).
+    - Cada um só mexe no que criou; o professor mexe em tudo.
+    - Quem selecionou primeiro segura a peça. Ctrl+Z desfaz só as próprias ações.
+    - ▶ roda só na tela de quem apertou.
+    - Sem nome de criança (LGPD): avatar escolhido na turma.
+    - Servidor: conferir preços e limites (candidato: Cloudflare Durable Objects).
+    - Em aberto: o mundo da turma continua na aula seguinte? Só as turmas do
+      Gabriel ou qualquer professor? Pode ter custo mensal?
+
+14. **Passear com robôs personalizados** (depois do 13). Robôs como o
+    robô-avatar do outro AbLab (`../ablab/src/robot`: 6 categorias de peça, 6
+    opções, uma cor por peça), aqui em 3D. Robô justifica o movimento durinho,
+    sem animação de pernas.
+    - Peças low-poly juntas num desenho só por robô.
+    - Em aberto: subir e pular nas coisas é essencial?
+
 ## Próximos
 
 3. **Desenhar mais "Fusion"** (aula 1: "Formas arredondadas no desenhar").
@@ -102,11 +126,23 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
    - Fora: somar/subtrair objetos (CSG: biblioteca grande e cálculo pesado
      na CPU fraca), curvas livres, cotas/restrições.
    - Talvez depois: borda arredondada no topo (Fillet 3D, mais triângulos);
-     arredondar canto a canto; editar os pontos de uma forma pronta.
+     arredondar canto a canto; editar os pontos de uma forma já confirmada.
 
 4. **Linhas de referência 3D** (aula 1: "Linhas de referência 3D")
    - Em aberto: o que é? Tracejado do objeto até o chão enquanto move (estilo
      Tinkercad)? Eixos X/Y/Z fixos no mundo? Outra coisa?
+
+12. **Figurinhas pra colar nos objetos** (ideia do Gabriel, 18/12/2026).
+   - Proposta: carimbo na aba Pintar. Escolhe a figurinha, vê a prévia na
+     peça e clica para colar. Vira pixels na pele da pintura: sem draw calls
+     nem formato novo, e salvar, copiar, desfazer e borracha já funcionam.
+   - Figurinhas: emojis desenhados num canvas (nada a baixar).
+   - A fazer: projetar a imagem de frente na superfície (o pincel é uma bola
+     em 3D), tamanho e girar 45°.
+   - Limites: entorta em quina e esfera, borra em peça muito grande e conta
+     no teto de 50 pinturas.
+   - Em aberto: colar e pronto basta, ou precisa mover depois? Adesivo solto
+     custa geometria, desenho e formato próprios.
 
 ## Observar na próxima aula
 
@@ -206,6 +242,10 @@ Desenhar (16/12/2026):
   mesmo esboço, juntadas ou recortadas em 2D (polygon-clipping, carregado só
   com o Desenhar), "Dar altura" vira uma peça só. Pior peça: 2.708
   triângulos.
+- **Ajustar antes de confirmar** (18/12/2026, "tá difícil acertar as
+  circunferências"): a forma pronta fica solta no esboço; arrastar por
+  dentro move, puxar os pontos ajusta, clicar fora ou Enter confirma. Nas
+  Linhas, dá pra arrastar os pontos já marcados.
 - **Ctrl+Z no Desenhar**: enquanto desenha, Desfazer/Refazer (botões e
   Ctrl+Z/Ctrl+Y) andam pelo esboço (ponto, forma, altura), não pelo mundo.
 - **"Com arestas" dentro do orçamento** (17/12/2026): as linhas de todos os

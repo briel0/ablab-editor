@@ -122,7 +122,9 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 - ✏️ Desenhar (tecla 5): clica pontos no chão ou no topo de um objeto
   (gruda na grade), fecha no ponto verde ou Enter, mexe o mouse pra dar
   altura e clica. Vira uma Part `shape: 'sketch'` com `points` normalizados
-  no quadrado unitário (o tamanho real fica no `scale`).
+  no quadrado unitário (o tamanho real fica no `scale`). Forma terminada
+  fica solta (mover / puxar pontos) até o clique fora ou Enter
+  (`src/scene/sketchShapes.ts`).
   **Estilo Fusion, mas só o simples** (regra mudada em 16/12/2026):
   esboço com linhas, retângulo, círculo, polígono e furos; operações que
   geram **uma peça só** (extrudar, afunilar, girar, arredondar cantos).

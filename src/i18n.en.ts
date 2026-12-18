@@ -66,9 +66,14 @@ export const EN = {
   '⬆️ Mexa o mouse pra cima ou pra baixo pra dar altura e clique pra terminar\nEsc volta ao desenho':
     '⬆️ Move the mouse up or down to give height and click to finish\nEsc goes back to the drawing',
   '🕳️ Furar:': '🕳️ Hole:',
-  '{verb} clique pra marcar mais pontos\nBackspace apaga o último': '{verb} click to mark more points\nBackspace erases the last one',
-  '{verb} clique no ponto verde (ou Enter) pra fechar\nBackspace apaga o último':
-    '{verb} click the green point (or Enter) to close\nBackspace erases the last one',
+  '{verb} clique pra marcar mais pontos\nArraste um ponto pra mover · Backspace apaga o último':
+    '{verb} click to mark more points\nDrag a point to move it · Backspace erases the last one',
+  '{verb} clique no ponto verde (ou Enter) pra fechar\nArraste um ponto pra mover · Backspace apaga o último':
+    '{verb} click the green point (or Enter) to close\nDrag a point to move it · Backspace erases the last one',
+  Raio: 'Radius',
+  Lado: 'Side',
+  '{verb} arraste pra mover ou puxe os pontos pra ajustar\nClique fora (ou Enter) pra confirmar':
+    '{verb} drag to move it or pull the points to adjust\nClick outside (or Enter) to confirm',
   '{verb} clique no canto oposto\nEsc cancela': '{verb} click the opposite corner\nEsc cancels',
   '{verb} clique pra escolher o tamanho\nEsc cancela': '{verb} click to choose the size\nEsc cancels',
   '✏️ {start} (no chão ou em cima de um objeto)': '✏️ {start} (on the ground or on top of an object)',
