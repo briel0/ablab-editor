@@ -5,6 +5,23 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AbLab3D</title>
+    <script>
+      // A request made while a deploy is going out can get a 404, and the
+      // /assets cache header (vercel.json) makes the browser keep it for a
+      // year: a white screen on every visit. Fetch the file again past the
+      // cache and reload, once per file.
+      addEventListener('error', function (e) {
+        var s = e.target
+        if (!s || s.tagName !== 'SCRIPT' || s.type !== 'module') return
+        fetch(s.src, { cache: 'reload' })
+          .then(function (r) {
+            if (!r.ok || sessionStorage.getItem('ablab:retry') === s.src) return
+            sessionStorage.setItem('ablab:retry', s.src)
+            location.reload()
+          })
+          .catch(function () {})
+      }, true)
+    </script>
   </head>
   <body>
     <div id="root"></div>
