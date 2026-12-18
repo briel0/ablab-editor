@@ -166,8 +166,10 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
   `Object3D` e nunca grava no store (regra 6), nem no desfazer, nem no autosave.
 - **Durante a execução, o teclado é todo dos scripts.** A câmera fica só no
   mouse. Blocos "câmera segue [objeto]" / "câmera solta". O ■ devolve a câmera.
-- **Aparência**: as cores vêm só da paleta (os modelos ficam tingidos, com o
-  material em cache por modelo+cor). Não há "efeito cor".
+- **Aparência**: "mude a cor para" tem o seletor do Scratch (Cor, Saturação,
+  Brilho e conta-gotas; pedido do Gabriel em 18/12/2026, antes era só a
+  paleta). Os modelos ficam tingidos, com o material em cache por modelo+cor.
+  Não há "efeito cor".
 - **Outro objeto** num bloco: "este objeto" (`self`), os já usados e
   "🎯 escolher no mundo". A referência é pelo id. Se o objeto for apagado, o
   bloco fica vermelho e não faz nada.

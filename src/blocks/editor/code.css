@@ -32,7 +32,7 @@
 .blk.ghost .blk-shape { fill: #c8c8c8; stroke: #a0a0a0; }
 .blk-slot { fill: var(--dark); stroke: var(--line); }
 .blk-slot.bad { fill: #e5484d; }
-.blk-box { fill: #fff; stroke: rgb(0 0 0 / 0.15); }
+.blk-box { fill: #fff; stroke: var(--line); }
 .blk-swatch { stroke: #fff; }
 .blk-text { font: 500 12pt 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; fill: #fff; dominant-baseline: central; pointer-events: none; }
 .blk-input { fill: #575e75; }
@@ -98,12 +98,23 @@
 .block-menu button { text-align: left; padding: 7px 12px; border: 0; border-radius: 6px; background: none; color: #575e75; white-space: nowrap; }
 .block-menu button:hover:not(:disabled) { background: #e9f1fc; }
 .block-menu button:disabled { opacity: 0.4; }
-.block-menu:has(.menu-swatch) { display: grid; grid-template-columns: repeat(6, 32px); gap: 4px; min-width: 0; }
-.block-menu button:has(.menu-swatch) { padding: 0; }
-.menu-swatch { display: block; width: 32px; height: 32px; border-radius: 16px; border: 2px solid rgb(0 0 0 / 0.15); }
+/* Color field (ColorPicker.tsx), like Scratch's. Its wrapper places it. */
+.block-menu.color-picker { position: static; width: 204px; max-height: none; gap: 10px; padding: 12px; color: #575e75; }
+.color-picker label { display: flex; flex-direction: column; gap: 5px; }
+.color-picker input {
+  appearance: none; width: 100%; height: 22px; margin: 0; padding: 0 1px; border-radius: 11px;
+  border: 1px solid rgb(0 0 0 / 0.1); cursor: pointer;
+}
+.color-picker input::-webkit-slider-thumb {
+  appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15);
+}
+.color-picker input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15); }
+.block-menu.color-picker button { align-self: center; display: flex; padding: 6px; }
+/* Size, font size and radius follow the block's zoom (FieldInput). */
 .field-input {
-  position: absolute; z-index: 5; height: 22px; padding: 0 8px; border: 2px solid #4c97ff; border-radius: 11px; outline: none;
-  font: 500 12px 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; color: #575e75; text-align: center; background: #fff;
+  position: absolute; z-index: 5; box-sizing: border-box; min-width: 0; margin: 0; padding: 0;
+  border: 1px solid var(--line); outline: none; box-shadow: 0 0 0 4px rgb(77 151 255 / 0.35);
+  font-family: 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; font-weight: 500; color: #575e75; text-align: center; background: #fff;
 }
 .actors { grid-area: actors; overflow-y: auto; padding: 12px; background: var(--fundo); border-top: 3px solid var(--linha); }
 .actors h2 { font-size: 15px; margin: 0 0 8px; }

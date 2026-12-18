@@ -12,12 +12,12 @@ import {
   takeOne, targetsIn, toFront, canInsert,
 } from '../edit'
 import type { Loc } from '../edit'
-import { hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf } from '../layout'
+import { fieldWidth, hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf } from '../layout'
 import type { BlockBox, Names, Pet, ScriptBox, Spot } from '../layout'
 import { CATEGORIES, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
 import type { Category } from '../specs'
-import { PALETTE as COLOR_PALETTE } from '../../scene/parts'
 import { BlockShape, GHOST, StackView } from './BlockView'
+import ColorPicker from './ColorPicker'
 import './code.css'
 
 // The Programar tab: categories, palette (flyout) and the actor's code area,
@@ -106,6 +106,8 @@ interface Menu {
   x: number
   y: number
   items: { label: ReactNode; on: () => void; disabled?: boolean }[]
+  /** A color field: the picker shows instead of the items. */
+  color?: { value: string; set: (hex: string) => void }
 }
 
 interface Edit {
@@ -115,7 +117,9 @@ interface Edit {
   value: string
   x: number
   y: number
-  w: number
+  /** Screen pixels per block unit when it opened (zooming closes it). */
+  k: number
+  cat: Category
 }
 
 function blockCount(blocks: readonly Block[]) {
@@ -216,6 +220,7 @@ export default function CodeEditor() {
     const k = zoom / v.zoom
     look({ zoom, x: px - (px - v.x) * k, y: py - (py - v.y) * k })
   }, [look])
+  const closeMenu = useCallback(() => setMenu(null), [])
   // Menus and the open field would stay behind when the blocks move.
   const closePopups = () => {
     setMenu(null)
@@ -290,7 +295,10 @@ export default function CodeEditor() {
   }, [saved, drag, target])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const boxes = useMemo(() => shown.map((s) => layoutScript(s, NAMES)), [shown, objects, pet])
+  const boxes = useMemo(() => {
+    const names = edit ? { ...NAMES, draft: { blockId: edit.blockId, arg: edit.arg, text: edit.value } } : NAMES
+    return shown.map((s) => layoutScript(s, names))
+  }, [shown, objects, pet, edit])
 
   // Block id -> its box, for clicks.
   const byId = useMemo(() => {
@@ -498,8 +506,9 @@ export default function CodeEditor() {
   const openField = (grab: Extract<Grab, { from: 'ws' }>, arg: string, el: Element) => {
     const id = useStore.getState().selectedId
     if (!id) return
-    const block = byId.get(grab.blockId)?.box.block
-    if (!block) return
+    const box = byId.get(grab.blockId)?.box
+    if (!box) return
+    const { block, cat } = box
     const value = block.args?.[arg]
     const kind = (opSpec(block.op) as { args?: Record<string, string> }).args?.[arg]
     const cont = ws.current!
@@ -509,8 +518,9 @@ export default function CodeEditor() {
     const y = r.top - cr.top
     const set = (v: number | string) => commit(id, setArg(useStore.getState().scripts[id] ?? EMPTY, block.id, arg, v))
     const below = { x, y: y + r.height + 4 }
+    const type = (kind: 'num' | 'text', value: string) => setEdit({ blockId: block.id, arg, kind, value, x, y, k: scaleNow(), cat })
     if (kind === 'num' || kind === 'text') {
-      setEdit({ blockId: block.id, arg, kind, value: kind === 'num' ? String(value).replace('.', LOCALE_COMMA) : String(value), x, y, w: r.width })
+      type(kind, kind === 'num' ? String(value).replace('.', LOCALE_COMMA) : String(value))
       return
     }
     const opt = (label: ReactNode, v: string) => ({ label, on: () => set(v) })
@@ -522,11 +532,24 @@ export default function CodeEditor() {
       const opts = grab.loc.i < list.length - 1 ? (['others'] as const) : STOP_OPTIONS
       return setMenu({ ...below, items: opts.map((o) => opt(STOP_NAMES[o](), o)) })
     }
-    if (kind === 'color')
+    if (kind === 'color') {
+      // One undo step per opening: only the first change goes into the history.
+      let mine: Script[] | undefined
+      const live = (hex: string) => {
+        const now = useStore.getState().scripts[id] ?? EMPTY
+        const next = setArg(now, block.id, arg, hex)
+        if (now === mine) useStore.getState().setScripts(id, next)
+        else commit(id, next)
+        mine = next
+      }
+      // Kept inside the code area, which clips what goes past it.
       return setMenu({
-        ...below,
-        items: COLOR_PALETTE.map((c) => ({ label: <span className="menu-swatch" style={{ background: c }} />, on: () => set(c) })),
+        x: Math.max(4, Math.min(x, cr.width - 208)),
+        y: Math.max(4, Math.min(below.y, cr.height - 232)),
+        items: [],
+        color: { value: String(value), set: live },
       })
+    }
     if (kind === 'msg') {
       const all = messagesIn(Object.values(useStore.getState().scripts))
       if (!all.includes('mensagem1')) all.unshift('mensagem1')
@@ -534,7 +557,7 @@ export default function CodeEditor() {
         ...below,
         items: [
           ...all.map((m) => opt(m, m)),
-          { label: t('Nova mensagem'), on: () => setEdit({ blockId: block.id, arg, kind: 'text', value: '', x, y, w: Math.max(r.width, 120) }) },
+          { label: t('Nova mensagem'), on: () => type('text', '') },
         ],
       })
     }
@@ -699,8 +722,19 @@ export default function CodeEditor() {
             ))}
           </g>
         </svg>
-        {edit && <FieldInput edit={edit} onDone={(v) => (v === null ? setEdit(null) : commitEdit(edit, v))} />}
-        {menu && (
+        {edit && (
+          <FieldInput
+            edit={edit}
+            onChange={(value) => setEdit({ ...edit, value })}
+            onDone={(v) => (v === null ? setEdit(null) : commitEdit(edit, v))}
+          />
+        )}
+        {menu?.color && (
+          <div style={{ position: 'absolute', left: menu.x, top: menu.y }}>
+            <ColorPicker value={menu.color.value} onChange={menu.color.set} onClose={closeMenu} />
+          </div>
+        )}
+        {menu && !menu.color && (
           <div className="block-menu" style={{ left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()}>
             {menu.items.map((it, i) => (
               <button
@@ -756,7 +790,8 @@ function cleanUp(scripts: Script[]): Script[] {
   return out
 }
 
-function FieldInput({ edit, onDone }: { edit: Edit; onDone: (v: string | null) => void }) {
+/** Sits exactly on the block's white field, like Scratch's: same size, font and zoom. */
+function FieldInput({ edit, onChange, onDone }: { edit: Edit; onChange: (v: string) => void; onDone: (v: string | null) => void }) {
   const ref = useRef<HTMLInputElement>(null)
   const done = useRef(false)
   useEffect(() => {
@@ -771,9 +806,17 @@ function FieldInput({ edit, onDone }: { edit: Edit; onDone: (v: string | null) =
   return (
     <input
       ref={ref}
-      className="field-input"
-      style={{ left: edit.x, top: edit.y, minWidth: edit.w }}
-      defaultValue={edit.value}
+      className={`field-input blk-${edit.cat}`}
+      style={{
+        left: edit.x,
+        top: edit.y,
+        width: fieldWidth(edit.arg === 'msg' ? 'menu' : edit.kind, edit.value) * edit.k,
+        height: 32 * edit.k,
+        borderRadius: 16 * edit.k,
+        fontSize: `${12 * edit.k}pt`,
+      }}
+      value={edit.value}
+      onChange={(e) => onChange(e.target.value)}
       inputMode={edit.kind === 'num' ? 'decimal' : undefined}
       maxLength={edit.arg === 'msg' ? 40 : 200}
       onPointerDown={(e) => e.stopPropagation()}

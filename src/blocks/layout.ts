@@ -98,6 +98,8 @@ export interface ScriptBox {
 /** Names for what a field shows. `objName` looks up an object's name (null if it was deleted). */
 export interface Names {
   objName: (id: string) => string | null
+  /** The field being typed in: it shows this text, and the block grows with it. */
+  draft?: { blockId: string; arg: string; text: string }
 }
 
 const fmt = (n: number) => n.toLocaleString(LOCALE, { maximumFractionDigits: 3, useGrouping: false })
@@ -125,7 +127,7 @@ function fieldOf(op: Op, arg: string, value: number | string, names: Names): { f
   }
 }
 
-function fieldWidth(f: FieldKind, text: string): number {
+export function fieldWidth(f: FieldKind, text: string): number {
   if (f === 'color') return 40
   const tw = textWidth(text)
   if (f === 'menu') return Math.max(40, tw + 12 + 24) // text + ▾
@@ -158,6 +160,7 @@ function layoutRow(label: string, b: Block, names: Names, path: ListPath, i: num
     } else {
       const value = b.args?.[m[1]] ?? ''
       const f = fieldOf(b.op, m[1], value, names)
+      if (names.draft?.blockId === b.id && names.draft.arg === m[1]) f.text = names.draft.text
       const w = fieldWidth(f.field, f.text)
       pieces.push({ kind: 'field', x, w, arg: m[1], value, ...f })
       x += w + PAD

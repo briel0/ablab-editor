@@ -105,6 +105,8 @@ export const EN = {
   graus: 'degrees',
   Tamanho: 'Size',
   Cor: 'Color',
+  'Saturação': 'Saturation',
+  Brilho: 'Brightness',
   Cantos: 'Corners',
   'Travado: clique pra deixar mover de novo': 'Locked: click to let it move again',
   'Não deixa mover sem querer': 'Stops it from moving by accident',

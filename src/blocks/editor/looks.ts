@@ -19,8 +19,8 @@ export function resize(g: Object3D, base: [number, number, number], pct: number)
   if (Number.isFinite(below)) g.position.y += below * (ratio - 1)
 }
 
-// One tinted copy per model material and color (the palette is fixed, so this
-// stays small); parts use the same cache as the editor.
+// One tinted copy per model material and color (only colors the blocks use,
+// so this stays small); parts use the same cache as the editor.
 const tints = new Map<string, Material>()
 
 export function tint(g: Object3D, part: boolean, color: string) {
