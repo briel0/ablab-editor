@@ -22,7 +22,9 @@ Regras obrigatórias:
 3. **Sem sombras dinâmicas**, sem pós-processamento, sem reflexos/HDRI pesado.
    Iluminação = ambiente/hemisfério + 1 direcional sem shadow.
 4. **Geometria/material compartilhados**: cópias do mesmo modelo reutilizam a
-   geometria (cache do `useGLTF` + clone raso). Materiais das Parts vêm de um
+   geometria (cache do `GLTFLoader` + clone raso). Ao carregar, as cores lisas
+   de um modelo viram um desenho só (`src/scene/mergeParts.ts`; o vidro fica
+   opaco), e `geometry.userData.parts` guarda qual pedaço é qual. Materiais das Parts vêm de um
    cache por cor. Se houver muitas cópias, usar instancing.
 5. **Teto de objetos na cena** (`MAX_OBJECTS` em `src/config.ts`), com aviso
    amigável para a criança ao atingir.
@@ -77,6 +79,10 @@ botão "Girar 10 s", que dá sempre a mesma volta em torno do mundo e mede FPS
 médio, p95 e pior quadro. `/?medir&estresse` carrega o mundo de estresse no
 lugar do mundo salvo (e não salva nada). Nada disso vai para o build de produção. Tamanho do JS:
 saída do `npm run build`.
+
+No build, o `@react-three/fiber` recebe só as classes do three.js listadas em
+`src/scene/r3fThree.ts` (o resto fica fora do pacote). Tag 3D nova no JSX
+entra nessa lista; `npm test` acusa se faltar.
 
 ## Backlog
 
@@ -194,6 +200,9 @@ Adicionar modelos, nunca editando o índice à mão:
 1. Listar em `catalog/selection.json` (id, nome, `en`, aba, pacote, arquivo).
 2. `npm run catalog:import -- <pasta com os pacotes extraídos>`: tira
    animações/esqueleto, junta pedaços do mesmo material (1 draw call), embute
-   a textura do pacote e **recusa** modelo acima de 200 KB ou 3 mil triângulos.
+   a textura do pacote e **recusa** modelo acima de 200 KB ou 3 mil triângulos,
+   ou que custaria mais de 1 draw call no app (pedaços com textura separados).
 3. `npm run dev` e abrir `/tools/thumbs.html`: gera miniaturas e o índice.
-4. Medir no mundo de estresse (`/?medir&estresse`), que usa todos os modelos.
+4. Medir no mundo de estresse (`/?medir&estresse`). Ele é o pior caso: 300
+   modelos, os mais pesados e os com mais cores. Se o modelo novo for um dos 10
+   maiores em triângulos ou tiver 3+ cores, incluir em `src/dev/stress.ts`.

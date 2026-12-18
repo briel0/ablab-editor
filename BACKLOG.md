@@ -47,14 +47,13 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       o 6× pelo script não se compara com o 6× do DevTools (28,7 ms em
       16/12). Medir os blocos no DevTools ou num PC da escola.
 
-1. **Tamanho do JS inicial** (357,4 KB > 350 KB, 17/12/2026): já estava em 352,5 KB antes
-   da aula 1; o catálogo novo somou 1,7 KB (o índice vai no bundle); o
-   Desenhar virou carregamento sob demanda (-1 KB). Investigar o que pesa
-   antes de subir o teto ou cortar algo.
+1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 
 2. **Limite de triângulos do mundo** (achado nos testes de 16/12/2026)
    - Há teto por peça (3 mil) e de objetos (300), mas nada limita o total:
      300 × 3 mil = 900 mil. Já era possível com os modelos do catálogo.
+   - 18/12/2026: o mundo de estresse novo (pior caso) tem 381 mil triângulos, e
+     300 ambulâncias dariam 840 mil.
    - Medido: 300 esboços pesados = 688 mil triângulos (teto: 300 mil) e
      602 draw calls no "Com arestas". No PC dev o quadro ficou em 21 ms,
      mas a UHD 600 deve sentir.
@@ -104,14 +103,6 @@ arquivos: os 16 modelos têm 1 malha cada, mas o three.js desenha **um pedaço
 por material** (1,94 draw calls por modelo), e o "Com arestas" cria uma linha
 por pedaço (o dobro). Todos os materiais são opacos e simples.
 
-- **Juntar as cores de cada modelo ao carregar** (`src/scene/models.ts`): cada
-  material vira cor nos vértices, 1 material só → 1 draw call por modelo (2 no
-  "Com arestas"). Feito no navegador, uma vez por tipo de modelo: o arquivo
-  baixado não cresce e vale para todo modelo novo. ~2 KB a mais de JS.
-  Atenção: atrapalha o "pintar partes do objeto" (item de **Depois**), que
-  precisa saber qual pedaço é qual; guardar o número do pedaço junto.
-  (Gravar as cores no script de importação também funciona, mas aumenta o
-  tamanho dos arquivos para baixar.)
 - **Limite de cores por modelo** no pipeline (ex.: no máximo 3): o professor
   não quer por enquanto, porque limita os modelos que podem entrar.
 - "Juntar malhas por material" **não serve**: os modelos já são 1 malha só.
@@ -154,6 +145,7 @@ Mundo de estresse (`/?medir&estresse`, 300 objetos), botão "Girar 10 s".
 | 16/12/2026 | Pior caso: 300 esboços pesados, todos diferentes, Normal / Com arestas | 47,9* | 21,2 / 21,2 ms (pior 22,7) | 302 / **602** | **688 mil** | **356,7 KB** |
 | 18/12/2026 | Estresse, parado, sem limitar CPU, Normal / Com arestas | 60 | 17,1 / 17,6 ms (pior 19) | 385 | 115 mil | **360,9 KB** |
 | 18/12/2026 | Idem, 100 scripts rodando, girando | 60 | 17 / 18,8 ms (pior 33) | 385 | 115 mil | **360,9 KB** |
+| 18/12/2026 | **Estresse novo** (pior caso, não comparar com as linhas acima), cores juntas, sem scripts, Normal / Com arestas | 60 | 18,5 / 18,3 ms (pior 32) | 302 / 303 | **381 mil** | 328,3 KB |
 
 \* No Chrome da automação o FPS fica preso perto do limite da tela; vale o
 tempo de quadro e os draw calls, não o FPS.
@@ -230,6 +222,17 @@ Idiomas (17/12/2026):
   Falta: objetos já colocados guardam o nome no idioma em que foram criados
   (trocar o idioma não renomeia "Árvore 2"); a busca das Formas só olha o
   idioma atual. Conferir o layout em inglês em 1366×768.
+
+Desempenho (18/12/2026, depois da revisão do projeto):
+
+- **Um draw call por modelo** `440a35a`: as cores de cada modelo viram cor nos vértices
+  ao carregar (`mergeParts.ts`). Os arquivos GLB não mudaram, e
+  `geometry.userData.parts` guarda a faixa de cada pedaço para a pintura
+  (item 8). Decidido: o vidro (janela, geladeira, fogão) fica **opaco**.
+- **JS inicial 360,9 → 328,3 KB** `2df6a70`: o react-three-fiber puxava o three.js
+  inteiro (`r3fThree.ts`).
+- **Arrastar e dar zoom na área de código** `d1089c7` não redesenha mais o editor.
+- **Mundo de estresse** trocado pelo pior caso de verdade.
 
 Blocos (18/12/2026):
 
