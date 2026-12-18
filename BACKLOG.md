@@ -98,9 +98,16 @@ compartilhado, depois os personagens.
     - Quem selecionou primeiro segura a peça. Ctrl+Z desfaz só as próprias ações.
     - ▶ roda só na tela de quem apertou.
     - Sem nome de criança (LGPD): avatar escolhido na turma.
-    - Servidor: conferir preços e limites (candidato: Cloudflare Durable Objects).
-    - Em aberto: o mundo da turma continua na aula seguinte? Só as turmas do
-      Gabriel ou qualquer professor? Pode ter custo mensal?
+    - **Decidido (18/12/2026):** aula online, cada criança em casa. O
+      professor carrega o arquivo e abre a sala; o mundo fica **no servidor**
+      enquanto ela está aberta, para a aula não cair se o professor cair. No
+      fim ele baixa o arquivo, encerra, e o servidor apaga o mundo.
+    - Cada objeto precisa guardar o avatar do dono no arquivo, para a
+      criança continuar dona dele na aula seguinte.
+    - Servidor: VPS do Gabriel (ou serviço parecido). Node + WebSocket, sala
+      na memória com cópia periódica em disco, atrás de HTTPS (ex.: Caddy num
+      subdomínio). Senha para criar sala, limites de tamanho e validação,
+      sem chat, sala esquecida expira.
 
 14. **Passear com robôs personalizados** (depois do 13). Robôs como o
     robô-avatar do outro AbLab (`../ablab/src/robot`: 6 categorias de peça, 6
