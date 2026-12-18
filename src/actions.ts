@@ -133,12 +133,20 @@ export function setSketchHistory(h: History | null) {
   sketchHistory = h
 }
 
+/** In the Programar tab, Desfazer/Refazer step through the open actor's blocks (set by the block editor). */
+let codeHistory: History | null = null
+export function setCodeHistory(h: History | null) {
+  codeHistory = h
+}
+
 export function undo() {
-  if (sketchHistory) sketchHistory.undo()
+  if (useStore.getState().mode === 'code') codeHistory?.undo()
+  else if (sketchHistory) sketchHistory.undo()
   else useStore.getState().undo()
 }
 
 export function redo() {
-  if (sketchHistory) sketchHistory.redo()
+  if (useStore.getState().mode === 'code') codeHistory?.redo()
+  else if (sketchHistory) sketchHistory.redo()
   else useStore.getState().redo()
 }

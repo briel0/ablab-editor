@@ -282,3 +282,20 @@ button.tool:active:not(:disabled) { transform: translateY(3px); box-shadow: none
 button.save-notice { cursor: pointer; box-shadow: 0 3px 0 #d99a20; }
 
 .sketch-hint { display: none; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 90%; background: rgb(43 45 66 / 0.92); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 14px; pointer-events: none; text-align: center; z-index: 5; white-space: pre-line; line-height: 1.45; }
+
+/* Programar tab: Scratch layout. The viewport (same element, never rebuilt)
+   becomes the small stage at the top right; the block editor takes the rest. */
+.app.code {
+  grid-template-columns: 1fr 400px;
+  grid-template-rows: 76px 225px 1fr;
+  grid-template-areas: 'top top' 'code view' 'code actors';
+}
+.app.picking .viewport { outline: 4px solid #f2b33d; outline-offset: -4px; cursor: crosshair; }
+.code-loading { grid-area: code; background: #f9f9f9; }
+.mode-switch { display: flex; padding: 3px; gap: 2px; background: var(--papel-2); border: 2px solid var(--linha); border-radius: 14px; flex: none; }
+.mode-switch button {
+  display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--suave); white-space: nowrap;
+}
+.mode-switch button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }
+.mode-switch button:hover:not(.on) { background: var(--papel); color: var(--tinta); }

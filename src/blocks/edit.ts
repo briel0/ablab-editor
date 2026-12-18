@@ -1,0 +1,165 @@
+// Changes to an actor's scripts, as pure functions (the block editor calls
+// them; tests check them). Every function returns new arrays: the old ones
+// stay as they were, so undo can keep them.
+
+import { isEnd, newBlockId } from './ast'
+import type { Block, Script } from './ast'
+
+export type Mouth = 'body' | 'else'
+
+/** A list of blocks: a script's top stack, or the mouth of a C block inside it. */
+export interface ListPath {
+  script: string
+  steps: { i: number; mouth: Mouth }[]
+}
+
+/** A place in a list (before block `i`; `i` = length is the end). */
+export interface Loc {
+  list: ListPath
+  i: number
+}
+
+export const rootPath = (script: string): ListPath => ({ script, steps: [] })
+export const childPath = (p: ListPath, i: number, mouth: Mouth): ListPath => ({
+  script: p.script,
+  steps: [...p.steps, { i, mouth }],
+})
+
+export function getList(scripts: readonly Script[], p: ListPath): Block[] | null {
+  let list: Block[] | undefined = scripts.find((s) => s.id === p.script)?.blocks
+  for (const st of p.steps) list = list?.[st.i]?.[st.mouth]
+  return list ?? null
+}
+
+/** Copy of `scripts` with the list at `p` replaced by `fn(list)`. */
+function updateList(scripts: readonly Script[], p: ListPath, fn: (l: Block[]) => Block[]): Script[] {
+  const rec = (list: Block[], depth: number): Block[] => {
+    if (depth === p.steps.length) return fn(list)
+    const { i, mouth } = p.steps[depth]
+    const copy = list.slice()
+    const b = copy[i]
+    copy[i] = { ...b, [mouth]: rec(b[mouth] ?? [], depth + 1) }
+    return copy
+  }
+  return scripts.map((s) => (s.id === p.script ? { ...s, blocks: rec(s.blocks, 0) } : s))
+}
+
+const dropEmpty = (scripts: Script[]) => scripts.filter((s) => s.blocks.length)
+
+/** Takes block `i` and all below it (dragging from the middle of a stack, like Scratch). */
+export function takeFrom(scripts: readonly Script[], at: Loc): { scripts: Script[]; taken: Block[] } {
+  const list = getList(scripts, at.list) ?? []
+  const taken = list.slice(at.i)
+  return { scripts: dropEmpty(updateList(scripts, at.list, (l) => l.slice(0, at.i))), taken }
+}
+
+/** Takes only block `i` (the ones below move up). A C block goes with what is inside it. */
+export function takeOne(scripts: readonly Script[], at: Loc): { scripts: Script[]; taken: Block | null } {
+  const taken = getList(scripts, at.list)?.[at.i] ?? null
+  const next = updateList(scripts, at.list, (l) => [...l.slice(0, at.i), ...l.slice(at.i + 1)])
+  return { scripts: dropEmpty(next), taken }
+}
+
+/** Puts blocks into a list before index `i`. */
+export function insertAt(scripts: readonly Script[], at: Loc, blocks: Block[]): Script[] {
+  return updateList(scripts, at.list, (l) => [...l.slice(0, at.i), ...blocks, ...l.slice(at.i)])
+}
+
+/** Takes the hexagon block out of the condition slot of block `at.i`. */
+export function takeCond(scripts: readonly Script[], at: Loc): { scripts: Script[]; taken: Block | null } {
+  const taken = getList(scripts, at.list)?.[at.i]?.cond ?? null
+  return { scripts: updateList(scripts, at.list, (l) => replaceAt(l, at.i, { ...l[at.i], cond: null })), taken }
+}
+
+/** Puts a hexagon block in the slot of block `at.i`; returns the one that was there (it goes loose). */
+export function putCond(scripts: readonly Script[], at: Loc, cond: Block): { scripts: Script[]; displaced: Block | null } {
+  const displaced = getList(scripts, at.list)?.[at.i]?.cond ?? null
+  return { scripts: updateList(scripts, at.list, (l) => replaceAt(l, at.i, { ...l[at.i], cond })), displaced }
+}
+
+const replaceAt = (l: Block[], i: number, b: Block) => {
+  const c = l.slice()
+  c[i] = b
+  return c
+}
+
+export function addScript(scripts: readonly Script[], x: number, y: number, blocks: Block[]): Script[] {
+  return [...scripts, { id: newBlockId(), x: Math.round(x), y: Math.round(y), blocks }]
+}
+
+/** Dropping a stack right above a script: they become one script, where the dropped stack is. */
+export function prependTo(scripts: readonly Script[], id: string, blocks: Block[], x: number, y: number): Script[] {
+  return scripts.map((s) => (s.id === id ? { ...s, x: Math.round(x), y: Math.round(y), blocks: [...blocks, ...s.blocks] } : s))
+}
+
+export function moveScript(scripts: readonly Script[], id: string, x: number, y: number): Script[] {
+  return scripts.map((s) => (s.id === id ? { ...s, x: Math.round(x), y: Math.round(y) } : s))
+}
+
+/** Brings a script to the front (drawn last), like picking it up. */
+export function toFront(scripts: readonly Script[], id: string): Script[] {
+  const s = scripts.find((x) => x.id === id)
+  return s ? [...scripts.filter((x) => x !== s), s] : scripts.slice()
+}
+
+/** Changes one argument of the block with this id, wherever it is. */
+export function setArg(scripts: readonly Script[], blockId: string, name: string, value: number | string): Script[] {
+  const fix = (b: Block): Block => {
+    if (b.id === blockId) return { ...b, args: { ...b.args, [name]: value } }
+    const cond = b.cond && fix(b.cond)
+    const body = b.body?.map(fix)
+    const els = b.else?.map(fix)
+    return cond === b.cond && sameList(body, b.body) && sameList(els, b.else) ? b : { ...b, cond, body, else: els }
+  }
+  return scripts.map((s) => {
+    const blocks = s.blocks.map(fix)
+    return sameList(blocks, s.blocks) ? s : { ...s, blocks }
+  })
+}
+
+const sameList = (a?: Block[], b?: Block[]) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]))
+
+/** Whether a stack can be put in a list before index `i` (nothing below an end block). */
+export function canInsert(list: readonly Block[], i: number, blocks: readonly Block[]): boolean {
+  if (i > 0 && isEnd(list[i - 1])) return false
+  if (i < list.length && isEnd(blocks[blocks.length - 1])) return false
+  return true
+}
+
+/** Deep copy with new ids (palette blocks, "Duplicar"). */
+export function freshCopy(blocks: readonly Block[]): Block[] {
+  const one = (b: Block): Block => ({
+    ...b,
+    id: newBlockId(),
+    args: b.args && { ...b.args },
+    cond: b.cond && one(b.cond),
+    body: b.body?.map(one),
+    else: b.else?.map(one),
+  })
+  return blocks.map(one)
+}
+
+/** Every message name used in these scripts ("transmita", "quando receber"). */
+export function messagesIn(all: Iterable<readonly Script[]>): string[] {
+  const out = new Set<string>()
+  const walk = (b: Block) => {
+    if (b.op === 'broadcast' || b.op === 'broadcastWait' || b.op === 'receive') out.add(String(b.args?.msg))
+    b.body?.forEach(walk)
+    b.else?.forEach(walk)
+  }
+  for (const list of all) for (const s of list) s.blocks.forEach(walk)
+  return [...out]
+}
+
+/** Every object id that blocks point at ("aponte para", "vá para", "câmera segue"). */
+export function targetsIn(all: Iterable<readonly Script[]>): string[] {
+  const out = new Set<string>()
+  const walk = (b: Block) => {
+    const t = b.args?.target
+    if (typeof t === 'string') out.add(t)
+    b.body?.forEach(walk)
+    b.else?.forEach(walk)
+  }
+  for (const list of all) for (const s of list) s.blocks.forEach(walk)
+  return [...out]
+}

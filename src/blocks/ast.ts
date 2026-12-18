@@ -25,6 +25,8 @@ interface OpSpec {
   cond?: true
   /** ifElse: a second mouth. */
   else?: true
+  /** Nothing attaches below (forever). */
+  end?: true
 }
 
 export const OPS = {
@@ -38,7 +40,7 @@ export const OPS = {
   // Controle
   wait: { shape: 'stack', args: { secs: 'num' } },
   repeat: { shape: 'c', args: { times: 'num' } },
-  forever: { shape: 'c' },
+  forever: { shape: 'c', end: true },
   if: { shape: 'c', cond: true },
   ifElse: { shape: 'c', cond: true, else: true },
   waitUntil: { shape: 'stack', cond: true },
@@ -134,6 +136,16 @@ function validArg(kind: ArgKind, v: unknown): number | string | undefined {
   }
 }
 
+/**
+ * Nothing can go below this block: cap blocks, "sempre", and "pare" (except
+ * "pare outros scripts", which goes on, like Scratch).
+ */
+export function isEnd(b: Block): boolean {
+  const spec = opSpec(b.op)
+  if (b.op === 'stop') return b.args?.what !== 'others'
+  return spec.shape === 'cap' || !!spec.end
+}
+
 /** Default argument values, used when a saved value is missing or bad. */
 const DEFAULT: Record<ArgKind, number | string> = {
   num: 0, text: '', msg: 'mensagem1', key: 'space', target: SELF, color: '#a3a2a5', axis: 'x', stop: 'all',
@@ -171,7 +183,7 @@ function parseStack(raw: unknown, depth: number, budget: Budget): Block[] {
     // A hat only at the top of a script; nothing under a cap.
     if (opSpec(b.op).shape === 'hat' && (depth > 0 || out.length)) continue
     out.push(b)
-    if (opSpec(b.op).shape === 'cap') break
+    if (isEnd(b)) break
   }
   return out
 }
@@ -187,7 +199,11 @@ export function parseScripts(raw: unknown): Script[] {
   const ids = new Set<string>()
   for (const r of raw) {
     if (!isObj(r)) continue
-    const blocks = parseStack(r.blocks, 0, budget)
+    // A loose hexagon block lying in the code area is a script of its own (like Scratch).
+    const first = Array.isArray(r.blocks) ? r.blocks[0] : null
+    const loose = isObj(first) && typeof first.op === 'string' && Object.hasOwn(OPS, first.op) && opSpec(first.op as Op).shape === 'bool'
+    const lone = loose ? parseBlock(first, 0, budget, 'bool') : null
+    const blocks = lone ? [lone] : parseStack(r.blocks, 0, budget)
     if (!blocks.length) continue
     let id = typeof r.id === 'string' && ID.test(r.id) ? r.id : newBlockId()
     if (ids.has(id)) id = newBlockId()

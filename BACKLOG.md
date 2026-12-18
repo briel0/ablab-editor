@@ -15,12 +15,17 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
    As decisões estão no CLAUDE.md, seção "Programação em blocos". Etapas,
    cada uma testada e mostrada antes da próxima:
    1. Base: `scripts` no formato salvo (versão 2), cópias levam os blocos,
-      desfazer do mundo separado dos blocos, testes (Vitest).
+      desfazer do mundo separado dos blocos, testes (Vitest). Feito `251bc79`.
    2. Aba Programar + editor de blocos (ainda sem executar). **É o ponto de
       decisão**: se arrastar o meio de uma pilha, soltar entre blocos, soltar
       dentro de um "C" (inclusive aninhado), encaixar o hexágono, mostrar a
       prévia do encaixe, rolar na borda e apagar soltando na paleta não
       ficarem sólidos no teste, trocar o editor pelo Blockly.
+      Feito em 18/12/2026 (testado por script no navegador: todos os casos
+      acima passaram). Editor = 9,4 KB gzip, carregado só ao abrir a aba.
+      **Falta o teste com as crianças** antes de decidir de vez.
+      Ainda não tem: zoom (+/−) da área de código, destacar no mundo o
+      objeto ao passar o mouse num bloco "aponte para".
    3. Execução: ▶ ■ com foto do mundo, 30 passos/s com fatia de tempo,
       Eventos, Controle, Movimento, "tecla pressionada?", teclado dos scripts,
       frente de cada modelo no catálogo + seta no chão.

@@ -64,7 +64,16 @@ export interface SaveNotice {
   text: string
 }
 
+/** 'build': montar (the usual screen); 'code': the Programar tab. */
+export type Mode = 'build' | 'code'
+
 interface State extends World {
+  mode: Mode
+  /** "🎯 escolher no mundo": the next click on an object goes here instead of selecting. */
+  picking: ((id: string) => void) | null
+  /** The block editor has something to undo / redo for the open actor. */
+  codeCanUndo: boolean
+  codeCanRedo: boolean
   selectedId: string | null
   /** Align mode (L): null = off; refId null = waiting for the guide object. */
   align: { refId: string | null } | null
@@ -96,6 +105,8 @@ interface State extends World {
   add: (obj: Omit<SceneObject, 'id'>, scripts?: readonly Script[]) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
   remove: (id: string) => void
+  setMode: (mode: Mode) => void
+  setPicking: (fn: ((id: string) => void) | null) => void
   select: (id: string | null) => void
   setAlign: (align: { refId: string | null } | null) => void
   setTool: (tool: Tool) => void
@@ -173,6 +184,10 @@ function keepSelection(s: State, w: World): Pick<State, 'selectedId' | 'align'> 
 export const useStore = create<State>((set, get) => ({
   objects: {},
   order: [],
+  mode: 'build',
+  picking: null,
+  codeCanUndo: false,
+  codeCanRedo: false,
   selectedId: null,
   align: null,
   tool: 'select',
@@ -231,6 +246,9 @@ export const useStore = create<State>((set, get) => ({
     })
   },
 
+  // Programar: plain selecting only (no handles, no drawing, no align).
+  setMode: (mode) => set({ mode, picking: null, ...(mode === 'code' ? { tool: 'select' as Tool, align: null } : {}) }),
+  setPicking: (picking) => set({ picking }),
   select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
   setAlign: (align) => set({ align }),
   setTool: (tool) => set({ tool, align: null }),

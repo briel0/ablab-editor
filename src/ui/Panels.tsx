@@ -108,15 +108,35 @@ const TOOLS: { id: Tool; label: string; Icon: () => ReactNode; key: string }[] =
 ]
 
 
+/** Construir | Programar: switches the whole screen (see App). */
+export function ModeSwitch() {
+  const mode = useStore((s) => s.mode)
+  const setMode = useStore((s) => s.setMode)
+  return (
+    <div className="mode-switch" role="tablist">
+      <button role="tab" aria-selected={mode === 'build'} className={mode === 'build' ? 'on' : ''} onClick={() => setMode('build')}>
+        <span className="emoji" aria-hidden>🧱</span>
+        {t('Construir')}
+      </button>
+      <button role="tab" aria-selected={mode === 'code'} className={mode === 'code' ? 'on' : ''} onClick={() => setMode('code')}>
+        <span className="emoji" aria-hidden>🧩</span>
+        {t('Programar')}
+      </button>
+    </div>
+  )
+}
+
 export function Toolbar() {
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
-  // While drawing, the buttons step through the sketch (see actions.undo).
-  const canUndo = useStore((s) => (s.tool === 'sketch' ? s.sketchCanUndo : s.past.length > 0))
-  const canRedo = useStore((s) => (s.tool === 'sketch' ? s.sketchCanRedo : s.future.length > 0))
+  const code = useStore((s) => s.mode === 'code')
+  // While drawing, the buttons step through the sketch; in Programar, through
+  // the open actor's blocks (see actions.undo).
+  const canUndo = useStore((s) => (s.mode === 'code' ? s.codeCanUndo : s.tool === 'sketch' ? s.sketchCanUndo : s.past.length > 0))
+  const canRedo = useStore((s) => (s.mode === 'code' ? s.codeCanRedo : s.tool === 'sketch' ? s.sketchCanRedo : s.future.length > 0))
   return (
     <div className="toolbar">
-      {TOOLS.map((tl) => (
+      {!code && TOOLS.map((tl) => (
         <button
           key={tl.id}
           className={tool === tl.id ? 'tool active' : 'tool'}
@@ -127,7 +147,7 @@ export function Toolbar() {
           {tl.label}
         </button>
       ))}
-      <span className="sep" />
+      {!code && <span className="sep" />}
       <button className="tool" disabled={!canUndo} title={t('Desfazer (Ctrl+Z)')} onClick={undo}>
         <Icon.Desfazer />
         {t('Desfazer')}

@@ -77,8 +77,13 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     if (e.button !== 0 || gizmoHovered()) return
     e.stopPropagation()
     const s = useStore.getState()
+    if (s.picking) {
+      s.picking(id)
+      return s.setPicking(null)
+    }
     s.select(id)
-    if (s.tool !== 'select' || obj.anchored || !ref.current) return
+    // In Programar the stage only selects (objects are moved by blocks).
+    if (s.mode === 'code' || s.tool !== 'select' || obj.anchored || !ref.current) return
 
     // Surface drag: move the Object3D directly, commit to the store on release.
     const g = ref.current

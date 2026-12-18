@@ -1,0 +1,716 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useStore } from '../../store'
+import type { SceneObject } from '../../store'
+import { BLOCK_HISTORY_LIMIT, BLOCKS_PER_ACTOR_MAX } from '../../config'
+import { setCodeHistory } from '../../actions'
+import { t } from '../../i18n'
+import { AXES, countBlocks, isEnd, KEYS, opSpec, SELF, STOP_OPTIONS } from '../ast'
+import type { Block, Op, Script } from '../ast'
+import {
+  addScript, freshCopy, getList, insertAt, messagesIn, moveScript, prependTo, putCond, setArg, takeCond, takeFrom,
+  takeOne, targetsIn, toFront, canInsert,
+} from '../edit'
+import type { Loc } from '../edit'
+import { layoutBlock, layoutScript, SCALE, spotsOf } from '../layout'
+import type { BlockBox, Names, ScriptBox, Spot } from '../layout'
+import { CATEGORIES, COLORS, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
+import type { Category } from '../specs'
+import { PALETTE as COLOR_PALETTE } from '../../scene/parts'
+import { BlockShape, GHOST, StackView } from './BlockView'
+import './code.css'
+
+// The Programar tab: categories, palette (flyout) and the actor's code area,
+// like Scratch 3. Blocks are SVG drawn from the saved format (../ast.ts).
+// While dragging, the stack follows the mouse through a ref (no React render
+// per mouse move); React renders only when the snap target changes.
+
+const EMPTY: Script[] = []
+const SNAP = 48 // Scratch's snap radius, in block units
+const EDGE = 36 // px from the code area's edge where dragging scrolls it
+/** Margin before script (0, 0), in block units: room for the title and a hat's bump. */
+const OX = 16
+const OY = 56
+
+// ---- undo per actor (kept while the page is open) ----
+const histories = new Map<string, { past: Script[][]; future: Script[][] }>()
+const historyOf = (id: string) => {
+  let h = histories.get(id)
+  if (!h) histories.set(id, (h = { past: [], future: [] }))
+  return h
+}
+function syncCanUndo(id: string | null) {
+  const h = id ? histories.get(id) : null
+  useStore.setState({ codeCanUndo: !!h?.past.length, codeCanRedo: !!h?.future.length })
+}
+function commit(id: string, next: Script[]) {
+  const s = useStore.getState()
+  if (!s.objects[id]) return
+  const h = historyOf(id)
+  h.past.push(s.scripts[id] ?? EMPTY)
+  if (h.past.length > BLOCK_HISTORY_LIMIT) h.past.shift()
+  h.future = []
+  s.setScripts(id, next)
+  syncCanUndo(id)
+}
+function step(id: string | null, back: boolean) {
+  if (!id) return
+  const s = useStore.getState()
+  const h = historyOf(id)
+  const from = back ? h.past : h.future
+  const to = back ? h.future : h.past
+  const prev = from.pop()
+  if (!prev) return
+  to.push(s.scripts[id] ?? EMPTY)
+  s.setScripts(id, prev)
+  syncCanUndo(id)
+}
+
+const objName = (id: string) => useStore.getState().objects[id]?.name ?? null
+const NAMES: Names = { objName }
+
+/** Where something was grabbed. */
+type Grab =
+  | { from: 'palette'; block: Block }
+  | { from: 'ws'; loc: Loc; cond: boolean; scriptId: string; blockId: string }
+
+interface Drag {
+  blocks: Block[]
+  bool: boolean
+  /** Grab point inside the stack, in block units. */
+  dx: number
+  dy: number
+  h: number
+  fromWs: boolean
+  /** The actor's scripts without the dragged blocks. */
+  rest: Script[]
+  spots: Spot[]
+}
+
+type Target = (Spot & { kind: 'stack' | 'cond' }) | null
+
+interface Menu {
+  x: number
+  y: number
+  items: { label: ReactNode; on: () => void; disabled?: boolean }[]
+}
+
+interface Edit {
+  blockId: string
+  arg: string
+  kind: 'num' | 'text'
+  value: string
+  x: number
+  y: number
+  w: number
+}
+
+function blockCount(blocks: readonly Block[]) {
+  return countBlocks([{ id: '', x: 0, y: 0, blocks: blocks as Block[] }])
+}
+
+export default function CodeEditor() {
+  const actorId = useStore((s) => s.selectedId)
+  const actor = useStore((s) => (s.selectedId ? s.objects[s.selectedId] : null))
+  const saved = useStore((s) => (s.selectedId ? s.scripts[s.selectedId] : undefined)) ?? EMPTY
+  // Object names show in "aponte para [Casa]": re-layout when the world changes.
+  const objects = useStore((s) => s.objects)
+
+  const [drag, setDrag] = useState<Drag | null>(null)
+  const [target, setTarget] = useState<Target>(null)
+  const [menu, setMenu] = useState<Menu | null>(null)
+  const [edit, setEdit] = useState<Edit | null>(null)
+  const ws = useRef<HTMLDivElement>(null)
+  const dragEl = useRef<SVGGElement>(null)
+  const flyout = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setCodeHistory({ undo: () => step(useStore.getState().selectedId, true), redo: () => step(useStore.getState().selectedId, false) })
+    return () => {
+      setCodeHistory(null)
+      useStore.getState().setPicking(null)
+    }
+  }, [])
+  useEffect(() => syncCanUndo(actorId), [actorId])
+  // Another actor: close its menus (done while rendering, React's pattern for resetting state).
+  const [openFor, setOpenFor] = useState(actorId)
+  if (openFor !== actorId) {
+    setOpenFor(actorId)
+    setMenu(null)
+    setEdit(null)
+  }
+
+  // What is drawn: the saved scripts, or while dragging the rest plus a gray
+  // "ghost" where the stack would snap (like Scratch's insertion marker).
+  const shown = useMemo(() => {
+    if (!drag) return saved
+    if (!target) return drag.rest
+    const first = drag.blocks[0]
+    const ghost: Block = { ...first, id: GHOST, body: first.body && [], else: first.else && [], cond: first.cond && null }
+    if (target.kind === 'cond') return putCond(drag.rest, target.loc, ghost).scripts
+    if (target.top) {
+      const s = drag.rest.find((x) => x.id === target.loc.list.script)!
+      return prependTo(drag.rest, s.id, [ghost], s.x, s.y - layoutBlock(ghost, NAMES, target.loc, 0, 0).h)
+    }
+    return insertAt(drag.rest, target.loc, [ghost])
+  }, [saved, drag, target])
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const boxes = useMemo(() => shown.map((s) => layoutScript(s, NAMES)), [shown, objects])
+
+  // Block id -> its box, for clicks.
+  const byId = useMemo(() => {
+    const m = new Map<string, { box: BlockBox; cond: boolean; scriptId: string }>()
+    const walk = (bs: BlockBox[], scriptId: string) => {
+      for (const b of bs) {
+        m.set(b.block.id, { box: b, cond: false, scriptId })
+        const c = b.rows[0].pieces.find((p) => p.kind === 'cond')
+        if (c && c.kind === 'cond' && c.box) m.set(c.box.block.id, { box: c.box, cond: true, scriptId })
+        for (const mo of b.mouths) walk(mo.boxes, scriptId)
+      }
+    }
+    for (const sb of boxes) walk(sb.boxes, sb.script.id)
+    return m
+  }, [boxes])
+
+  // Size of the code area: everything, plus a screen of room to drop further.
+  const extent = useMemo(() => {
+    let w = 0
+    let h = 0
+    for (const sb of boxes) {
+      w = Math.max(w, (OX + sb.script.x + sb.w) * SCALE)
+      h = Math.max(h, (OY + sb.script.y + sb.h) * SCALE)
+    }
+    return { w: w + 600, h: h + 500 }
+  }, [boxes])
+
+  // ---- dragging ----
+
+  const toUnits = (clientX: number, clientY: number) => {
+    const el = ws.current!
+    const r = el.getBoundingClientRect()
+    return { x: (clientX - r.left + el.scrollLeft) / SCALE - OX, y: (clientY - r.top + el.scrollTop) / SCALE - OY }
+  }
+
+  const findTarget = (d: Drag, x: number, y: number): Target => {
+    let best: Target = null
+    let bestD = SNAP
+    const first = d.blocks[0]
+    const last = d.blocks[d.blocks.length - 1]
+    const hat = opSpec(first.op).shape === 'hat'
+    for (const s of d.spots) {
+      let px = x
+      let py = y
+      if (d.bool) {
+        if (s.kind !== 'cond') continue
+        py = y + d.h / 2
+      } else {
+        if (s.kind !== 'stack') continue
+        const list = getList(d.rest, s.loc.list) ?? []
+        if (s.top) {
+          // Dropped right above a script: its bottom meets the script's top.
+          if (isEnd(last) || opSpec(list[0].op).shape === 'hat') continue
+          py = y + d.h
+        } else if (hat || !canInsert(list, s.loc.i, d.blocks)) continue
+      }
+      const dist = Math.hypot(px - s.x, py - s.y)
+      if (dist < bestD) {
+        bestD = dist
+        best = s
+      }
+    }
+    return best
+  }
+
+  const startDrag = (blocks: Block[], rest: Script[], fromWs: boolean, dx: number, dy: number) => {
+    let h = 0
+    for (const b of blocks) h += layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 0, 0).h
+    const d: Drag = {
+      blocks, bool: opSpec(blocks[0].op).shape === 'bool', dx, dy, h,
+      fromWs, rest, spots: rest.flatMap((s) => spotsOf(layoutScript(s, NAMES))),
+    }
+    setMenu(null)
+    setEdit(null)
+    setDrag(d)
+    return d
+  }
+
+  /** Pointer down on a block (code area or palette). Drags after a few pixels; else it's a click. */
+  const onBlockDown = (e: React.PointerEvent, el: Element, grab: Grab, fieldArg: string | null, fieldEl: Element | null) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const sx = e.clientX
+    const sy = e.clientY
+    let d: Drag | null = null
+    let last: Target = null
+    let raf = 0
+    let px = sx
+    let py = sy
+
+    const place = () => {
+      if (!d || !dragEl.current) return
+      dragEl.current.setAttribute('transform', `translate(${px},${py}) scale(${SCALE}) translate(${-d.dx},${-d.dy})`)
+      const r = ws.current!.getBoundingClientRect()
+      const inside = px >= r.left
+      const u = toUnits(px, py)
+      const tg = inside ? findTarget(d, u.x - d.dx, u.y - d.dy) : null
+      if (tg !== last && (tg?.loc !== last?.loc || tg?.kind !== last?.kind)) {
+        last = tg
+        setTarget(tg)
+      }
+    }
+    // Scrolls the code area while the stack is held near its edges.
+    const scroll = () => {
+      raf = 0
+      if (!d) return
+      const el = ws.current!
+      const r = el.getBoundingClientRect()
+      let vx = 0
+      let vy = 0
+      if (px > r.right - EDGE) vx = 12
+      else if (px > r.left && px < r.left + EDGE) vx = -12
+      if (py > r.bottom - EDGE) vy = 12
+      else if (py < r.top + EDGE && py > r.top - 40) vy = -12
+      if ((vx || vy) && px > r.left) {
+        el.scrollLeft += vx
+        el.scrollTop += vy
+        place()
+        raf = requestAnimationFrame(scroll)
+      }
+    }
+
+    const begin = () => {
+      const st = useStore.getState()
+      const id = st.selectedId
+      if (!id) return null
+      const scripts = st.scripts[id] ?? EMPTY
+      if (grab.from === 'palette') {
+        const copy = freshCopy([grab.block])
+        if (countBlocks(scripts) + blockCount(copy) > BLOCKS_PER_ACTOR_MAX) {
+          st.showToast(t('Este objeto já tem {n} blocos! Apague alguns para colocar mais.', { n: BLOCKS_PER_ACTOR_MAX }))
+          return null
+        }
+        const r = el.getBoundingClientRect()
+        return startDrag(copy, scripts, false, (sx - r.left) / SCALE, (sy - r.top) / SCALE + (opSpec(grab.block.op).shape === 'hat' ? -20 : 0))
+      }
+      const info = grab
+      const script = scripts.find((s) => s.id === info.scriptId)
+      if (!script) return null
+      const taken = info.cond ? takeCond(scripts, info.loc) : takeFrom(scripts, info.loc)
+      const blocks = Array.isArray(taken.taken) ? taken.taken : taken.taken ? [taken.taken] : []
+      if (!blocks.length) return null
+      const u = toUnits(sx, sy)
+      const hit = byId.get(blocks[0].id)
+      const bx = hit ? script.x + hit.box.x : u.x
+      const by = hit ? script.y + hit.box.y : u.y
+      // A hexagon in a slot: grab point relative to the hexagon itself.
+      const r = el.getBoundingClientRect()
+      const dx = info.cond ? (sx - r.left) / SCALE : u.x - bx
+      const dy = info.cond ? (sy - r.top) / SCALE : u.y - by
+      return startDrag(blocks, taken.scripts, true, dx, dy)
+    }
+
+    const onMove = (ev: PointerEvent) => {
+      px = ev.clientX
+      py = ev.clientY
+      if (!d) {
+        if (Math.hypot(px - sx, py - sy) < 4) return
+        d = begin()
+        if (!d) return cleanup()
+      }
+      place()
+      if (!raf) raf = requestAnimationFrame(scroll)
+    }
+
+    const onUp = (ev: PointerEvent) => {
+      cleanup()
+      const id = useStore.getState().selectedId
+      if (!d) {
+        // A click: edit the field under the pointer.
+        if (fieldArg && fieldEl && grab.from === 'ws') openField(grab, fieldArg, fieldEl)
+        return
+      }
+      setDrag(null)
+      setTarget(null)
+      if (!id) return
+      const r = ws.current!.getBoundingClientRect()
+      // Dropped on the palette: deleted (or, from the palette, nothing).
+      if (ev.clientX < r.left) {
+        if (d.fromWs) commit(id, d.rest)
+        return
+      }
+      const u = toUnits(ev.clientX, ev.clientY)
+      const x = Math.max(0, u.x - d.dx)
+      const y = Math.max(d.blocks[0] && opSpec(d.blocks[0].op).shape === 'hat' ? 20 : 0, u.y - d.dy)
+      const tg = findTarget(d, u.x - d.dx, u.y - d.dy)
+      let next: Script[]
+      if (!tg) next = addScript(d.rest, x, y, d.blocks)
+      else if (tg.kind === 'cond') {
+        const res = putCond(d.rest, tg.loc, d.blocks[0])
+        next = res.displaced ? addScript(res.scripts, x + 40, y + 40, [res.displaced]) : res.scripts
+      } else if (tg.top) {
+        const s = d.rest.find((q) => q.id === tg.loc.list.script)!
+        next = toFront(prependTo(d.rest, s.id, d.blocks, s.x, s.y - d.h), s.id)
+      } else next = toFront(insertAt(d.rest, tg.loc, d.blocks), tg.loc.list.script)
+      // A whole script moved without snapping keeps its place in the list order.
+      commit(id, next)
+    }
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      if (raf) cancelAnimationFrame(raf)
+      raf = 0
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  // Put the dragged stack under the mouse as soon as it is drawn.
+  useLayoutEffect(() => {
+    if (drag && dragEl.current && !dragEl.current.getAttribute('transform')) dragEl.current.setAttribute('transform', 'translate(-9999,-9999)')
+  }, [drag])
+
+  // ---- fields ----
+
+  const openField = (grab: Extract<Grab, { from: 'ws' }>, arg: string, el: Element) => {
+    const id = useStore.getState().selectedId
+    if (!id) return
+    const block = byId.get(grab.blockId)?.box.block
+    if (!block) return
+    const value = block.args?.[arg]
+    const kind = (opSpec(block.op) as { args?: Record<string, string> }).args?.[arg]
+    const cont = ws.current!
+    const cr = cont.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    const x = r.left - cr.left + cont.scrollLeft
+    const y = r.top - cr.top + cont.scrollTop
+    const set = (v: number | string) => commit(id, setArg(useStore.getState().scripts[id] ?? EMPTY, block.id, arg, v))
+    const below = { x, y: y + r.height + 4 }
+    if (kind === 'num' || kind === 'text') {
+      setEdit({ blockId: block.id, arg, kind, value: kind === 'num' ? String(value).replace('.', LOCALE_COMMA) : String(value), x, y, w: r.width })
+      return
+    }
+    const opt = (label: ReactNode, v: string) => ({ label, on: () => set(v) })
+    if (kind === 'key') return setMenu({ ...below, items: KEYS.map((k) => opt(KEY_NAMES[k]?.() ?? k.toUpperCase(), k)) })
+    if (kind === 'axis') return setMenu({ ...below, items: AXES.map((a) => opt(a, a)) })
+    if (kind === 'stop') {
+      // With blocks below it, only "outros scripts" (the others end the stack), like Scratch.
+      const list = getList(useStore.getState().scripts[id] ?? EMPTY, grab.loc.list) ?? []
+      const opts = grab.loc.i < list.length - 1 ? (['others'] as const) : STOP_OPTIONS
+      return setMenu({ ...below, items: opts.map((o) => opt(STOP_NAMES[o](), o)) })
+    }
+    if (kind === 'color')
+      return setMenu({
+        ...below,
+        items: COLOR_PALETTE.map((c) => ({ label: <span className="menu-swatch" style={{ background: c }} />, on: () => set(c) })),
+      })
+    if (kind === 'msg') {
+      const all = messagesIn(Object.values(useStore.getState().scripts))
+      if (!all.includes('mensagem1')) all.unshift('mensagem1')
+      return setMenu({
+        ...below,
+        items: [
+          ...all.map((m) => opt(m, m)),
+          { label: t('Nova mensagem'), on: () => setEdit({ blockId: block.id, arg, kind: 'text', value: '', x, y, w: Math.max(r.width, 120) }) },
+        ],
+      })
+    }
+    if (kind === 'target') {
+      const st = useStore.getState()
+      const used = targetsIn(Object.values(st.scripts)).filter((o) => o !== SELF && st.objects[o])
+      return setMenu({
+        ...below,
+        items: [
+          opt(t('este objeto'), SELF),
+          ...used.map((o) => opt(st.objects[o].name, o)),
+          {
+            label: t('🎯 escolher no mundo…'),
+            on: () => {
+              st.setPicking((picked) => set(picked))
+              st.showToast(t('Clique no objeto que o bloco vai usar. (Esc cancela)'))
+            },
+          },
+        ],
+      })
+    }
+  }
+
+  const commitEdit = (e: Edit, text: string) => {
+    setEdit(null)
+    const id = useStore.getState().selectedId
+    if (!id) return
+    const scripts = useStore.getState().scripts[id] ?? EMPTY
+    let v: number | string = text
+    if (e.kind === 'num') {
+      const n = Number(text.trim().replace(',', '.'))
+      if (!text.trim() || !Number.isFinite(n)) return
+      v = Math.min(Math.max(n, -1e6), 1e6)
+    } else if (e.arg === 'msg') {
+      v = text.trim().slice(0, 40)
+      if (!v) return
+    } else v = text.slice(0, 200)
+    commit(id, setArg(scripts, e.blockId, e.arg, v))
+  }
+
+  // ---- right click ----
+
+  const onContext = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const id = useStore.getState().selectedId
+    if (!id) return
+    const cont = ws.current!
+    const cr = cont.getBoundingClientRect()
+    const x = e.clientX - cr.left + cont.scrollLeft
+    const y = e.clientY - cr.top + cont.scrollTop
+    const el = (e.target as Element).closest('[data-block]')
+    const hit = el && byId.get(el.getAttribute('data-block')!)
+    const scripts = () => useStore.getState().scripts[id] ?? EMPTY
+    if (hit) {
+      const loc = hit.box.loc
+      return setMenu({
+        x, y,
+        items: [
+          {
+            label: t('Duplicar'),
+            on: () => {
+              const cur = scripts()
+              const list = hit.cond ? [hit.box.block] : (getList(cur, loc.list) ?? []).slice(loc.i)
+              const copy = freshCopy(list)
+              if (countBlocks(cur) + blockCount(copy) > BLOCKS_PER_ACTOR_MAX) return useStore.getState().showToast(t('Este objeto já tem {n} blocos! Apague alguns para colocar mais.', { n: BLOCKS_PER_ACTOR_MAX }))
+              commit(id, addScript(cur, x / SCALE - OX + 20, y / SCALE - OY + 20, copy))
+            },
+          },
+          {
+            label: t('Apagar bloco'),
+            on: () => commit(id, hit.cond ? takeCond(scripts(), loc).scripts : takeOne(scripts(), loc).scripts),
+          },
+        ],
+      })
+    }
+    const st = useStore.getState()
+    setMenu({
+      x, y,
+      items: [
+        { label: t('Desfazer'), on: () => step(id, true), disabled: !st.codeCanUndo },
+        { label: t('Refazer'), on: () => step(id, false), disabled: !st.codeCanRedo },
+        { label: t('Organizar blocos'), on: () => commit(id, cleanUp(scripts())), disabled: !scripts().length },
+      ],
+    })
+  }
+
+  const onWsDown = (e: React.PointerEvent) => {
+    const el = (e.target as Element).closest('[data-block]')
+    if (!el) {
+      setMenu(null)
+      return
+    }
+    const hit = byId.get(el.getAttribute('data-block')!)
+    if (!hit) return
+    const fieldEl = (e.target as Element).closest('[data-field]')
+    // Hexagons in a slot are grabbed by themselves; anything else drags from the block down.
+    const grab: Grab = { from: 'ws', loc: hit.box.loc, cond: hit.cond, scriptId: hit.scriptId, blockId: hit.box.block.id }
+    const own = fieldEl && fieldEl.closest('[data-block]') === el ? fieldEl : null
+    onBlockDown(e, el, grab, own?.getAttribute('data-field') ?? null, own)
+  }
+
+  return (
+    <section className="code" onContextMenu={(e) => e.preventDefault()}>
+      <Palette actor={actor} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
+      <div className="code-ws" ref={ws} onPointerDown={onWsDown} onContextMenu={onContext}>
+        <div className="code-title">
+          {actor ? (
+            <>
+              <span aria-hidden>🧩</span> {t('Blocos de')} <b>{actor.name}</b>
+            </>
+          ) : null}
+        </div>
+        {!actor && (
+          <div className="code-empty">
+            <span className="emoji" aria-hidden>👆</span>
+            {t('Clique num objeto no mundo para programar ele.')}
+          </div>
+        )}
+        {actor && !saved.length && !drag && (
+          <div className="code-empty soft">{t('Arraste blocos da esquerda para cá.')}</div>
+        )}
+        <svg className="code-svg" width={extent.w} height={extent.h}>
+          <g transform={`scale(${SCALE}) translate(${OX},${OY})`}>
+            {boxes.map((sb) => (
+              <ScriptView key={sb.script.id} sb={sb} />
+            ))}
+          </g>
+        </svg>
+        {edit && <FieldInput edit={edit} onDone={(v) => (v === null ? setEdit(null) : commitEdit(edit, v))} />}
+        {menu && (
+          <div className="block-menu" style={{ left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()}>
+            {menu.items.map((it, i) => (
+              <button
+                key={i}
+                disabled={it.disabled}
+                onClick={() => {
+                  setMenu(null)
+                  it.on()
+                }}
+              >
+                {it.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {drag && (
+        <svg className="code-drag">
+          <g ref={dragEl}>
+            <StackView boxes={dragBoxes(drag.blocks)} />
+          </g>
+        </svg>
+      )}
+    </section>
+  )
+}
+
+const LOCALE_COMMA = (0.5).toLocaleString(document.documentElement.lang || undefined).includes(',') ? ',' : '.'
+
+function dragBoxes(blocks: Block[]): BlockBox[] {
+  return layoutScript({ id: 'drag', x: 0, y: 0, blocks }, NAMES).boxes
+}
+
+function ScriptView({ sb }: { sb: ScriptBox }) {
+  return (
+    <g transform={`translate(${sb.script.x},${sb.script.y})`}>
+      <StackView boxes={sb.boxes} />
+    </g>
+  )
+}
+
+/** "Organizar blocos": scripts in one column, top to bottom, like Scratch. */
+function cleanUp(scripts: Script[]): Script[] {
+  let y = 24
+  const sorted = [...scripts].sort((a, b) => a.y - b.y || a.x - b.x)
+  let out = scripts
+  for (const s of sorted) {
+    const hat = opSpec(s.blocks[0].op).shape === 'hat'
+    if (hat) y += 20
+    out = moveScript(out, s.id, 24, y)
+    y += layoutScript(s, NAMES).h + 40
+  }
+  return out
+}
+
+function FieldInput({ edit, onDone }: { edit: Edit; onDone: (v: string | null) => void }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const done = useRef(false)
+  useEffect(() => {
+    ref.current?.focus()
+    ref.current?.select()
+  }, [])
+  const finish = (v: string | null) => {
+    if (done.current) return
+    done.current = true
+    onDone(v)
+  }
+  return (
+    <input
+      ref={ref}
+      className="field-input"
+      style={{ left: edit.x, top: edit.y, minWidth: edit.w }}
+      defaultValue={edit.value}
+      inputMode={edit.kind === 'num' ? 'decimal' : undefined}
+      maxLength={edit.arg === 'msg' ? 40 : 200}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Enter') finish(e.currentTarget.value)
+        else if (e.key === 'Escape') finish(null)
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
+  )
+}
+
+// ---- palette ----
+
+const HEADER_H = 40
+const GAP = 24
+
+function Palette({
+  actor, flyout, onGrab,
+}: { actor: SceneObject | null; flyout: React.RefObject<HTMLDivElement | null>; onGrab: (e: React.PointerEvent, el: Element, b: Block) => void }) {
+  const [active, setActive] = useState<Category>('motion')
+  const pos = actor?.position
+  const round = (n: number) => Math.round(n * 10) / 10
+  const objectsVersion = useStore((s) => s.objects)
+
+  // Lay the palette out once per actor position (goTo shows where the actor is, like Scratch).
+  const content = useMemo(() => {
+    const items: { cat: Category; y: number; header?: true; box?: BlockBox }[] = []
+    let y = 8
+    for (const c of CATEGORIES) {
+      items.push({ cat: c.id, y, header: true })
+      y += HEADER_H
+      for (const op of PALETTE[c.id]) {
+        if (op === null) {
+          y += GAP / 2
+          continue
+        }
+        const over = (op === 'goTo' || op === 'glide') && pos ? { x: round(pos[0]), y: round(pos[1]), z: round(pos[2]) } : undefined
+        const b = paletteBlock(op as Op, over)
+        if (opSpec(b.op).shape === 'hat') y += 20
+        const box = layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 12, y)
+        items.push({ cat: c.id, y, box })
+        y += box.h + GAP
+      }
+      y += GAP
+    }
+    return { items, h: y }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pos?.[0], pos?.[1], pos?.[2], objectsVersion])
+
+  const headerY = (c: Category) => content.items.find((i) => i.header && i.cat === c)!.y
+  const go = (c: Category) => {
+    setActive(c)
+    flyout.current?.scrollTo({ top: headerY(c) * SCALE })
+  }
+  const onScroll = useCallback(() => {
+    const top = (flyout.current?.scrollTop ?? 0) / SCALE + 20
+    let cur: Category = 'motion'
+    for (const c of CATEGORIES) if (headerY(c.id) <= top) cur = c.id
+    setActive(cur)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [content])
+
+  return (
+    <>
+      <nav className="code-cats">
+        {CATEGORIES.map((c) => (
+          <button key={c.id} className={active === c.id ? 'on' : ''} onClick={() => go(c.id)}>
+            <span className="cat-dot" style={{ background: COLORS[c.id].fill, borderColor: COLORS[c.id].line }} />
+            {c.name()}
+          </button>
+        ))}
+      </nav>
+      <div className="code-flyout" ref={flyout} onScroll={onScroll}>
+        <svg width={250} height={content.h * SCALE}>
+          <g transform={`scale(${SCALE})`}>
+            {content.items.map((it, i) =>
+              it.header ? (
+                <text key={i} className="flyout-head" x={12} y={it.y + 24}>
+                  {CATEGORIES.find((c) => c.id === it.cat)!.name()}
+                </text>
+              ) : (
+                <g
+                  key={i}
+                  className={actor ? 'flyout-block' : 'flyout-block off'}
+                  onPointerDown={(e) => actor && onGrab(e, e.currentTarget, it.box!.block)}
+                >
+                  <BlockShape box={it.box!} />
+                </g>
+              ),
+            )}
+          </g>
+        </svg>
+      </div>
+    </>
+  )
+}

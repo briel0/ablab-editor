@@ -15,6 +15,16 @@ export function useShortcuts() {
       const s = useStore.getState()
       const k = e.key.toLowerCase()
       const ctrl = e.ctrlKey || e.metaKey
+      if (s.mode === 'code') {
+        // Programar: only undo/redo (of the blocks) and Esc. Delete, Ctrl+D
+        // and the tool keys would change the world by surprise.
+        if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+        else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
+        else if (k === 'escape') {
+          if (s.picking) s.setPicking(null)
+        }
+        return
+      }
       if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
       else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
       else if (ctrl && k === 'd') { e.preventDefault(); duplicateSelected() }
