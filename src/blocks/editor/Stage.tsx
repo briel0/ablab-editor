@@ -34,6 +34,7 @@ const host: Host = {
     if (!o) return null
     return {
       x: g.position.x, y: g.position.y, z: g.position.z, dir: -g.rotation.y / DEG - frontOf(o),
+      rx: g.rotation.x / DEG, ry: g.rotation.y / DEG, rz: g.rotation.z / DEG,
       size: (g.scale.x / o.scale[0]) * 100, visible: g.visible,
     }
   },
@@ -45,6 +46,9 @@ const host: Host = {
     if (p.z !== undefined) g.position.z = p.z
     const o = useStore.getState().objects[id]
     if (p.dir !== undefined) g.rotation.y = -(p.dir + frontOf(o)) * DEG
+    if (p.rx !== undefined) g.rotation.x = p.rx * DEG
+    if (p.ry !== undefined) g.rotation.y = p.ry * DEG
+    if (p.rz !== undefined) g.rotation.z = p.rz * DEG
     if (p.size !== undefined && o) looks.resize(g, o.scale, p.size)
     if (p.visible !== undefined) g.visible = p.visible
     dirty = true

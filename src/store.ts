@@ -71,6 +71,9 @@ interface State extends World {
   mode: Mode
   /** ▶ was pressed: the blocks are running (the world is moved outside the store). */
   running: boolean
+  /** Object to outline while the mouse is over a block that points at it. */
+  hoverId: string | null
+  setHover: (id: string | null) => void
   setRunning: (on: boolean) => void
   /** "🎯 escolher no mundo": the next click on an object goes here instead of selecting. */
   picking: ((id: string) => void) | null
@@ -189,6 +192,8 @@ export const useStore = create<State>((set, get) => ({
   order: [],
   mode: 'build',
   running: false,
+  hoverId: null,
+  setHover: (hoverId) => set({ hoverId }),
   setRunning: (running) => set({ running }),
   picking: null,
   codeCanUndo: false,

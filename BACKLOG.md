@@ -24,8 +24,8 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       Feito em 18/12/2026 (testado por script no navegador: todos os casos
       acima passaram). Editor = 9,4 KB gzip, carregado só ao abrir a aba.
       **Falta o teste com as crianças** antes de decidir de vez.
-      Ainda não tem: zoom (+/−) da área de código, destacar no mundo o
-      objeto ao passar o mouse num bloco "aponte para".
+      Depois, no mesmo dia: zoom (+ − =) da área de código, destaque no mundo
+      do objeto de um bloco sob o mouse e blocos de giro nos eixos x, y e z.
    3. Execução: ▶ ■ com foto do mundo, 30 passos/s com fatia de tempo,
       Eventos, Controle, Movimento, "tecla pressionada?", teclado dos scripts,
       frente de cada modelo no catálogo + seta no chão.

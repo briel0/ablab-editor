@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Box3, BufferAttribute, BufferGeometry, Vector3 } from 'three'
+import { Box3, Box3Helper, BufferAttribute, BufferGeometry, LineBasicMaterial, Vector3 } from 'three'
 import type { Mesh } from 'three'
 import { useStore } from '../../store'
 import { registry } from '../../scene/sceneApi'
@@ -41,10 +41,29 @@ export default function FrontArrow() {
     m.position.set(g.position.x + Math.sin(yaw) * radius.current, 0.05, g.position.z + Math.cos(yaw) * radius.current)
   })
 
-  if (!id) return null
+  // The object a hovered block points at.
+  const hover = useStore((s) => s.hoverId)
+  const outline = useMemo(() => {
+    const h = new Box3Helper(new Box3(), '#ff8c1a')
+    ;(h.material as LineBasicMaterial).depthTest = false
+    h.raycast = () => {}
+    return h
+  }, [])
+  useEffect(() => {
+    const g = hover ? registry.get(hover) : null
+    outline.visible = !!g
+    if (g) outline.box.setFromObject(g).expandByScalar(0.1)
+    invalidate()
+  }, [hover, outline, invalidate])
+
   return (
+    <>
+      <primitive object={outline} />
+      {id && (
     <mesh ref={ref} geometry={geometry} raycast={() => null} renderOrder={5}>
       <meshBasicMaterial color="#4c97ff" side={2} depthTest={false} />
     </mesh>
+      )}
+    </>
   )
 }

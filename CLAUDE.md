@@ -147,7 +147,9 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
   e "tecla pressionada?". Ficam para depois: colisão ("tocando em"),
   variáveis, operadores, clones, som e Meus blocos.
 - **Sem física.** "Travar" vale só no editor: os scripts movem qualquer objeto.
-- **Movimento**: 1 passo = 1 unidade. Só o giro em torno do eixo vertical. A
+- **Movimento**: 1 passo = 1 unidade. "gire ↻/↺" e "aponte" são em torno do
+  eixo vertical; "gire no eixo" e "mude a rotação" giram em x, y ou z (mesmos
+  graus do painel). "mova" anda sempre na horizontal. A
   "frente" é +Z (o lado que a câmera inicial vê); modelo que olha pra outro
   lado ganha `front` (graus) em `catalog/selection.json` (hoje nenhum precisa).
   Uma seta no chão mostra a frente do ator na aba Programar.

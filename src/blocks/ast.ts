@@ -51,6 +51,8 @@ export const OPS = {
   rise: { shape: 'stack', args: { steps: 'num' } },
   turnRight: { shape: 'stack', args: { deg: 'num' } },
   turnLeft: { shape: 'stack', args: { deg: 'num' } },
+  turnAxis: { shape: 'stack', args: { axis: 'axis', deg: 'num' } },
+  setRotation: { shape: 'stack', args: { axis: 'axis', deg: 'num' } },
   pointDir: { shape: 'stack', args: { deg: 'num' } },
   pointTo: { shape: 'stack', args: { target: 'target' } },
   goTo: { shape: 'stack', args: { x: 'num', y: 'num', z: 'num' } },

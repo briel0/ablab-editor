@@ -121,6 +121,10 @@ export default function CodeEditor() {
   const [menu, setMenu] = useState<Menu | null>(null)
   const [edit, setEdit] = useState<Edit | null>(null)
   const ws = useRef<HTMLDivElement>(null)
+  // + − = of the code area (the palette keeps its size, like Scratch).
+  const [zoom, setZoom] = useState(1)
+  const scale = SCALE * zoom
+  useEffect(() => () => useStore.getState().setHover(null), [actorId])
   const dragEl = useRef<SVGGElement>(null)
   const flyout = useRef<HTMLDivElement>(null)
 
@@ -178,18 +182,18 @@ export default function CodeEditor() {
     let w = 0
     let h = 0
     for (const sb of boxes) {
-      w = Math.max(w, (OX + sb.script.x + sb.w) * SCALE)
-      h = Math.max(h, (OY + sb.script.y + sb.h) * SCALE)
+      w = Math.max(w, (OX + sb.script.x + sb.w) * scale)
+      h = Math.max(h, (OY + sb.script.y + sb.h) * scale)
     }
     return { w: w + 600, h: h + 500 }
-  }, [boxes])
+  }, [boxes, scale])
 
   // ---- dragging ----
 
   const toUnits = (clientX: number, clientY: number) => {
     const el = ws.current!
     const r = el.getBoundingClientRect()
-    return { x: (clientX - r.left + el.scrollLeft) / SCALE - OX, y: (clientY - r.top + el.scrollTop) / SCALE - OY }
+    return { x: (clientX - r.left + el.scrollLeft) / scale - OX, y: (clientY - r.top + el.scrollTop) / scale - OY }
   }
 
   const findTarget = (d: Drag, x: number, y: number): Target => {
@@ -249,7 +253,7 @@ export default function CodeEditor() {
 
     const place = () => {
       if (!d || !dragEl.current) return
-      dragEl.current.setAttribute('transform', `translate(${px},${py}) scale(${SCALE}) translate(${-d.dx},${-d.dy})`)
+      dragEl.current.setAttribute('transform', `translate(${px},${py}) scale(${scale}) translate(${-d.dx},${-d.dy})`)
       const r = ws.current!.getBoundingClientRect()
       const inside = px >= r.left
       const u = toUnits(px, py)
@@ -305,8 +309,8 @@ export default function CodeEditor() {
       const by = hit ? script.y + hit.box.y : u.y
       // A hexagon in a slot: grab point relative to the hexagon itself.
       const r = el.getBoundingClientRect()
-      const dx = info.cond ? (sx - r.left) / SCALE : u.x - bx
-      const dy = info.cond ? (sy - r.top) / SCALE : u.y - by
+      const dx = info.cond ? (sx - r.left) / scale : u.x - bx
+      const dy = info.cond ? (sy - r.top) / scale : u.y - by
       return startDrag(blocks, taken.scripts, true, dx, dy)
     }
 
@@ -478,7 +482,7 @@ export default function CodeEditor() {
               const list = hit.cond ? [hit.box.block] : (getList(cur, loc.list) ?? []).slice(loc.i)
               const copy = freshCopy(list)
               if (countBlocks(cur) + blockCount(copy) > BLOCKS_PER_ACTOR_MAX) return useStore.getState().showToast(t('Este objeto já tem {n} blocos! Apague alguns para colocar mais.', { n: BLOCKS_PER_ACTOR_MAX }))
-              commit(id, addScript(cur, x / SCALE - OX + 20, y / SCALE - OY + 20, copy))
+              commit(id, addScript(cur, x / scale - OX + 20, y / scale - OY + 20, copy))
             },
           },
           {
@@ -517,7 +521,24 @@ export default function CodeEditor() {
   return (
     <section className="code" onContextMenu={(e) => e.preventDefault()}>
       <Palette actor={actor} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
-      <div className="code-ws" ref={ws} onPointerDown={onWsDown} onContextMenu={onContext}>
+      <div className="code-zoom">
+        <button title={t('Aumentar os blocos')} aria-label={t('Aumentar os blocos')} onClick={() => setZoom((z) => Math.min(z * 1.2, 1.728))}>+</button>
+        <button title={t('Diminuir os blocos')} aria-label={t('Diminuir os blocos')} onClick={() => setZoom((z) => Math.max(z / 1.2, 1 / 1.728))}>−</button>
+        <button title={t('Tamanho normal')} aria-label={t('Tamanho normal')} onClick={() => setZoom(1)}>=</button>
+      </div>
+      <div
+        className="code-ws"
+        ref={ws}
+        onPointerDown={onWsDown}
+        onContextMenu={onContext}
+        onPointerMove={(e) => {
+          const hit = byId.get((e.target as Element).closest('[data-block]')?.getAttribute('data-block') ?? '')
+          const to = hit?.box.block.args?.target
+          const id = typeof to === 'string' && to !== SELF ? to : null
+          if (id !== useStore.getState().hoverId) useStore.getState().setHover(id)
+        }}
+        onPointerLeave={() => useStore.getState().setHover(null)}
+      >
         <div className="code-title">
           {actor ? (
             <>
@@ -535,7 +556,7 @@ export default function CodeEditor() {
           <div className="code-empty soft">{t('Arraste blocos da esquerda para cá.')}</div>
         )}
         <svg className="code-svg" width={extent.w} height={extent.h}>
-          <g transform={`scale(${SCALE}) translate(${OX},${OY})`}>
+          <g transform={`scale(${scale}) translate(${OX},${OY})`}>
             {boxes.map((sb) => (
               <ScriptView key={sb.script.id} sb={sb} />
             ))}

@@ -9,7 +9,7 @@ const script = (...blocks: Block[]): Script => ({ id: 's' + n++, x: 0, y: 0, blo
 
 function world(scripts: Record<string, Script[]>, limits = { maxThreads: 100, workMs: 8 }) {
   const poses: Record<string, Pose> = {}
-  for (const id in scripts) poses[id] = { x: 0, y: 0, z: 0, dir: 0, size: 100, visible: true }
+  for (const id in scripts) poses[id] = { x: 0, y: 0, z: 0, dir: 0, rx: 0, ry: 0, rz: 0, size: 100, visible: true }
   const keys = new Set<string>()
   const w = { time: 0, poses, keys, scripts, full: 0, said: [] as string[], colors: [] as string[], cam: null as string | null }
   const host: Host = {
@@ -53,7 +53,7 @@ describe('runner', () => {
 
   it('pointTo faces the other object', () => {
     const w = world({ a: [script(b('flag'), b('pointTo', { target: 'c' }), b('move', { steps: 5 }))], c: [] })
-    w.poses.c = { x: 3, y: 0, z: 4, dir: 0, size: 100, visible: true }
+    w.poses.c = { x: 3, y: 0, z: 4, dir: 0, rx: 0, ry: 0, rz: 0, size: 100, visible: true }
     w.r.flag()
     w.steps(1)
     expect(w.poses.a.x).toBeCloseTo(3)
@@ -140,6 +140,13 @@ describe('runner', () => {
     expect([w.poses.a.dir, w.poses.c.dir]).toEqual([1, 0])
     w.r.step()
     expect([w.poses.a.dir, w.poses.c.dir]).toEqual([1, 1])
+  })
+
+  it('turns on the other axes', () => {
+    const w = world({ a: [script(b('flag'), b('turnAxis', { axis: 'x', deg: 15 }), b('turnAxis', { axis: 'x', deg: 15 }), b('setRotation', { axis: 'z', deg: 90 }))] })
+    w.r.flag()
+    w.steps(1)
+    expect([w.poses.a.rx, w.poses.a.rz]).toEqual([30, 90])
   })
 
   it('looks and camera', () => {

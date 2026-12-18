@@ -214,4 +214,9 @@ export const EN = {
   Parar: 'Stop',
   'Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.': 'Too much is going on at once! Some blocks will not run.',
   'Tela cheia (Esc sai)': 'Full screen (Esc leaves)',
+  'gire no eixo {axis} {deg} graus': 'turn on {axis} axis {deg} degrees',
+  'mude a rotação {axis} para {deg}': 'set {axis} rotation to {deg}',
+  'Aumentar os blocos': 'Zoom in',
+  'Diminuir os blocos': 'Zoom out',
+  'Tamanho normal': 'Reset zoom',
 } as const

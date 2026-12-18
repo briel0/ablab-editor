@@ -41,6 +41,8 @@ export const VIEW: Record<Op, View> = {
   rise: { cat: 'motion', label: L('suba {steps} passos'), defaults: { steps: 1 } },
   turnRight: { cat: 'motion', label: L('gire ↻ {deg} graus'), defaults: { deg: 15 } },
   turnLeft: { cat: 'motion', label: L('gire ↺ {deg} graus'), defaults: { deg: 15 } },
+  turnAxis: { cat: 'motion', label: L('gire no eixo {axis} {deg} graus'), defaults: { axis: 'x', deg: 15 } },
+  setRotation: { cat: 'motion', label: L('mude a rotação {axis} para {deg}'), defaults: { axis: 'x', deg: 0 } },
   pointDir: { cat: 'motion', label: L('aponte para a direção {deg}'), defaults: { deg: 0 } },
   pointTo: { cat: 'motion', label: L('aponte para {target}'), defaults: { target: SELF } },
   goTo: { cat: 'motion', label: L('vá para x: {x} y: {y} z: {z}'), defaults: { x: 0, y: 0, z: 0 } },
@@ -80,7 +82,7 @@ export const VIEW: Record<Op, View> = {
 
 /** Palette order (with a gap before each `null`), like Scratch's flyout. */
 export const PALETTE: Record<Category, (Op | null)[]> = {
-  motion: ['move', 'rise', null, 'turnRight', 'turnLeft', null, 'goToObj', 'goTo', 'glide', null, 'pointDir', 'pointTo', null, 'changeBy', 'setTo', null, 'camFollow', 'camFree'],
+  motion: ['move', 'rise', null, 'turnRight', 'turnLeft', 'turnAxis', 'setRotation', null, 'goToObj', 'goTo', 'glide', null, 'pointDir', 'pointTo', null, 'changeBy', 'setTo', null, 'camFollow', 'camFree'],
   looks: ['sayFor', 'say', 'thinkFor', 'think', null, 'setColor', null, 'changeSize', 'setSize', null, 'show', 'hide'],
   events: ['flag', 'key', 'clicked', null, 'receive', 'broadcast', 'broadcastWait'],
   control: ['wait', null, 'repeat', 'forever', null, 'if', 'ifElse', 'waitUntil', null, 'stop', null, 'keyPressed'],

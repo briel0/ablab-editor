@@ -13,6 +13,10 @@ export interface Pose {
   z: number
   /** Where the front points, degrees around the vertical axis (0 = +Z, grows like a compass). */
   dir: number
+  /** Rotation on each axis, degrees, as the properties panel shows it. */
+  rx: number
+  ry: number
+  rz: number
   /** % of the size in the editor. */
   size: number
   visible: boolean
@@ -179,6 +183,12 @@ export function createRunner(host: Host, limits: Limits) {
         const p = pose()
         if (p) set({ dir: p.dir - num('deg') })
       },
+      turnAxis: () => {
+        const p = pose()
+        const k = `r${str('axis') as 'x' | 'y' | 'z'}` as const
+        if (p) set({ [k]: p[k] + num('deg') })
+      },
+      setRotation: () => set({ [`r${str('axis')}`]: num('deg') }),
       pointDir: () => set({ dir: num('deg') }),
       pointTo: () => {
         const p = pose()
