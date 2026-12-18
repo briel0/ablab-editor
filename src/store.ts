@@ -4,6 +4,7 @@ import { track } from './analytics'
 import { t } from './i18n'
 import { cloneScripts } from './blocks/ast'
 import type { Script } from './blocks/ast'
+import type { Paint } from './paint/paints'
 
 export type Vec3 = [number, number, number]
 export type PartShape = 'block' | 'sphere' | 'cylinder' | 'wedge'
@@ -47,13 +48,16 @@ interface World {
 /** Scripts of each actor, by object id. */
 export type ScriptMap = Record<string, Script[]>
 
+/** Paint of each object, by object id. Treated like the scripts by undo. */
+export type PaintMap = Record<string, Paint>
+
 /**
  * An undo step of the world. Scripts are NOT in it: the world's Ctrl+Z never
  * touches blocks (the Programar tab has its own undo per actor). Deleting an
  * object keeps its scripts here, so undoing the delete brings them back.
  * Only replacing the whole world (open a file, new world) carries the scripts.
  */
-type HistoryEntry = World & { scripts?: ScriptMap }
+type HistoryEntry = World & { scripts?: ScriptMap; paints?: PaintMap }
 
 const HISTORY_LIMIT = 100
 export const WORLD_NAME_MAX = 40
@@ -64,8 +68,8 @@ export interface SaveNotice {
   text: string
 }
 
-/** 'build': montar (the usual screen); 'code': the Programar tab. */
-export type Mode = 'build' | 'code'
+/** 'build': montar (the usual screen); 'code': Programar; 'paint': Pintar. */
+export type Mode = 'build' | 'code' | 'paint'
 
 interface State extends World {
   mode: Mode
@@ -80,6 +84,11 @@ interface State extends World {
   /** The block editor has something to undo / redo for the open actor. */
   codeCanUndo: boolean
   codeCanRedo: boolean
+  paintCanUndo: boolean
+  paintCanRedo: boolean
+  paints: PaintMap
+  /** Bumped when a paint's saved data is ready, so the autosave runs. */
+  paintRev: number
   selectedId: string | null
   /** Align mode (L): null = off; refId null = waiting for the guide object. */
   align: { refId: string | null } | null
@@ -107,8 +116,8 @@ interface State extends World {
   /** Name the kid gave the world ('' = none); used as the file name. Not undoable. */
   worldName: string
 
-  /** `scripts` (duplicating, pasting) are copied with fresh ids. */
-  add: (obj: Omit<SceneObject, 'id'>, scripts?: readonly Script[]) => string | null
+  /** `scripts` (duplicating, pasting) are copied with fresh ids; `paint` is shared. */
+  add: (obj: Omit<SceneObject, 'id'>, scripts?: readonly Script[], paint?: Paint | null) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
   remove: (id: string) => void
   setMode: (mode: Mode) => void
@@ -125,9 +134,10 @@ interface State extends World {
   redo: () => void
   /** Changes an actor's scripts (not a world undo step). */
   setScripts: (id: string, scripts: Script[]) => void
-  loadWorld: (world: World, scripts?: ScriptMap) => void
+  setPaint: (id: string, paint: Paint) => void
+  loadWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap) => void
   /** Like loadWorld, but undoable (Ctrl+Z brings the old world back, with its scripts). */
-  replaceWorld: (world: World, scripts?: ScriptMap) => void
+  replaceWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap) => void
   showToast: (msg: string | null) => void
   setSaveNotice: (notice: SaveNotice | null) => void
   setWorldName: (name: string) => void
@@ -167,7 +177,10 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 // Snapshots are cheap: updates are immutable, so we keep references.
 function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'> {
   const entry: HistoryEntry = { objects: s.objects, order: s.order }
-  if (withScripts) entry.scripts = s.scripts
+  if (withScripts) {
+    entry.scripts = s.scripts
+    entry.paints = s.paints
+  }
   const past = [...s.past, entry]
   if (past.length > HISTORY_LIMIT) past.shift()
   return { past, future: [] }
@@ -176,7 +189,9 @@ function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'>
 // The step undo/redo puts on the other stack: with the scripts only when the
 // step it applies swaps them (a whole-world replace).
 function current(s: State, withScripts: boolean): HistoryEntry {
-  return withScripts ? { objects: s.objects, order: s.order, scripts: s.scripts } : { objects: s.objects, order: s.order }
+  return withScripts
+    ? { objects: s.objects, order: s.order, scripts: s.scripts, paints: s.paints }
+    : { objects: s.objects, order: s.order }
 }
 
 // After undo/redo: keep the selection (and align mode) only if still there.
@@ -198,6 +213,10 @@ export const useStore = create<State>((set, get) => ({
   picking: null,
   codeCanUndo: false,
   codeCanRedo: false,
+  paintCanUndo: false,
+  paintCanRedo: false,
+  paints: {},
+  paintRev: 0,
   selectedId: null,
   align: null,
   tool: 'select',
@@ -217,7 +236,7 @@ export const useStore = create<State>((set, get) => ({
   saveNotice: null,
   worldName: '',
 
-  add: (obj, scripts) => {
+  add: (obj, scripts, paint) => {
     const s = get()
     if (s.order.length >= MAX_OBJECTS) {
       s.showToast(t('Seu mundo já tem {n} objetos! Apague alguns para colocar mais.', { n: MAX_OBJECTS }))
@@ -230,6 +249,7 @@ export const useStore = create<State>((set, get) => ({
       order: [...s.order, id],
       selectedId: id,
       ...(scripts?.length ? { scripts: { ...s.scripts, [id]: cloneScripts(scripts) } } : {}),
+      ...(paint ? { paints: { ...s.paints, [id]: paint } } : {}),
     })
     track('object_added', { kind: obj.kind })
     return id
@@ -256,8 +276,8 @@ export const useStore = create<State>((set, get) => ({
     })
   },
 
-  // Programar: plain selecting only (no handles, no drawing, no align).
-  setMode: (mode) => set({ mode, picking: null, ...(mode === 'code' ? { tool: 'select' as Tool, align: null } : {}) }),
+  // Programar and Pintar: plain selecting only (no handles, no drawing, no align).
+  setMode: (mode) => set({ mode, picking: null, ...(mode !== 'build' ? { tool: 'select' as Tool, align: null } : {}) }),
   setPicking: (picking) => set({ picking }),
   select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
   setAlign: (align) => set({ align }),
@@ -308,9 +328,12 @@ export const useStore = create<State>((set, get) => ({
       return { scripts: next }
     }),
 
-  loadWorld: (world, scripts = {}) => set({ ...world, scripts, past: [], future: [], selectedId: null, align: null }),
-  replaceWorld: (world, scripts = {}) =>
-    set((s) => ({ ...snapshot(s, true), ...world, scripts, selectedId: null, align: null })),
+  setPaint: (id, paint) => set((s) => (s.objects[id] ? { paints: { ...s.paints, [id]: paint } } : {})),
+
+  loadWorld: (world, scripts = {}, paints = {}) =>
+    set({ ...world, scripts, paints, past: [], future: [], selectedId: null, align: null }),
+  replaceWorld: (world, scripts = {}, paints = {}) =>
+    set((s) => ({ ...snapshot(s, true), ...world, scripts, paints, selectedId: null, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
   setSaveNotice: (saveNotice) => set({ saveNotice }),

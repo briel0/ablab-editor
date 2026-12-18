@@ -185,6 +185,43 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
 - **Formato**: no arquivo, cada objeto leva `scripts` (versão 2). Na memória,
   os scripts ficam em `scripts` no store, por id do objeto.
 
+## Pintura (decidido em 18/12/2026)
+
+Pintura livre direto na peça 3D, no espírito da aba Fantasias do Scratch.
+Plano e etapas no `BACKLOG.md`.
+
+- **Terceira aba "Pintar"** (Construir / Programar / Pintar): abre a peça
+  selecionada sozinha numa oficina, com a lista das peças já pintadas. Sem
+  seleção: "clique numa peça pra pintar".
+- **Toda peça** pode ser pintada: Formas, desenhadas e modelos do catálogo.
+- **Ferramentas**: pincel (com tamanho), borracha, balde, conta-gotas,
+  espelho (esquerda↔direita, começa desligado, com linha no meio) e desfazer.
+  Paleta + "Minhas cores". Linha, formas e texto ficam para depois.
+- **Balde**: enche enquanto a cor é a mesma e para em quinas (mais de 50°),
+  então num bloco pinta uma face.
+- **Mouse**: botão esquerdo na peça pinta. Gira com o botão direito,
+  arrastando no fundo vazio (se o traço começou fora da peça) ou pelos botões
+  Frente / Trás / Lados / Cima. Roda = zoom.
+- A tinta vai **por cima das cores originais**, e a borracha devolve a cor
+  original.
+- **Uma pintura por peça** (sem várias fantasias por enquanto; o formato
+  salvo deve permitir várias depois).
+- **Pele de 512×512** por peça (em peças muito grandes o traço fica grosso),
+  **teto de 50 pinturas diferentes** por mundo, com aviso amigável.
+- **Ctrl+D e Ctrl+C/V copiam a pintura**; depois cada cópia é independente
+  (na memória dividem a pele enquanto ninguém mexe).
+- **Desfazer** separado por peça, como o dos blocos. O Ctrl+Z do mundo não
+  apaga traços. Há um botão para apagar toda a pintura.
+- Salva junto com o mundo e vai no arquivo exportado.
+- Redimensionar estica a pintura. "mude a cor" (blocos) tinge por cima dela.
+  Mudar os Cantos de uma forma desenhada avisa antes e apaga a pintura. Com
+  o ▶ rodando não se pinta.
+- **Formato** (versão 3): o arquivo tem `paints` (os pixels comprimidos, cada
+  pele uma vez) e o objeto aponta pelo número. Na memória, `paints` no store,
+  por id, como os `scripts`. **Só os pixels são salvos**: o recorte da pele é
+  refeito ao abrir, então mudar `src/paint/atlas.ts` (ou a geometria de um
+  modelo) embaralha a pintura salva. O teste "skin layout" acusa.
+
 **Fase 2:** aba "buscar mais" no Poly Pizza via proxy serverless no Vercel
 (chave da API nunca exposta no cliente; respeitar atribuição CC-BY).
 

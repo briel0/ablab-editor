@@ -1,18 +1,22 @@
 import { get, set } from 'idb-keyval'
 import { useStore, WORLD_NAME_MAX } from './store'
-import type { PartShape, SceneObject, ScriptMap, Vec3 } from './store'
+import type { PaintMap, PartShape, SceneObject, ScriptMap, Vec3 } from './store'
 import { parseScripts } from './blocks/ast'
 import type { Script } from './blocks/ast'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
 import { validUnitPoints, validUnitProfile } from './scene/sketchGeometry'
 import { t } from './i18n'
+import { createPaint, paintOf, signatureOf } from './paint/paints'
+import type { Paint } from './paint/paints'
 
 // World file format. Bump VERSION and add a migration in parseWorld when the
 // shape changes, so files kids saved keep opening.
 // 1 -> 2 (18/12/2026): objects may have `scripts` (block programming). Version 1
 // files just have none, so they open as they are.
-const VERSION = 2
+// 2 -> 3 (18/12/2026): painting. `paints` holds each skin once and objects
+// point at it by number; older files have none.
+const VERSION = 3
 const DB_KEY = 'ablab:world'
 const SAVE_DELAY_MS = 800
 
@@ -23,19 +27,47 @@ interface WorldFile {
   /** Optional (added later): the world's name. */
   name?: string
   objects: FileObject[]
+  paints?: FilePaint[]
+}
+
+interface FilePaint {
+  layoutScale: Vec3
+  triangles: number
+  /** The skin's pixels, deflated, base64. */
+  data: string
 }
 
 /** In the file, an actor's scripts go with its object (in memory they are apart, see ScriptMap). */
-type FileObject = SceneObject & { scripts?: Script[] }
+type FileObject = SceneObject & { scripts?: Script[]; paint?: number }
 
 function toFile(): WorldFile {
-  const { objects, order, worldName, scripts } = useStore.getState()
+  const { objects, order, worldName, scripts, paints } = useStore.getState()
+  const saved: FilePaint[] = []
+  const numbers = new Map<Paint, number>()
+  const numberOf = (id: string) => {
+    const paint = paintOf(objects[id], paints[id])
+    if (!paint?.data) return undefined
+    let n = numbers.get(paint)
+    if (n === undefined) {
+      numbers.set(paint, (n = saved.length))
+      saved.push({ layoutScale: paint.layoutScale, triangles: paint.triangles, data: paint.data })
+    }
+    return n
+  }
   return {
     app: 'ablab',
     version: VERSION,
     savedAt: new Date().toISOString(),
     name: worldName.trim() || undefined,
-    objects: order.map((id) => (scripts[id]?.length ? { ...objects[id], scripts: scripts[id] } : objects[id])),
+    objects: order.map((id) => {
+      const paint = numberOf(id)
+      return {
+        ...objects[id],
+        ...(scripts[id]?.length ? { scripts: scripts[id] } : {}),
+        ...(paint === undefined ? {} : { paint }),
+      }
+    }),
+    paints: saved.length ? saved : undefined,
   }
 }
 
@@ -45,12 +77,15 @@ const vec = (v: unknown, fallback: Vec3): Vec3 =>
   Array.isArray(v) && v.length === 3 && v.every(isNum) ? [v[0], v[1], v[2]] : fallback
 
 const ID = /^[a-z0-9_-]{1,64}$/i
+// A skin of pure noise deflates to about 1.4 million characters.
+const PAINT_DATA_MAX = 1_600_000
 const freshId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 export interface ParsedWorld {
   objects: Record<string, SceneObject>
   order: string[]
   scripts: ScriptMap
+  paints: PaintMap
   /** Entries that could not be read and were left out. */
   dropped: number
   name: string
@@ -64,6 +99,9 @@ export function parseWorld(data: unknown): ParsedWorld | null {
   const objects: Record<string, SceneObject> = {}
   const order: string[] = []
   const scripts: ScriptMap = {}
+  const paints: PaintMap = {}
+  // Objects pointing at the same saved skin share one Paint again.
+  const loaded = new Map<string, Paint>()
   let dropped = Math.max(0, f.objects.length - MAX_OBJECTS)
   for (const raw of f.objects.slice(0, MAX_OBJECTS)) {
     if (!raw || typeof raw !== 'object') {
@@ -105,9 +143,25 @@ export function parseWorld(data: unknown): ParsedWorld | null {
     order.push(id)
     const list = parseScripts(o.scripts)
     if (list.length) scripts[id] = list
+    if (o.paint === undefined) continue
+    const p = Array.isArray(f.paints) && Number.isInteger(o.paint) ? (f.paints[o.paint] as Partial<FilePaint>) : null
+    const layout = p ? vec(p.layoutScale, [0, 0, 0]) : null
+    if (
+      !p || !layout?.every((s) => s > 0) || !Number.isInteger(p.triangles) ||
+      typeof p.data !== 'string' || p.data.length > PAINT_DATA_MAX || !/^[A-Za-z0-9+/]+=*$/.test(p.data)
+    ) {
+      dropped++
+      continue
+    }
+    const signature = signatureOf(objects[id])
+    const key = `${o.paint}:${signature}`
+    let paint = loaded.get(key)
+    if (paint) paint.shared = true
+    else loaded.set(key, (paint = createPaint(signature, layout, p.triangles!, p.data)))
+    paints[id] = paint
   }
   const name = typeof f.name === 'string' ? f.name.trim().slice(0, WORLD_NAME_MAX) : ''
-  return { objects, order, scripts, dropped, name }
+  return { objects, order, scripts, paints, dropped, name }
 }
 
 // ---- autosave to IndexedDB ----
@@ -186,7 +240,7 @@ async function loadSaved(): Promise<boolean> {
   }
   if (world?.order.length || world?.name) {
     loading = true
-    useStore.getState().loadWorld({ objects: world.objects, order: world.order }, world.scripts)
+    useStore.getState().loadWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints)
     useStore.getState().setWorldName(world.name)
     loading = false
   }
@@ -198,7 +252,8 @@ export async function startAutosave() {
   useStore.subscribe((s, prev) => {
     if (
       loading ||
-      (s.objects === prev.objects && s.order === prev.order && s.scripts === prev.scripts && s.worldName === prev.worldName)
+      (s.objects === prev.objects && s.order === prev.order && s.scripts === prev.scripts && s.worldName === prev.worldName &&
+        s.paints === prev.paints && s.paintRev === prev.paintRev)
     )
       return
     dirty = true
@@ -280,13 +335,13 @@ function nameFromFile(fileName: string): string {
 
 export function importWorld(file: File) {
   const s = useStore.getState()
-  if (file.size > 5_000_000) return s.showToast(t('Esse arquivo é grande demais para ser um mundo do AbLab3D.'))
+  if (file.size > 80_000_000) // 50 paintings of pure noise return s.showToast(t('Esse arquivo é grande demais para ser um mundo do AbLab3D.'))
   file
     .text()
     .then((text) => {
       const world = parseWorld(JSON.parse(text))
       if (!world) throw new Error('invalid')
-      s.replaceWorld({ objects: world.objects, order: world.order }, world.scripts)
+      s.replaceWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints)
       s.setWorldName(world.name || nameFromFile(file.name))
       const skipped = world.dropped ? t(' {n} coisa(s) não puderam ser abertas.', { n: world.dropped }) : ''
       s.showToast(t('Mundo aberto! ({n} objetos){skipped} Ctrl+Z volta ao anterior.', { n: world.order.length, skipped }))

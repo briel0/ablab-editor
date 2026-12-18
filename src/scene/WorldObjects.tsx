@@ -8,6 +8,10 @@ import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
 import { profileOf, sketchGeometry, sketchKey, sweepSketchGeometries } from './sketchGeometry'
 import { useStore } from '../store'
+import type { SceneObject } from '../store'
+import { paintOf } from '../paint/paints'
+import type { Paint } from '../paint/paints'
+import { baseObject, dress, layOut } from '../paint/skin'
 import { PART_GEOMETRY, materialFor } from './parts'
 import { edgesFor, noRaycast } from './edges'
 import type { BufferGeometry, Material } from 'three'
@@ -56,6 +60,7 @@ const half = new Vector3()
 // Each object subscribes only to its own record (performance rule 6).
 const ObjectView = memo(function ObjectView({ id }: { id: string }) {
   const obj = useStore((s) => s.objects[id])
+  const paint = useStore((s) => paintOf(s.objects[id], s.paints[id]))
   const ref = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
   const gl = useThree((s) => s.gl)
@@ -83,8 +88,8 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     }
     s.select(id)
     if (s.running) sceneApi.stageClick?.(id)
-    // In Programar the stage only selects (objects are moved by blocks).
-    if (s.mode === 'code' || s.running || s.tool !== 'select' || obj.anchored || !ref.current) return
+    // In Programar and Pintar the world only selects.
+    if (s.mode !== 'build' || s.running || s.tool !== 'select' || obj.anchored || !ref.current) return
 
     // Surface drag: move the Object3D directly, commit to the store on release.
     const g = ref.current
@@ -117,14 +122,8 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     window.addEventListener('pointerup', onUp)
   }
 
-  return (
-    <group
-      ref={ref}
-      position={obj.position}
-      rotation={[obj.rotation[0], obj.rotation[1], obj.rotation[2], 'YXZ']}
-      scale={obj.scale}
-      onPointerDown={onPointerDown}
-    >
+  const view = (
+    <>
       {obj.kind === 'part' && obj.shape === 'sketch' && profileOf(obj) && (
         <PartMesh
           geometry={sketchGeometry(profileOf(obj)!, obj.round ?? 0, obj.scale[0] / obj.scale[2])}
@@ -135,9 +134,53 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
         <PartMesh geometry={PART_GEOMETRY[obj.shape]} material={materialFor(obj.color)} />
       )}
       {obj.kind === 'model' && obj.modelId && <ModelView modelId={obj.modelId} holder={ref} />}
+    </>
+  )
+
+  return (
+    <group
+      ref={ref}
+      position={obj.position}
+      rotation={[obj.rotation[0], obj.rotation[1], obj.rotation[2], 'YXZ']}
+      scale={obj.scale}
+      onPointerDown={onPointerDown}
+    >
+      {paint ? <PaintedView obj={obj} paint={paint} fallback={view} /> : view}
     </group>
   )
 })
+
+// A painted object draws its own copy of the meshes, with the skin on them.
+function PaintedView({ obj, paint, fallback }: { obj: SceneObject; paint: Paint; fallback: React.ReactNode }) {
+  const [shown, setShown] = useState<Object3D | null>(null)
+  const invalidate = useThree((s) => s.invalidate)
+  const ref = useRef<Group>(null)
+
+  useEffect(() => {
+    const holder = ref.current?.parent
+    const info = obj.kind === 'model' ? MODEL_BY_ID.get(obj.modelId ?? '') : null
+    if (holder && info) holder.userData.baseSize = new Vector3(...info.size)
+    let alive = true
+    baseObject(obj, paint.layoutScale)
+      .then(async (o) => {
+        await paint.ready
+        const fits = await layOut(o, paint)
+        if (!alive) return
+        if (fits) dress(o, paint)
+        setShown(o)
+        invalidate()
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+    // Position and name changes don't rebuild it: only what it looks like.
+  }, [obj.kind, obj.modelId, obj.shape, obj.color, paint]) // oxlint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => invalidate(), [shown, invalidate])
+
+  return <group ref={ref}>{shown ? <primitive object={shown} dispose={null} /> : fallback}</group>
+}
 
 const placeholderMat = materialFor('#c9ccd3')
 // While a model loads: an invisible box (still clickable, still gives handles

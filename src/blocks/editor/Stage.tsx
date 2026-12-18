@@ -190,7 +190,7 @@ export default function Stage() {
     window.addEventListener('blur', blur)
     // "Novo" or "Abrir" while running: the world changed, stop.
     const unsubscribe = useStore.subscribe((s, prev) => {
-      if (s.objects !== prev.objects) stop()
+      if (s.objects !== prev.objects || (s.mode === 'paint' && prev.mode !== 'paint')) stop()
     })
     return () => {
       window.removeEventListener('keydown', down)

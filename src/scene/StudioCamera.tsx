@@ -60,6 +60,8 @@ export function StudioCamera() {
     const onKeyDown = (e: KeyboardEvent) => {
       // While blocks run, the keyboard belongs to them (the mouse still moves the camera).
       if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey || useStore.getState().running) return
+      // The painting workshop covers the world: don't fly around behind it.
+      if (useStore.getState().mode === 'paint' && useStore.getState().selectedId) return
       const k = e.key.toLowerCase()
       if (k === 'f') return focusSelected()
       if (k === 'h') return resetView()

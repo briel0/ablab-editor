@@ -15,5 +15,7 @@ export const MAX_THREADS = 100
 export const TICKS_PER_SECOND = 30
 /** Tempo máximo de scripts por passo; o resto fica para desenhar a tela. */
 export const TICK_WORK_MS = 8
+/** Pinturas diferentes por mundo (cada uma ~1,4 MB de vídeo); cópias não contam. */
+export const MAX_PAINTS = 50
 /** Passos de desfazer guardados por ator na aba Programar. */
 export const BLOCK_HISTORY_LIMIT = 50

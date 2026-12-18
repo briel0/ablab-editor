@@ -17,6 +17,13 @@ export function useShortcuts() {
       const ctrl = e.ctrlKey || e.metaKey
       // Blocks running in Construir: the world is locked and the keys are theirs.
       if (s.running && s.mode === 'build') return
+      if (s.mode === 'paint') {
+        // Pintar: undo/redo of the paint; Esc goes back to choosing an object.
+        if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+        else if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redo() }
+        else if (k === 'escape') s.select(null)
+        return
+      }
       if (s.mode === 'code') {
         // Programar: only undo/redo (of the blocks) and Esc. Delete, Ctrl+D
         // and the tool keys would change the world by surprise.

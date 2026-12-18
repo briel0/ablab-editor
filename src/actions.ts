@@ -7,6 +7,8 @@ import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
 import { stopCameraAnim } from './scene/cameraViews'
 import { t, tName } from './i18n'
+import { paintOf, workshopHistory } from './paint/paints'
+import type { Paint } from './paint/paints'
 
 const CENTER = new Vector2(0, 0)
 const half = new Vector3()
@@ -63,12 +65,22 @@ export function duplicateSelected() {
   const size = boundsOf(root).getSize(half)
   const { id: _id, ...rest } = obj
   // The copy takes the blocks along (like Scratch); "este objeto" becomes the copy.
-  s.add({ ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false }, s.scripts[obj.id])
+  s.add(
+    { ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false },
+    s.scripts[obj.id], share(paintOf(obj, s.paints[obj.id])),
+  )
 }
 
 // Ctrl+C / Ctrl+V: an in-memory copy (one world per tab, no system clipboard).
 let copied: Omit<SceneObject, 'id'> | null = null
 let copiedScripts: Script[] | undefined
+let copiedPaint: Paint | null = null
+
+/** A paint that is going to be in two places: whoever changes it clones it. */
+function share(paint: Paint | null): Paint | null {
+  if (paint) paint.shared = true
+  return paint
+}
 
 export function copySelected(): boolean {
   const s = useStore.getState()
@@ -77,6 +89,7 @@ export function copySelected(): boolean {
   const { id: _id, ...rest } = obj
   copied = { ...rest, anchored: false }
   copiedScripts = s.scripts[obj.id]
+  copiedPaint = share(paintOf(obj, s.paints[obj.id]))
   return true
 }
 
@@ -88,7 +101,7 @@ export function cutSelected() {
 export function paste() {
   const s = useStore.getState()
   if (!copied) return s.showToast(t('Primeiro clique num objeto e aperte Ctrl+C para copiar.'))
-  s.add({ ...copied }, copiedScripts)
+  s.add({ ...copied }, copiedScripts, copiedPaint)
 }
 
 export function deleteSelected() {
@@ -140,13 +153,15 @@ export function setCodeHistory(h: History | null) {
 }
 
 export function undo() {
-  if (useStore.getState().mode === 'code') codeHistory?.undo()
+  if (useStore.getState().mode === 'paint') workshopHistory.current?.undo()
+  else if (useStore.getState().mode === 'code') codeHistory?.undo()
   else if (sketchHistory) sketchHistory.undo()
   else useStore.getState().undo()
 }
 
 export function redo() {
-  if (useStore.getState().mode === 'code') codeHistory?.redo()
+  if (useStore.getState().mode === 'paint') workshopHistory.current?.redo()
+  else if (useStore.getState().mode === 'code') codeHistory?.redo()
   else if (sketchHistory) sketchHistory.redo()
   else useStore.getState().redo()
 }

@@ -4,6 +4,7 @@
 import { Box3, Color, Quaternion, Vector3 } from 'three'
 import type { Material, Mesh, MeshLambertMaterial, Object3D, Scene } from 'three'
 import { boundsOf, registry, sceneApi } from '../../scene/sceneApi'
+import { keepSkin } from '../../paint/skin'
 import { materialFor } from '../../scene/parts'
 
 const box = new Box3()
@@ -27,7 +28,7 @@ export function tint(g: Object3D, part: boolean, color: string) {
     const m = o as Mesh
     if (!m.isMesh || (m.material as Material).visible === false) return
     const original = (m.userData.original ??= m.material) as MeshLambertMaterial
-    if (part) return void (m.material = materialFor(color))
+    if (part) return void (m.material = keepSkin(materialFor(color), original))
     const key = original.uuid + color
     let t = tints.get(key)
     if (!t) {
@@ -36,7 +37,7 @@ export function tint(g: Object3D, part: boolean, color: string) {
       copy.vertexColors = false // merged models: the whole object takes the color
       tints.set(key, (t = copy))
     }
-    m.material = t
+    m.material = keepSkin(t as MeshLambertMaterial, original)
   })
 }
 

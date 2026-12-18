@@ -297,8 +297,10 @@ body.stage-small .app.code { --stage-w: 280px; }
 .app.picking .viewport { outline: 4px solid #f2b33d; outline-offset: -4px; cursor: crosshair; }
 .code-loading { grid-area: code; background: #f9f9f9; }
 .mode-switch { display: flex; padding: 3px; gap: 2px; background: var(--papel-2); border: 2px solid var(--linha); border-radius: 14px; flex: none; }
+/* Icon over the word: three tabs side by side still leave room at 1366px. */
 .mode-switch button {
-  display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border: 0; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  height: 52px; padding: 0 8px; border: 0; border-radius: 10px; font-size: 13px;
   background: none; color: var(--suave); white-space: nowrap;
 }
 .mode-switch button.on { background: var(--destaque); color: #fff; font-weight: 700; box-shadow: 0 2px 0 var(--destaque-escuro); }

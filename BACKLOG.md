@@ -47,6 +47,30 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       o 6× pelo script não se compara com o 6× do DevTools (28,7 ms em
       16/12). Medir os blocos no DevTools ou num PC da escola.
 
+0b. **Pintar as peças** (aula 1: "Pintar o objeto, tipo a aba fantasias do
+   Scratch"). Decisões no CLAUDE.md, seção "Pintura". Etapas:
+   1. Protótipo só do pincel (bloco, esfera, elefante), medido. **Ponto de
+      decisão**: traço sem emendas visíveis e sem engasgar em máquina fraca.
+
+      Feito em 18/12/2026 (`src/paint/`, página `/tools/paint.html`): pincel,
+      borracha e espelho, sem emendas nas quinas. Varredura dos 73 modelos,
+      formas e esboços: nenhum trecho divide tinta com outro.
+      PC dev, Chrome à parte, cliques reais, CPU 6× (ambulância, casa,
+      parede de 20 m): quadro mediana 17 ms; p95 34–50 ms com pincel médio e
+      33–67 ms com pincel no máximo + espelho; só girando: 17–33 ms. O 6×
+      por script é mais duro que o do DevTools (ver blocos, item 0).
+      **Falta** medir num PC da escola (GPU fraca).
+   2. Aba Pintar, ferramentas e desfazer.
+      Feito em 18/12/2026 (testado por script no navegador). JS inicial
+      329,4 KB (+1,1); a oficina é um arquivo à parte (8,5 KB). CPU 6×:
+      abrir a peça 0,8–1,3 s, 1º balde 0,8 s, os seguintes 0,07–0,3 s. As
+      abas do topo ficaram com o ícone em cima, senão a barra ganhava
+      rolagem em 1366 px. Falta o teste com as crianças e num PC da escola.
+   3. Salvar, copiar e teto de 50. Feito em 18/12/2026 (testado no navegador:
+      mundo da versão 2 abre, pintura sobrevive a recarregar, cópia se separa
+      ao ser pintada, 51ª é barrada). JS inicial 330,7 KB (328,3 antes da
+      pintura); o recorte da pele só é baixado em mundo com pintura.
+
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 
 2. **Limite de triângulos do mundo** (achado nos testes de 16/12/2026)
@@ -115,9 +139,6 @@ por pedaço (o dobro). Todos os materiais são opacos e simples.
 
 7. **Selecionar com o quadradinho do mouse** (aula 1). Precisa de seleção
    múltipla (mover, apagar, copiar vários de uma vez). Trabalho médio/grande.
-8. **Pintar o objeto, tipo a aba fantasias do Scratch** (aula 1). Em aberto:
-   pintar partes do modelo com cores diferentes, ou desenhar textura? As duas
-   são pesadas; cores por parte é a mais viável.
 9. **Personalizar pessoas/bonecos** (aula 1, parte de "Pessoas, bonecos (personalização)").
 10. **Servidorzinho, ambiente pra todo mundo andar junto** (aula 1). Outro
     produto: multijogador, servidor, moderação, LGPD com crianças. Bem mais tarde.

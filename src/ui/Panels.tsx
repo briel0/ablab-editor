@@ -7,6 +7,7 @@ import { DND_MODEL, DND_PART } from '../scene/Viewport'
 import { addModel, addPart, deleteSelected, duplicateSelected, redo, toggleAlign, undo } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels, searchName } from '../catalog/catalog'
 import { ROUND_LEVELS } from '../scene/sketchGeometry'
+import { paintOf } from '../paint/paints'
 import { downloadBackup, exportWorld, flushSave, importWorld, newWorld } from '../persistence'
 import { resetView } from '../scene/cameraViews'
 import type { SceneObject, Vec3 } from '../store'
@@ -122,6 +123,10 @@ export function ModeSwitch() {
         <span className="emoji" aria-hidden>🧩</span>
         {t('Programar')}
       </button>
+      <button role="tab" aria-selected={mode === 'paint'} className={mode === 'paint' ? 'on' : ''} onClick={() => setMode('paint')}>
+        <span className="emoji" aria-hidden>🎨</span>
+        {t('Pintar')}
+      </button>
     </div>
   )
 }
@@ -129,11 +134,11 @@ export function ModeSwitch() {
 export function Toolbar() {
   const tool = useStore((s) => s.tool)
   const setTool = useStore((s) => s.setTool)
-  const code = useStore((s) => s.mode === 'code')
+  const code = useStore((s) => s.mode !== 'build') // only Desfazer / Refazer
   // While drawing, the buttons step through the sketch; in Programar, through
   // the open actor's blocks (see actions.undo).
-  const canUndo = useStore((s) => (s.mode === 'code' ? s.codeCanUndo : s.tool === 'sketch' ? s.sketchCanUndo : s.past.length > 0))
-  const canRedo = useStore((s) => (s.mode === 'code' ? s.codeCanRedo : s.tool === 'sketch' ? s.sketchCanRedo : s.future.length > 0))
+  const canUndo = useStore((s) => (s.mode === 'paint' ? s.paintCanUndo : s.mode === 'code' ? s.codeCanUndo : s.tool === 'sketch' ? s.sketchCanUndo : s.past.length > 0))
+  const canRedo = useStore((s) => (s.mode === 'paint' ? s.paintCanRedo : s.mode === 'code' ? s.codeCanRedo : s.tool === 'sketch' ? s.sketchCanRedo : s.future.length > 0))
   return (
     <div className="toolbar">
       {!code && TOOLS.map((tl) => (
@@ -175,7 +180,7 @@ function readMyColors(): string[] {
   }
 }
 
-function ColorPicker({ color, onPick }: { color: string; onPick: (c: string) => void }) {
+export function ColorPicker({ color, onPick }: { color: string; onPick: (c: string) => void }) {
   const [colors, setColors] = useState(readMyColors)
   const [preview, setPreview] = useState<string | null>(null)
   const picker = useRef<HTMLInputElement>(null)
@@ -667,7 +672,11 @@ export function Properties() {
                 role="radio"
                 aria-checked={(obj.round ?? 0) === l.value}
                 className={(obj.round ?? 0) === l.value ? 'on' : ''}
-                onClick={() => update(obj.id, { round: l.value || undefined })}
+                onClick={() => {
+                  // The paint was made for this outline (Desfazer brings it back).
+                  if ((obj.round ?? 0) === l.value || (paintOf(obj, useStore.getState().paints[obj.id]) && !window.confirm(t('Mudar os cantos apaga a pintura desta peça. Mudar?')))) return
+                  update(obj.id, { round: l.value || undefined })
+                }}
               >
                 {l.label}
               </button>
