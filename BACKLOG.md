@@ -240,6 +240,12 @@ Aula 1 (16/12/2026).
 
 Desenhar (16/12/2026):
 
+- **Linhas abertas, estilo Fusion** `3f719b2` (22/12/2026, "nem toda linha
+  precisa virar polígono"): a linha fica no esboço e o que as linhas
+  fecharem (pontas, meio, cruzamentos ou lados de uma forma) vira forma; o
+  que sobrar solto some no "Dar altura". Voltar a um desenho já terminado
+  ficou pra depois. A observar: no Furar, uma linha que atravessa a forma
+  apaga o pedaço menor.
 - **Cantos arredondados** `b522072` ("Formas arredondadas no desenhar"): opção
   Cantos (Retos / Pouco / Médio / Muito) nas Propriedades das formas
   desenhadas; os pontos originais ficam guardados.

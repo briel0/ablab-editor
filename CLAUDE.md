@@ -120,8 +120,9 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
   Shift mantém a proporção (base continua no chão). Rotação usa ordem Euler `YXZ`.
 
 - ✏️ Desenhar (tecla 5): clica pontos no chão ou no topo de um objeto
-  (gruda na grade), fecha no ponto verde ou Enter, mexe o mouse pra dar
-  altura e clica. Vira uma Part `shape: 'sketch'` com `points` normalizados
+  (gruda na grade), fecha no ponto verde; Enter solta a linha aberta. O que
+  as linhas fecharem vira forma e o resto é só apoio
+  (`src/scene/sketchPlanar.ts`). Depois, "Dar altura": mexe o mouse e clica. Vira uma Part `shape: 'sketch'` com `points` normalizados
   no quadrado unitário (o tamanho real fica no `scale`). Forma terminada
   fica solta (mover / puxar pontos) até o clique fora ou Enter
   (`src/scene/sketchShapes.ts`).
