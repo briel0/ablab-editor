@@ -9,8 +9,6 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
-import { difference, union } from 'polygon-clipping'
-import type { MultiPolygon } from 'polygon-clipping'
 import { useStore } from '../store'
 import { setSketchHistory } from '../actions'
 import type { SketchMode } from '../store'
@@ -26,6 +24,8 @@ import {
 import type { Profile } from './sketchGeometry'
 import { dragHandle, draftFrom, handles, inside, isCenter, moveDraft, outline } from './sketchShapes'
 import type { Draft, P2 } from './sketchShapes'
+import { addStroke, combine, profileEdges } from './sketchPlanar'
+import type { Segment } from './sketchPlanar'
 import { t } from '../i18n'
 
 // ✏️ Draw tool, Fusion style but simple: a sketch collects shapes on one
@@ -34,6 +34,10 @@ import { t } from '../i18n'
 // "Dar altura" (Enter) extrudes the whole sketch into one piece.
 // Shapes: free lines (click points, close on the green one), or ready ones
 // with two clicks (rectangle: corner + corner; circle/polygon: center + size).
+// A line can also be left open (Enter, or a click on its last point): it stays
+// in the sketch, and whatever the lines close, among themselves or against the
+// shapes, becomes part of it (sketchPlanar.ts).
+// Lines that close nothing are only guides: they vanish when the sketch ends.
 // A finished shape stays loose (a "draft") so it can be placed just right:
 // drag inside to move it, pull its points to reshape. A click without
 // dragging (or Enter) puts it in the sketch. While drawing lines, the points
@@ -49,17 +53,19 @@ const SHAPE_COLOR = '#a3a2a5'
 const MIN_HEIGHT = 0.2
 // Near the horizon the wall hit runs off to huge heights; keep it sane.
 const MAX_HEIGHT = 50
+// A line that closes by itself leaves the child's "Enter to finish it" hanging:
+// pressed this soon after, it must not jump to the height step.
+const CLOSE_GRACE_MS = 1500
 const ADD_COLOR = 0xffd60a
 const CUT_COLOR = 0xff5a5a
 
 const MODE_KEYS: Record<string, SketchMode> = { l: 'lines', r: 'rect', c: 'circle', p: 'polygon' }
 
+/** What Ctrl+Z / Ctrl+Y walk through. */
+type Sketch = { shapes: Profile; lines: Segment[] }
+
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')
-
-// polygon-clipping repeats the first point at the end of each ring.
-const openRings = (mp: MultiPolygon): Profile =>
-  mp.map((piece) => piece.map((ring) => ring.slice(0, -1).map(([x, z]): [number, number] => [x, z])))
 
 export default function SketchTool() {
   const active = useStore((s) => s.tool === 'sketch')
@@ -107,7 +113,15 @@ function SketchSession() {
     // The extruded piece, during the height step.
     const preview = new Mesh(undefined, materialFor(SHAPE_COLOR))
     preview.visible = false
-    group.add(fill, edge, preview, line, dots, first)
+    // Open lines, and their ends (where another line can connect).
+    const openMat = new LineMaterial({ color: ADD_COLOR, linewidth: 2, depthTest: false, transparent: true })
+    const open = new LineSegments2(new LineSegmentsGeometry(), openMat)
+    open.renderOrder = 998
+    open.visible = false
+    const endMat = new PointsMaterial({ color: ADD_COLOR, size: 8, sizeAttenuation: false, depthTest: false, transparent: true })
+    const ends = new Points(new BufferGeometry(), endMat)
+    ends.renderOrder = 999
+    group.add(fill, edge, open, ends, preview, line, dots, first)
 
     // ---- state ----
     let pts: Vector3[] = [] // free lines being drawn
@@ -121,11 +135,13 @@ function SketchSession() {
     )
     let press: Press | null = null
     let sketch: Profile = [] // world x/z
-    const history: Profile[] = [] // Ctrl+Z / Backspace take the last shape back
-    const future: Profile[] = [] // Ctrl+Y puts it again
+    let lines: Segment[] = [] // open lines of the sketch, world x/z
+    const history: Sketch[] = [] // Ctrl+Z / Backspace take the last step back
+    const future: Sketch[] = [] // Ctrl+Y puts it again
     let plane: Plane | null = null
     let cursor: Vector3 | null = null
     let closing = false
+    let closedAt = 0 // when a line last closed a shape by itself
     let phase: 'draw' | 'height' = 'draw'
     let shape: ReturnType<typeof normalizeProfile> | null = null
     let baseY = 0
@@ -134,6 +150,8 @@ function SketchSession() {
     const mode = () => store().sketchMode
     const cutting = () => store().sketchOp === 'cut'
     const drawing = () => pts.length > 0 || anchor !== null || draft !== null
+    const empty = () => !sketch.length && !lines.length
+    const snapshot = (): Sketch => ({ shapes: sketch, lines })
 
     const ray = new Raycaster()
     const tmp = new Vector3()
@@ -168,13 +186,17 @@ function SketchSession() {
         text = t('{verb} arraste pra mover ou puxe os pontos pra ajustar\nClique fora (ou Enter) pra confirmar', { verb })
       } else if (m === 'lines' && pts.length) {
         text =
-          pts.length < 3
+          pts.length < 2
             ? t('{verb} clique pra marcar mais pontos\nArraste um ponto pra mover · Backspace apaga o último', { verb })
-            : t('{verb} clique no ponto verde (ou Enter) pra fechar\nArraste um ponto pra mover · Backspace apaga o último', { verb })
+            : pts.length < 3
+              ? t('{verb} clique pra marcar mais pontos\nPra soltar a linha: Enter ou clique de novo no último ponto', { verb })
+              : t('{verb} clique no ponto verde pra fechar a forma\nPra soltar a linha: Enter ou clique de novo no último ponto', { verb })
       } else if (anchor) {
         text = m === 'rect' ? t('{verb} clique no canto oposto\nEsc cancela', { verb }) : t('{verb} clique pra escolher o tamanho\nEsc cancela', { verb })
-      } else if (!sketch.length) {
+      } else if (empty()) {
         text = t('✏️ {start} (no chão ou em cima de um objeto)', { start: START_HINT[m] })
+      } else if (!sketch.length) {
+        text = t('{verb} {start}\nJunte as pontas das linhas pra fechar uma forma', { verb, start: START_HINT[m].toLowerCase() })
       } else {
         text = t('{verb} {start}\nEnter dá altura · Ctrl+Z desfaz a última forma', { verb, start: START_HINT[m].toLowerCase() })
       }
@@ -187,6 +209,11 @@ function SketchSession() {
       const ndc = ndcFromClient(e.clientX, e.clientY)
       if (!ndc) return null
       const st = step()
+      // A line's end pulls the pointer in, even off the grid.
+      if (mode() === 'lines') {
+        const end = lines.flat().map(onPlane).find((v) => screenDist(e, v) < CLOSE_PX)
+        if (end) return end
+      }
       if (!plane) {
         const hit = raycastWorld(ndc)
         if (!hit) return null
@@ -267,6 +294,12 @@ function SketchSession() {
         edge.geometry = new LineSegmentsGeometry().setPositions(seg)
         edge.visible = true
       }
+      open.geometry.dispose()
+      open.geometry = new LineSegmentsGeometry()
+      if (lines.length) {
+        open.geometry.setPositions(lines.flatMap((s) => s.flatMap(([x, z]) => [x, baseY + 0.02, z])))
+      }
+      setPoints(ends, lines.flat().map(onPlane))
     }
 
     function syncUndo() {
@@ -282,9 +315,12 @@ function SketchSession() {
       syncUndo()
       lineMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
       edgeMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
+      openMat.resolution.set(canvas.clientWidth, canvas.clientHeight)
       lineMat.color.set(cutting() ? CUT_COLOR : ADD_COLOR)
       const inDraw = phase === 'draw'
       fill.visible = edge.visible = inDraw && sketch.length > 0
+      open.visible = inDraw && lines.length > 0
+      ends.visible = inDraw && lines.length > 0
       const sides = store().polygonSides
       const loose = inDraw ? (draft ?? (anchor && cursor ? sized(anchor, cursor) : null)) : null
       const ready = loose ? outline(loose, sides).map(onPlane) : null
@@ -349,50 +385,74 @@ function SketchSession() {
 
     function cancelShape() {
       dropShape()
-      if (!sketch.length) plane = null
+      if (empty()) plane = null
       drawHint()
       redraw()
     }
 
-    function setSketch(next: Profile) {
-      sketch = next
-      if (!sketch.length && !drawing()) plane = null
+    function setSketch(next: Sketch) {
+      sketch = next.shapes
+      lines = next.lines
+      if (empty() && !drawing()) plane = null
+      else plane ??= new Plane(new Vector3(0, 1, 0), -baseY) // back from Ctrl+Y
       showSketch()
       drawHint()
       redraw()
     }
 
-    /** Joins the drawn outline to the sketch, or cuts it out. */
-    function addShape(outline: Vector3[]): boolean {
+    /** The sketch with this outline joined or cut; null (and why) if it can't. */
+    function withShape(outline: Vector3[]): Profile | null {
       const problem = sketchProblem(outline)
       if (problem) {
         store().showToast(problem)
-        return false
+        return null
       }
-      const ring: [number, number][] = outline.map((p) => [p.x, p.z])
-      let next: Profile
-      if (cutting()) {
-        if (!sketch.length) {
-          store().showToast(t('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.'))
-          return false
-        }
-        next = openRings(difference(sketch, [ring]))
-        if (!next.length) {
-          store().showToast(t('Esse furo apagou a forma toda! Tente um furo menor.'))
-          return false
-        }
-      } else {
-        next = sketch.length ? openRings(union(sketch, [ring])) : [[ring]]
+      if (cutting() && !sketch.length) {
+        store().showToast(t('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.'))
+        return null
       }
-      if (next.length > PROFILE_MAX_PIECES || profilePoints(next) > PROFILE_MAX_POINTS) {
-        store().showToast(t('Esse desenho ficou cheio demais! Dê altura nele e comece outro.'))
-        return false
-      }
-      history.push(sketch)
+      return fits(combine(sketch, [outline.map(at)], cutting()))
+    }
+
+    /** `next`, if the sketch can hold it; otherwise null (and why). */
+    function fits(next: Profile | null): Profile | null {
+      const problem = !next
+        ? t('Não consegui juntar essas formas. Tente desenhar um pouco diferente.')
+        : !next.length && sketch.length
+          ? t('Esse furo apagou a forma toda! Tente um furo menor.')
+          : next.length > PROFILE_MAX_PIECES || profilePoints(next) > PROFILE_MAX_POINTS
+            ? t('Esse desenho ficou cheio demais! Dê altura nele e comece outro.')
+            : null
+      if (problem) store().showToast(problem)
+      return problem ? null : next
+    }
+
+    /** One undo step: the drawing goes on from here. */
+    function change(next: Sketch) {
+      history.push(snapshot())
       future.length = 0
       dropShape()
       setSketch(next)
-      return true
+    }
+
+    function addShape(outline: Vector3[]): boolean {
+      const next = withShape(outline)
+      if (next) change({ shapes: next, lines })
+      return !!next
+    }
+
+    const segmentsOf = (list: Vector3[]) => list.slice(1).map((p, i): Segment => [at(list[i]), at(p)])
+
+    /** Leaves the line open; whatever it closes is a shape. */
+    function finishLine() {
+      if (pts.length < 2) return cancelShape()
+      const result = addStroke(sketch, lines, segmentsOf(pts), cutting())
+      const shapes = result && fits(result.shapes)
+      // If it can't be done the line is still kept, and the shapes as they were.
+      change({ shapes: shapes ?? sketch, lines: shapes ? result.lines : [...lines, ...segmentsOf(pts)] })
+      if (cutting() && !sketch.length && result?.closed) {
+        store().showToast(t('Primeiro desenhe uma forma no Juntar. Depois dá pra furar ela.'))
+      }
     }
 
     /** A shape was finished: leave it loose so it can still be adjusted. */
@@ -434,7 +494,12 @@ function SketchSession() {
     /** "Dar altura": the whole sketch becomes the piece to extrude. */
     function toHeight() {
       if (draft && !commit()) return
-      if (!sketch.length || drawing()) return
+      if (pts.length) finishLine()
+      if (drawing()) return
+      if (!sketch.length) {
+        if (lines.length) store().showToast(t('Junte as pontas das linhas pra fechar uma forma e dar altura.'))
+        return
+      }
       shape = normalizeProfile(sketch)
       if (shape.w < 0.1 || shape.d < 0.1) {
         store().showToast(t('A forma ficou fininha demais. Abra mais os pontos.'))
@@ -474,13 +539,21 @@ function SketchSession() {
       shape = null
       history.length = 0
       future.length = 0
-      setSketch([])
+      setSketch({ shapes: [], lines: [] })
       if (id) {
         // Hand over to Select so the new piece can be painted and moved.
         s.setTool('select')
         useStore.getState().select(id)
       }
     }
+
+    /** Is the point on an open line or on a side of the sketch? */
+    const touches = (v: Vector3) =>
+      [...lines, ...profileEdges(sketch)].some(([a, b]) => {
+        const dx = b[0] - a[0], dz = b[1] - a[1]
+        const k = MathUtils.clamp(((v.x - a[0]) * dx + (v.z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1)
+        return Math.hypot(v.x - a[0] - dx * k, v.z - a[1] - dz * k) < 1e-3
+      })
 
     /** A click on empty ground: the first or next point of a shape. */
     function place(e: PointerEvent) {
@@ -508,6 +581,12 @@ function SketchSession() {
       }
       pts.push(p)
       cursor = p
+      // Reaching another line or a shape may close an area: then it is done.
+      if (pts.length > 1 && touches(p) && addStroke(sketch, lines, segmentsOf(pts), cutting())?.changed) {
+        finishLine()
+        closedAt = performance.now()
+        return
+      }
       drawHint()
       redraw()
     }
@@ -521,6 +600,7 @@ function SketchSession() {
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return // right/middle still drive the camera
+      closedAt = 0
       e.stopImmediatePropagation()
       e.preventDefault()
       if (phase === 'height') return finish()
@@ -560,7 +640,15 @@ function SketchSession() {
       if (p.on === 'point') {
         if (p.moved) return
         // A click, not a drag: close on the green point, or mark another one.
-        if (p.index === 0 && pts.length >= 3) propose({ kind: 'lines', pts: pts.map(at) })
+        if (p.index === 0 && pts.length >= 3) {
+          if (!sketchProblem(pts)) propose({ kind: 'lines', pts: pts.map(at) })
+          else {
+            // It crosses itself: close the line and keep what it encloses.
+            pts.push(pts[0])
+            finishLine()
+          }
+        }
+        else if (p.index === pts.length - 1 && pts.length >= 2) finishLine()
         else place(e)
       } else if (p.moved) {
         draftPast.push(p.from)
@@ -616,18 +704,18 @@ function SketchSession() {
       } else if (draft || anchor) cancelShape()
       else if (pts.length) {
         pts.pop()
-        if (!pts.length && !sketch.length) plane = null
+        if (!pts.length && empty()) plane = null
         drawHint()
         redraw()
       } else if (history.length) {
-        future.push(sketch)
+        future.push(snapshot())
         setSketch(history.pop()!)
       }
     }
 
     function redoStep() {
       if (phase !== 'draw' || drawing() || !future.length) return
-      history.push(sketch)
+      history.push(snapshot())
       setSketch(future.pop()!)
     }
 
@@ -641,7 +729,8 @@ function SketchSession() {
       } else if (k === 'Enter') {
         if (phase === 'height') finish()
         else if (draft) commit()
-        else if (pts.length) propose({ kind: 'lines', pts: pts.map(at) })
+        else if (pts.length) finishLine()
+        else if (performance.now() - closedAt < CLOSE_GRACE_MS) closedAt = 0
         else toHeight()
       } else if (k === 'Backspace' || k === 'Delete') {
         if (phase !== 'draw') return
@@ -651,11 +740,8 @@ function SketchSession() {
         // the whole sketch, then the tool.
         if (phase === 'height') backToSketch()
         else if (drawing()) cancelShape()
-        else if (sketch.length) {
-          history.push(sketch)
-          future.length = 0
-          setSketch([])
-        } else store().setTool('select')
+        else if (!empty()) change({ shapes: [], lines: [] })
+        else store().setTool('select')
       } else return
       e.preventDefault()
       e.stopImmediatePropagation() // keep global Delete/Esc shortcuts out of it
@@ -665,8 +751,10 @@ function SketchSession() {
     // recolors it; more or fewer sides redraws the polygon; "Dar altura".
     const unsub = useStore.subscribe((s, prev) => {
       if (s.sketchMode !== prev.sketchMode) {
-        // A finished shape goes in; a half-drawn one is dropped.
-        if (phase === 'draw' && !commit()) cancelShape()
+        // A finished shape or a line goes in; a half-drawn shape is dropped.
+        if (phase !== 'draw') return
+        if (pts.length > 1) finishLine()
+        else if (!commit()) cancelShape()
       } else if (s.sketchOp !== prev.sketchOp) {
         drawHint()
         redraw()
@@ -696,6 +784,10 @@ function SketchSession() {
       first.geometry.dispose()
       fill.geometry.dispose()
       edge.geometry.dispose()
+      open.geometry.dispose()
+      ends.geometry.dispose()
+      openMat.dispose()
+      endMat.dispose()
       lineMat.dispose()
       dotMat.dispose()
       firstMat.dispose()

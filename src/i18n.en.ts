@@ -68,8 +68,13 @@ export const EN = {
   '🕳️ Furar:': '🕳️ Hole:',
   '{verb} clique pra marcar mais pontos\nArraste um ponto pra mover · Backspace apaga o último':
     '{verb} click to mark more points\nDrag a point to move it · Backspace erases the last one',
-  '{verb} clique no ponto verde (ou Enter) pra fechar\nArraste um ponto pra mover · Backspace apaga o último':
-    '{verb} click the green point (or Enter) to close\nDrag a point to move it · Backspace erases the last one',
+  '{verb} clique pra marcar mais pontos\nPra soltar a linha: Enter ou clique de novo no último ponto':
+    '{verb} click to mark more points\nTo leave the line: Enter or click the last point again',
+  '{verb} clique no ponto verde pra fechar a forma\nPra soltar a linha: Enter ou clique de novo no último ponto':
+    '{verb} click the green point to close the shape\nTo leave the line: Enter or click the last point again',
+  '{verb} {start}\nJunte as pontas das linhas pra fechar uma forma': '{verb} {start}\nJoin the ends of the lines to close a shape',
+  'Junte as pontas das linhas pra fechar uma forma e dar altura.': 'Join the ends of the lines to close a shape and give it height.',
+  'Não consegui juntar essas formas. Tente desenhar um pouco diferente.': 'I could not join these shapes. Try drawing it a bit differently.',
   Raio: 'Radius',
   Lado: 'Side',
   '{verb} arraste pra mover ou puxe os pontos pra ajustar\nClique fora (ou Enter) pra confirmar':
