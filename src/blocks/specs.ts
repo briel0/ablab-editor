@@ -7,7 +7,7 @@ import type { Phrase } from '../i18n'
 import { OPS, SELF } from './ast'
 import type { Block, Op } from './ast'
 
-export type Category = 'motion' | 'looks' | 'events' | 'control'
+export type Category = 'motion' | 'looks' | 'events' | 'control' | 'operators' | 'variables'
 
 export const CATEGORIES: { id: Category; name: () => string }[] = [
   { id: 'motion', name: () => t('Movimento') },
@@ -29,6 +29,26 @@ interface View {
 const L = (p: Phrase) => () => t(p)
 
 export const VIEW: Record<Op, View> = {
+  add: { cat: 'operators', label: L('{a} + {b}') },
+  sub: { cat: 'operators', label: L('{a} − {b}') },
+  mul: { cat: 'operators', label: L('{a} × {b}') },
+  div: { cat: 'operators', label: L('{a} ÷ {b}') },
+  random: { cat: 'operators', label: L('número aleatório entre {from} e {to}'), defaults: { from: 1, to: 10 } },
+  round: { cat: 'operators', label: L('arredonde {a}') },
+  join: { cat: 'operators', label: L('junte {a} com {b}'), defaults: { a: t('maçã '), b: t('banana') } },
+  lt: { cat: 'operators', label: L('{a} < {b}'), defaults: { a: 0, b: 50 } },
+  eq: { cat: 'operators', label: L('{a} = {b}'), defaults: { a: 0, b: 50 } },
+  gt: { cat: 'operators', label: L('{a} > {b}'), defaults: { a: 0, b: 50 } },
+  and: { cat: 'operators', label: L('{a} e {b}') },
+  or: { cat: 'operators', label: L('{a} ou {b}') },
+  not: { cat: 'operators', label: L('não {a}') },
+
+  variable: { cat: 'variables', label: L('{var}') },
+  setVar: { cat: 'variables', label: L('mude {var} para {value}'), defaults: { value: 0 } },
+  changeVar: { cat: 'variables', label: L('adicione {by} a {var}'), defaults: { by: 1 } },
+  showVar: { cat: 'variables', label: L('mostre a variável {var}') },
+  hideVar: { cat: 'variables', label: L('esconda a variável {var}') },
+
   move: { cat: 'motion', label: L('mova {steps} passos'), defaults: { steps: 1 } },
   rise: { cat: 'motion', label: L('suba {steps} passos'), defaults: { steps: 1 } },
   turnRight: { cat: 'motion', label: L('gire ↻ {deg} graus'), defaults: { deg: 15 } },
@@ -74,6 +94,9 @@ export const VIEW: Record<Op, View> = {
 
 /** Palette order (with a gap before each `null`), like Scratch's flyout. */
 export const PALETTE: Record<Category, (Op | null)[]> = {
+  // Filled when the editor learns round blocks and variables.
+  operators: [],
+  variables: [],
   motion: ['move', 'rise', null, 'turnRight', 'turnLeft', 'turnAxis', 'setRotation', null, 'goToObj', 'goTo', 'glide', null, 'pointDir', 'pointTo', null, 'changeBy', 'setTo', null, 'camFollow', 'camFree'],
   looks: ['sayFor', 'say', 'thinkFor', 'think', null, 'setColor', null, 'changeSize', 'setSize', null, 'show', 'hide'],
   events: ['flag', 'key', 'clicked', null, 'receive', 'broadcast', 'broadcastWait'],

@@ -2,7 +2,7 @@
 // them; tests check them). Every function returns new arrays: the old ones
 // stay as they were, so undo can keep them.
 
-import { isEnd, newBlockId } from './ast'
+import { isEnd, mapInputs, newBlockId } from './ast'
 import type { Block, Script } from './ast'
 
 export type Mouth = 'body' | 'else'
@@ -106,10 +106,12 @@ export function toFront(scripts: readonly Script[], id: string): Script[] {
 export function setArg(scripts: readonly Script[], blockId: string, name: string, value: number | string): Script[] {
   const fix = (b: Block): Block => {
     if (b.id === blockId) return { ...b, args: { ...b.args, [name]: value } }
+    const inputs = b.inputs && mapInputs(b.inputs, fix)
     const cond = b.cond && fix(b.cond)
     const body = b.body?.map(fix)
     const els = b.else?.map(fix)
-    return cond === b.cond && sameList(body, b.body) && sameList(els, b.else) ? b : { ...b, cond, body, else: els }
+    const same = cond === b.cond && sameList(body, b.body) && sameList(els, b.else) && (!inputs || sameList(Object.values(inputs), Object.values(b.inputs!)))
+    return same ? b : { ...b, inputs, cond, body, else: els }
   }
   return scripts.map((s) => {
     const blocks = s.blocks.map(fix)
@@ -132,6 +134,7 @@ export function freshCopy(blocks: readonly Block[]): Block[] {
     ...b,
     id: newBlockId(),
     args: b.args && { ...b.args },
+    inputs: b.inputs && mapInputs(b.inputs, one),
     cond: b.cond && one(b.cond),
     body: b.body?.map(one),
     else: b.else?.map(one),

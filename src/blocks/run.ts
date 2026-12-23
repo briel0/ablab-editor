@@ -4,7 +4,7 @@
 // Host. Blocks are looked up by id at every step, so editing a block while it
 // runs takes effect on its next turn.
 
-import { SELF } from './ast'
+import { SELF, TEXT_MAX } from './ast'
 import type { Block, Op, Script } from './ast'
 
 export interface Pose {
@@ -36,6 +36,12 @@ export interface Host {
   follow: (actor: string | null) => void
   /** Milliseconds. */
   now: () => number
+  /** undefined: the variable does not exist (writing to it does nothing). */
+  getVar: (id: string) => number | string | undefined
+  setVar: (id: string, value: number | string) => void
+  showVar: (id: string, visible: boolean) => void
+  /** How a number reads in a balloon or a joined text (decimal comma). */
+  format?: (n: number) => string
   /** The thread limit was hit (some blocks will not run). */
   full: () => void
 }
@@ -54,6 +60,28 @@ export interface Limits {
 }
 
 const clampSize = (n: number) => Math.min(Math.max(n, 5), 1000)
+
+/** What a reporter block gives. */
+type Value = number | string | boolean
+
+const NUM_MAX = 1e15
+const finite = (n: number) => (Number.isFinite(n) ? Math.min(Math.max(n, -NUM_MAX), NUM_MAX) : 0)
+
+/** Like Scratch: what is not a number counts as 0. Decimal comma or point. */
+function toNum(v: Value): number {
+  return finite(typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v))
+}
+
+/** Numbers when both sides read as numbers, else text ignoring case (Scratch). */
+function compare(a: Value, b: Value): number {
+  const num = (v: Value) => (typeof v === 'string' && !v.trim() ? NaN : Number(typeof v === 'string' ? v.replace(',', '.') : v))
+  const x = num(a)
+  const y = num(b)
+  if (!Number.isNaN(x) && !Number.isNaN(y)) return x - y
+  const s = String(a).toLowerCase()
+  const t = String(b).toLowerCase()
+  return s < t ? -1 : s > t ? 1 : 0
+}
 
 export function createRunner(host: Host, limits: Limits) {
   let threads: Thread[] = []
@@ -77,6 +105,7 @@ export function createRunner(host: Host, limits: Limits) {
       const add = (b: Block) => {
         map.set(b.id, b)
         if (b.cond) add(b.cond)
+        if (b.inputs) Object.values(b.inputs).forEach(add)
         b.body?.forEach(add)
         b.else?.forEach(add)
       }
@@ -116,6 +145,64 @@ export function createRunner(host: Host, limits: Limits) {
     return out
   }
 
+  /** A typed value, or what the block covering it gives. */
+  function arg(actor: string, b: Block, name: string): Value {
+    const input = b.inputs?.[name]
+    return input ? evaluate(actor, input) : (b.args?.[name] ?? '')
+  }
+
+  const toText = (v: Value) => (typeof v === 'number' ? (host.format?.(v) ?? String(Math.round(v * 1e6) / 1e6)) : String(v))
+
+  /** A reporter block (round or hexagon). Read every time: nothing is cached. */
+  function evaluate(actor: string, b: Block): Value {
+    const num = (name: string) => toNum(arg(actor, b, name))
+    const bool = (name: string) => {
+      const input = b.inputs?.[name]
+      return !!input && evaluate(actor, input) === true
+    }
+    const cmp = () => compare(arg(actor, b, 'a'), arg(actor, b, 'b'))
+    switch (b.op) {
+      case 'add':
+        return finite(num('a') + num('b'))
+      case 'sub':
+        return finite(num('a') - num('b'))
+      case 'mul':
+        return finite(num('a') * num('b'))
+      case 'div':
+        return finite(num('a') / num('b'))
+      case 'random': {
+        const a = num('from')
+        const z = num('to')
+        const low = Math.min(a, z)
+        const high = Math.max(a, z)
+        if (Number.isInteger(a) && Number.isInteger(z)) return low + Math.floor(Math.random() * (high - low + 1))
+        return low + Math.random() * (high - low)
+      }
+      case 'round':
+        return Math.round(num('a'))
+      case 'join':
+        return (toText(arg(actor, b, 'a')) + toText(arg(actor, b, 'b'))).slice(0, TEXT_MAX)
+      case 'lt':
+        return cmp() < 0
+      case 'eq':
+        return cmp() === 0
+      case 'gt':
+        return cmp() > 0
+      case 'and':
+        return bool('a') && bool('b')
+      case 'or':
+        return bool('a') || bool('b')
+      case 'not':
+        return !bool('a')
+      case 'variable':
+        return host.getVar(String(b.args?.var)) ?? 0
+      case 'keyPressed':
+        return host.keyDown(String(b.args?.key))
+      default:
+        return ''
+    }
+  }
+
   function* runScript(t: Thread) {
     const list = () => host.scripts(t.actor).find((s) => s.id === t.script)?.blocks ?? []
     yield* runList(t, list)
@@ -144,12 +231,16 @@ export function createRunner(host: Host, limits: Limits) {
     const get = () => blockOf(t.actor, id)
     const b = get()
     if (!b) return
-    const num = (name: string) => Number(get()?.args?.[name] ?? 0)
-    const str = (name: string) => String(get()?.args?.[name] ?? '')
+    const val = (name: string): Value => {
+      const now = get()
+      return now ? arg(t.actor, now, name) : ''
+    }
+    const num = (name: string) => toNum(val(name))
+    const str = (name: string) => toText(val(name))
     const mouth = (m: 'body' | 'else') => () => get()?.[m] ?? []
     const test = () => {
       const c = get()?.cond
-      return !!c && c.op === 'keyPressed' && host.keyDown(String(c.args?.key))
+      return !!c && evaluate(t.actor, c) === true
     }
     const pose = () => host.pose(t.actor)
     const set = (p: Partial<Pose>) => host.setPose(t.actor, p)
@@ -165,6 +256,13 @@ export function createRunner(host: Host, limits: Limits) {
     }
 
     const actions: Partial<Record<Op, () => void>> = {
+      setVar: () => {
+        const v = val('value')
+        host.setVar(str('var'), typeof v === 'boolean' ? String(v) : v)
+      },
+      changeVar: () => host.setVar(str('var'), finite(toNum(host.getVar(str('var')) ?? 0) + num('by'))),
+      showVar: () => host.showVar(str('var'), true),
+      hideVar: () => host.showVar(str('var'), false),
       move: () => {
         const p = pose()
         if (!p) return

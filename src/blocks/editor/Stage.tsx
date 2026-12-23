@@ -4,7 +4,7 @@ import type { ScriptMap } from '../../store'
 import { MAX_THREADS, TICK_WORK_MS, TICKS_PER_SECOND } from '../../config'
 import { registry, sceneApi } from '../../scene/sceneApi'
 import { frontOf } from '../../catalog/front'
-import { t } from '../../i18n'
+import { LOCALE, t } from '../../i18n'
 import { createRunner } from '../run'
 import * as looks from './looks'
 import type { Host, Runner } from '../run'
@@ -20,6 +20,19 @@ let timer: ReturnType<typeof setInterval> | undefined
 let dirty = false
 
 const EMPTY: ScriptMap[string] = []
+
+// What the blocks changed in variables. Kept out of the store while running
+// (no autosave 30 times a second); ■ writes it there, so values stay, like Scratch.
+const live = new Map<string, { value?: number | string; visible?: boolean }>()
+const change = (id: string, p: { value?: number | string; visible?: boolean }) => live.set(id, { ...live.get(id), ...p })
+const variable = (id: string) => useStore.getState().variables.find((v) => v.id === id)
+
+function keepVariables() {
+  if (!live.size) return
+  const s = useStore.getState()
+  s.setVariables(s.variables.map((v) => ({ ...v, ...live.get(v.id) })))
+  live.clear()
+}
 
 const host: Host = {
   scripts: (id) => useStore.getState().scripts[id] ?? EMPTY,
@@ -69,6 +82,14 @@ const host: Host = {
   },
   keyDown: (k) => (k === 'any' ? held.size > 0 : held.has(k)),
   now: () => performance.now(),
+  getVar: (id) => (variable(id) ? (live.get(id)?.value ?? variable(id)!.value) : undefined),
+  setVar: (id, value) => {
+    if (variable(id)) change(id, { value })
+  },
+  showVar: (id, visible) => {
+    if (variable(id)) change(id, { visible })
+  },
+  format: (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 6, useGrouping: false }),
   full: () => useStore.getState().showToast(t('Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.')),
 }
 
@@ -112,8 +133,11 @@ function go() {
   runner.flag()
 }
 
-function stop() {
+/** `keep` false: the world was replaced, so what ran no longer belongs to it. */
+function stop(keep = true) {
   if (!runner) return
+  if (keep) keepVariables()
+  live.clear()
   clearInterval(timer)
   runner.stopAll()
   runner = null
@@ -190,7 +214,8 @@ export default function Stage() {
     window.addEventListener('blur', blur)
     // "Novo" or "Abrir" while running: the world changed, stop.
     const unsubscribe = useStore.subscribe((s, prev) => {
-      if (s.objects !== prev.objects || (s.mode === 'paint' && prev.mode !== 'paint')) stop()
+      if (s.objects !== prev.objects) stop(false)
+      else if (s.mode === 'paint' && prev.mode !== 'paint') stop()
     })
     return () => {
       window.removeEventListener('keydown', down)
@@ -209,7 +234,7 @@ export default function Stage() {
           <path d="M5 3 c5 -3 9 3 15 0 v11 c-6 3 -10 -3 -15 0 z" fill="#4cbf56" stroke="#45993d" strokeWidth="1.5" strokeLinejoin="round" />
         </svg>
       </button>
-      <button className="halt" disabled={!running} title={t('Parar')} aria-label={t('Parar')} onClick={stop}>
+      <button className="halt" disabled={!running} title={t('Parar')} aria-label={t('Parar')} onClick={() => stop()}>
         <svg viewBox="0 0 24 24" width="22" height="22">
           <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="#ec5959" stroke="#b84848" strokeWidth="1.5" />
         </svg>

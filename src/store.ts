@@ -3,7 +3,7 @@ import { MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './confi
 import { track } from './analytics'
 import { t } from './i18n'
 import { cloneScripts } from './blocks/ast'
-import type { Script } from './blocks/ast'
+import type { Script, Variable } from './blocks/ast'
 import type { Paint } from './paint/paints'
 
 export type Vec3 = [number, number, number]
@@ -57,7 +57,7 @@ export type PaintMap = Record<string, Paint>
  * object keeps its scripts here, so undoing the delete brings them back.
  * Only replacing the whole world (open a file, new world) carries the scripts.
  */
-type HistoryEntry = World & { scripts?: ScriptMap; paints?: PaintMap }
+type HistoryEntry = World & { scripts?: ScriptMap; paints?: PaintMap; variables?: Variable[] }
 
 const HISTORY_LIMIT = 100
 export const WORLD_NAME_MAX = 40
@@ -110,6 +110,8 @@ interface State extends World {
   past: HistoryEntry[]
   future: HistoryEntry[]
   scripts: ScriptMap
+  /** Variables "para todos". Carried with the scripts by undo. */
+  variables: Variable[]
   toast: string | null
   /** Lasting warning about saving (not saving, or an old world was kept aside). */
   saveNotice: SaveNotice | null
@@ -135,9 +137,11 @@ interface State extends World {
   /** Changes an actor's scripts (not a world undo step). */
   setScripts: (id: string, scripts: Script[]) => void
   setPaint: (id: string, paint: Paint) => void
-  loadWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap) => void
+  /** Creating, renaming, or what a run left in them (not a world undo step). */
+  setVariables: (variables: Variable[]) => void
+  loadWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap, variables?: Variable[]) => void
   /** Like loadWorld, but undoable (Ctrl+Z brings the old world back, with its scripts). */
-  replaceWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap) => void
+  replaceWorld: (world: World, scripts?: ScriptMap, paints?: PaintMap, variables?: Variable[]) => void
   showToast: (msg: string | null) => void
   setSaveNotice: (notice: SaveNotice | null) => void
   setWorldName: (name: string) => void
@@ -180,6 +184,7 @@ function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'>
   if (withScripts) {
     entry.scripts = s.scripts
     entry.paints = s.paints
+    entry.variables = s.variables
   }
   const past = [...s.past, entry]
   if (past.length > HISTORY_LIMIT) past.shift()
@@ -190,7 +195,7 @@ function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'>
 // step it applies swaps them (a whole-world replace).
 function current(s: State, withScripts: boolean): HistoryEntry {
   return withScripts
-    ? { objects: s.objects, order: s.order, scripts: s.scripts, paints: s.paints }
+    ? { objects: s.objects, order: s.order, scripts: s.scripts, paints: s.paints, variables: s.variables }
     : { objects: s.objects, order: s.order }
 }
 
@@ -232,6 +237,7 @@ export const useStore = create<State>((set, get) => ({
   past: [],
   future: [],
   scripts: {},
+  variables: [],
   toast: null,
   saveNotice: null,
   worldName: '',
@@ -330,10 +336,12 @@ export const useStore = create<State>((set, get) => ({
 
   setPaint: (id, paint) => set((s) => (s.objects[id] ? { paints: { ...s.paints, [id]: paint } } : {})),
 
-  loadWorld: (world, scripts = {}, paints = {}) =>
-    set({ ...world, scripts, paints, past: [], future: [], selectedId: null, align: null }),
-  replaceWorld: (world, scripts = {}, paints = {}) =>
-    set((s) => ({ ...snapshot(s, true), ...world, scripts, paints, selectedId: null, align: null })),
+  setVariables: (variables) => set({ variables }),
+
+  loadWorld: (world, scripts = {}, paints = {}, variables = []) =>
+    set({ ...world, scripts, paints, variables, past: [], future: [], selectedId: null, align: null }),
+  replaceWorld: (world, scripts = {}, paints = {}, variables = []) =>
+    set((s) => ({ ...snapshot(s, true), ...world, scripts, paints, variables, selectedId: null, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
   setSaveNotice: (saveNotice) => set({ saveNotice }),

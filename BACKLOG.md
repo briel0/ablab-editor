@@ -71,6 +71,17 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       ao ser pintada, 51ª é barrada). JS inicial 330,7 KB (328,3 antes da
       pintura); o recorte da pele só é baixado em mundo com pintura.
 
+0c. **Variáveis e operadores** (22/12/2026). Decidido: só variáveis "para
+   todos"; elas mantêm o valor entre execuções, como no Scratch; apagar uma
+   variável apaga os blocos dela. O encaixe dos redondos e hexágonos tem que
+   ser mais folgado que o do Scratch (os alunos erram a posição). "Tocando em"
+   fica para depois. Etapas:
+   1. Formato (versão 4) e execução, com testes. Feito. JS inicial 331,3 KB
+      (+0,5).
+   2. Blocos redondos no editor, operadores e encaixe folgado.
+   3. Criar, renomear e apagar variáveis, etiquetas na tela.
+   4. Joguinho de prova, mundo de estresse, CLAUDE.md.
+
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 
 2. **Limite de triângulos do mundo** (achado nos testes de 16/12/2026)

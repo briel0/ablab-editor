@@ -7,16 +7,20 @@
 // blocks lying at (x, y) in the code area. The first block may be a hat
 // ("quando ▶ for clicado"), like Scratch, or not (a loose stack, never run).
 
-import { BLOCKS_PER_ACTOR_MAX } from '../config'
+import { BLOCKS_PER_ACTOR_MAX, MAX_VARIABLES } from '../config'
 
-/** Argument kinds. Numbers are always literals in this first version (no operators yet). */
-type ArgKind = 'num' | 'text' | 'key' | 'target' | 'msg' | 'color' | 'axis' | 'stop'
+/**
+ * Argument kinds. 'num', 'text' and 'any' hold a typed value that a reporter
+ * block can cover (`inputs`); 'bool' is a hexagon slot with no typed value.
+ */
+type ArgKind = 'num' | 'text' | 'any' | 'bool' | 'var' | 'key' | 'target' | 'msg' | 'color' | 'axis' | 'stop'
 
 /**
  * hat: starts a script; stack: a normal block; cap: nothing goes below it;
- * c: has `body` (and `else` for ifElse); bool: hexagon, fits in `cond` slots.
+ * c: has `body` (and `else` for ifElse); bool: hexagon, fits in `cond` slots
+ * and in inputs; round: a value, fits in number and text inputs.
  */
-type Shape = 'hat' | 'stack' | 'cap' | 'c' | 'bool'
+type Shape = 'hat' | 'stack' | 'cap' | 'c' | 'bool' | 'round'
 
 interface OpSpec {
   shape: Shape
@@ -46,6 +50,26 @@ export const OPS = {
   waitUntil: { shape: 'stack', cond: true },
   stop: { shape: 'cap', args: { what: 'stop' } },
   keyPressed: { shape: 'bool', args: { key: 'key' } },
+  // Operadores
+  add: { shape: 'round', args: { a: 'num', b: 'num' } },
+  sub: { shape: 'round', args: { a: 'num', b: 'num' } },
+  mul: { shape: 'round', args: { a: 'num', b: 'num' } },
+  div: { shape: 'round', args: { a: 'num', b: 'num' } },
+  random: { shape: 'round', args: { from: 'num', to: 'num' } },
+  round: { shape: 'round', args: { a: 'num' } },
+  join: { shape: 'round', args: { a: 'text', b: 'text' } },
+  lt: { shape: 'bool', args: { a: 'any', b: 'any' } },
+  eq: { shape: 'bool', args: { a: 'any', b: 'any' } },
+  gt: { shape: 'bool', args: { a: 'any', b: 'any' } },
+  and: { shape: 'bool', args: { a: 'bool', b: 'bool' } },
+  or: { shape: 'bool', args: { a: 'bool', b: 'bool' } },
+  not: { shape: 'bool', args: { a: 'bool' } },
+  // Variáveis
+  variable: { shape: 'round', args: { var: 'var' } },
+  setVar: { shape: 'stack', args: { var: 'var', value: 'any' } },
+  changeVar: { shape: 'stack', args: { var: 'var', by: 'num' } },
+  showVar: { shape: 'stack', args: { var: 'var' } },
+  hideVar: { shape: 'stack', args: { var: 'var' } },
   // Movimento
   move: { shape: 'stack', args: { steps: 'num' } },
   rise: { shape: 'stack', args: { steps: 'num' } },
@@ -83,10 +107,21 @@ export interface Block {
   args?: Record<string, number | string>
   /** Hexagon slot (if, ifElse, waitUntil): a `bool` block, or empty. */
   cond?: Block | null
+  /** Reporter blocks covering arguments, by name. The typed value stays in `args`. */
+  inputs?: Record<string, Block>
   /** Mouth of a C block. */
   body?: Block[]
   /** Second mouth (ifElse). */
   else?: Block[]
+}
+
+/** A variable "para todos": one value for the whole world, kept between runs like in Scratch. */
+export interface Variable {
+  id: string
+  name: string
+  value: number | string
+  /** Its label is on the screen. */
+  visible: boolean
 }
 
 export interface Script {
@@ -106,7 +141,8 @@ export const KEYS = [
   ...'abcdefghijklmnopqrstuvwxyz0123456789'.split(''),
 ] as const
 
-const TEXT_MAX = 200
+export const TEXT_MAX = 200
+export const VAR_NAME_MAX = 30
 const MSG_MAX = 40
 const NUM_MAX = 1e6
 const DEPTH_MAX = 24
@@ -123,6 +159,12 @@ function validArg(kind: ArgKind, v: unknown): number | string | undefined {
       return isNum(v) ? Math.min(Math.max(v, -NUM_MAX), NUM_MAX) : undefined
     case 'text':
       return typeof v === 'string' ? v.slice(0, TEXT_MAX) : undefined
+    case 'any':
+      return validArg('num', v) ?? validArg('text', v)
+    case 'bool':
+      return undefined
+    case 'var':
+      return typeof v === 'string' && ID.test(v) ? v : undefined
     case 'msg':
       return typeof v === 'string' && v.trim() ? v.trim().slice(0, MSG_MAX) : undefined
     case 'key':
@@ -149,26 +191,36 @@ export function isEnd(b: Block): boolean {
 }
 
 /** Default argument values, used when a saved value is missing or bad. */
-const DEFAULT: Record<ArgKind, number | string> = {
-  num: 0, text: '', msg: 'mensagem1', key: 'space', target: SELF, color: '#a3a2a5', axis: 'x', stop: 'all',
+const DEFAULT: Record<Exclude<ArgKind, 'bool'>, number | string> = {
+  num: 0, text: '', any: 0, var: '', msg: 'mensagem1', key: 'space', target: SELF, color: '#a3a2a5', axis: 'x', stop: 'all',
 }
 
 interface Budget {
   left: number
 }
 
-function parseBlock(raw: unknown, depth: number, budget: Budget, want: 'stack' | 'bool'): Block | null {
+/** 'value' is what fits in a number or text input: round or hexagon. */
+type Want = 'stack' | 'bool' | 'value'
+
+function parseBlock(raw: unknown, depth: number, budget: Budget, want: Want): Block | null {
   if (!isObj(raw) || depth > DEPTH_MAX || budget.left <= 0) return null
   const op = raw.op
   if (typeof op !== 'string' || !Object.hasOwn(OPS, op)) return null
   const spec = opSpec(op as Op)
-  if ((spec.shape === 'bool') !== (want === 'bool')) return null
+  const got: Want = spec.shape === 'bool' ? 'bool' : spec.shape === 'round' ? 'value' : 'stack'
+  if (got !== want && !(want === 'value' && got === 'bool')) return null
   budget.left--
   const b: Block = { id: typeof raw.id === 'string' && ID.test(raw.id) ? raw.id : newBlockId(), op: op as Op }
   if (spec.args) {
     const src = isObj(raw.args) ? raw.args : {}
     b.args = {}
-    for (const [name, kind] of Object.entries(spec.args)) b.args[name] = validArg(kind, src[name]) ?? DEFAULT[kind]
+    const plugged = isObj(raw.inputs) ? raw.inputs : {}
+    for (const [name, kind] of Object.entries(spec.args)) {
+      if (kind !== 'bool') b.args[name] = validArg(kind, src[name]) ?? DEFAULT[kind]
+      if (kind !== 'num' && kind !== 'text' && kind !== 'any' && kind !== 'bool') continue
+      const input = parseBlock(plugged[name], depth + 1, budget, kind === 'bool' ? 'bool' : 'value')
+      if (input) (b.inputs ??= {})[name] = input
+    }
   }
   if (spec.cond) b.cond = parseBlock(raw.cond, depth + 1, budget, 'bool')
   if (spec.shape === 'c') b.body = parseStack(raw.body, depth + 1, budget)
@@ -201,10 +253,10 @@ export function parseScripts(raw: unknown): Script[] {
   const ids = new Set<string>()
   for (const r of raw) {
     if (!isObj(r)) continue
-    // A loose hexagon block lying in the code area is a script of its own (like Scratch).
+    // A loose hexagon or round block lying in the code area is a script of its own (like Scratch).
     const first = Array.isArray(r.blocks) ? r.blocks[0] : null
-    const loose = isObj(first) && typeof first.op === 'string' && Object.hasOwn(OPS, first.op) && opSpec(first.op as Op).shape === 'bool'
-    const lone = loose ? parseBlock(first, 0, budget, 'bool') : null
+    const shape = isObj(first) && typeof first.op === 'string' && Object.hasOwn(OPS, first.op) ? opSpec(first.op as Op).shape : null
+    const lone = shape === 'bool' || shape === 'round' ? parseBlock(first, 0, budget, shape === 'bool' ? 'bool' : 'value') : null
     const blocks = lone ? [lone] : parseStack(r.blocks, 0, budget)
     if (!blocks.length) continue
     let id = typeof r.id === 'string' && ID.test(r.id) ? r.id : newBlockId()
@@ -215,6 +267,24 @@ export function parseScripts(raw: unknown): Script[] {
   return out
 }
 
+/** Validates untrusted variables. Bad entries are dropped. */
+export function parseVariables(raw: unknown): Variable[] {
+  if (!Array.isArray(raw)) return []
+  const out: Variable[] = []
+  for (const r of raw) {
+    if (out.length >= MAX_VARIABLES) break
+    if (!isObj(r) || typeof r.id !== 'string' || !ID.test(r.id) || out.some((v) => v.id === r.id)) continue
+    const name = typeof r.name === 'string' ? r.name.trim().slice(0, VAR_NAME_MAX) : ''
+    if (!name) continue
+    out.push({ id: r.id, name, value: validArg('any', r.value) ?? 0, visible: r.visible !== false })
+  }
+  return out
+}
+
+/** The same record with every plugged block replaced by `fn(block)`. */
+export const mapInputs = (inputs: Record<string, Block>, fn: (b: Block) => Block): Record<string, Block> =>
+  Object.fromEntries(Object.entries(inputs).map(([name, b]) => [name, fn(b)]))
+
 /** Every block in a list of scripts, nested ones included. */
 export function countBlocks(scripts: readonly Script[]): number {
   let n = 0
@@ -222,6 +292,7 @@ export function countBlocks(scripts: readonly Script[]): number {
     if (!b) return
     n++
     walk(b.cond)
+    if (b.inputs) Object.values(b.inputs).forEach(walk)
     b.body?.forEach(walk)
     b.else?.forEach(walk)
   }
@@ -235,6 +306,7 @@ export function cloneScripts(scripts: readonly Script[]): Script[] {
     ...b,
     id: newBlockId(),
     args: b.args && { ...b.args },
+    inputs: b.inputs && mapInputs(b.inputs, block),
     cond: b.cond && block(b.cond),
     body: b.body?.map(block),
     else: b.else?.map(block),

@@ -1,8 +1,8 @@
 import { get, set } from 'idb-keyval'
 import { useStore, WORLD_NAME_MAX } from './store'
 import type { PaintMap, PartShape, SceneObject, ScriptMap, Vec3 } from './store'
-import { parseScripts } from './blocks/ast'
-import type { Script } from './blocks/ast'
+import { parseScripts, parseVariables } from './blocks/ast'
+import type { Script, Variable } from './blocks/ast'
 import { MAX_OBJECTS } from './config'
 import { track } from './analytics'
 import { validUnitPoints, validUnitProfile } from './scene/sketchGeometry'
@@ -16,7 +16,9 @@ import type { Paint } from './paint/paints'
 // files just have none, so they open as they are.
 // 2 -> 3 (18/12/2026): painting. `paints` holds each skin once and objects
 // point at it by number; older files have none.
-const VERSION = 3
+// 3 -> 4 (22/12/2026): operators and variables (`variables`, and blocks plugged
+// into `inputs`); older files have none.
+const VERSION = 4
 const DB_KEY = 'ablab:world'
 const SAVE_DELAY_MS = 800
 
@@ -28,6 +30,7 @@ interface WorldFile {
   name?: string
   objects: FileObject[]
   paints?: FilePaint[]
+  variables?: Variable[]
 }
 
 interface FilePaint {
@@ -41,7 +44,7 @@ interface FilePaint {
 type FileObject = SceneObject & { scripts?: Script[]; paint?: number }
 
 function toFile(): WorldFile {
-  const { objects, order, worldName, scripts, paints } = useStore.getState()
+  const { objects, order, worldName, scripts, paints, variables } = useStore.getState()
   const saved: FilePaint[] = []
   const numbers = new Map<Paint, number>()
   const numberOf = (id: string) => {
@@ -68,6 +71,7 @@ function toFile(): WorldFile {
       }
     }),
     paints: saved.length ? saved : undefined,
+    variables: variables.length ? variables : undefined,
   }
 }
 
@@ -86,6 +90,7 @@ export interface ParsedWorld {
   order: string[]
   scripts: ScriptMap
   paints: PaintMap
+  variables: Variable[]
   /** Entries that could not be read and were left out. */
   dropped: number
   name: string
@@ -161,7 +166,7 @@ export function parseWorld(data: unknown): ParsedWorld | null {
     paints[id] = paint
   }
   const name = typeof f.name === 'string' ? f.name.trim().slice(0, WORLD_NAME_MAX) : ''
-  return { objects, order, scripts, paints, dropped, name }
+  return { objects, order, scripts, paints, variables: parseVariables(f.variables), dropped, name }
 }
 
 // ---- autosave to IndexedDB ----
@@ -238,9 +243,9 @@ async function loadSaved(): Promise<boolean> {
         : t('Seu mundo salvo foi feito numa versão diferente do AbLab3D. Guardei uma cópia dele.'),
     })
   }
-  if (world?.order.length || world?.name) {
+  if (world?.order.length || world?.name || world?.variables.length) {
     loading = true
-    useStore.getState().loadWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints)
+    useStore.getState().loadWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints, world.variables)
     useStore.getState().setWorldName(world.name)
     loading = false
   }
@@ -252,7 +257,7 @@ export async function startAutosave() {
   useStore.subscribe((s, prev) => {
     if (
       loading ||
-      (s.objects === prev.objects && s.order === prev.order && s.scripts === prev.scripts && s.worldName === prev.worldName &&
+      (s.objects === prev.objects && s.order === prev.order && s.scripts === prev.scripts && s.variables === prev.variables && s.worldName === prev.worldName &&
         s.paints === prev.paints && s.paintRev === prev.paintRev)
     )
       return
@@ -342,7 +347,7 @@ export function importWorld(file: File) {
     .then((text) => {
       const world = parseWorld(JSON.parse(text))
       if (!world) throw new Error('invalid')
-      s.replaceWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints)
+      s.replaceWorld({ objects: world.objects, order: world.order }, world.scripts, world.paints, world.variables)
       s.setWorldName(world.name || nameFromFile(file.name))
       const skipped = world.dropped ? t(' {n} coisa(s) não puderam ser abertas.', { n: world.dropped }) : ''
       s.showToast(t('Mundo aberto! ({n} objetos){skipped} Ctrl+Z volta ao anterior.', { n: world.order.length, skipped }))
@@ -353,7 +358,7 @@ export function importWorld(file: File) {
 
 export function newWorld() {
   const s = useStore.getState()
-  if (!s.order.length) return
+  if (!s.order.length && !s.variables.length) return
   s.replaceWorld({ objects: {}, order: [] })
   s.setWorldName('')
   s.showToast(t('Mundo novo! Ctrl+Z traz o anterior de volta.'))

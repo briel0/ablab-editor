@@ -17,5 +17,7 @@ export const TICKS_PER_SECOND = 30
 export const TICK_WORK_MS = 8
 /** Pinturas diferentes por mundo (cada uma ~1,4 MB de vídeo); cópias não contam. */
 export const MAX_PAINTS = 50
+/** Variáveis por mundo (cada uma pode ter uma etiqueta na tela). */
+export const MAX_VARIABLES = 20
 /** Passos de desfazer guardados por ator na aba Programar. */
 export const BLOCK_HISTORY_LIMIT = 50

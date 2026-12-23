@@ -11,7 +11,9 @@ function world(scripts: Record<string, Script[]>, limits = { maxThreads: 100, wo
   const poses: Record<string, Pose> = {}
   for (const id in scripts) poses[id] = { x: 0, y: 0, z: 0, dir: 0, rx: 0, ry: 0, rz: 0, size: 100, visible: true }
   const keys = new Set<string>()
-  const w = { time: 0, poses, keys, scripts, full: 0, said: [] as string[], colors: [] as string[], cam: null as string | null }
+  const vars: Record<string, number | string> = {}
+  const shown: Record<string, boolean> = {}
+  const w = { time: 0, vars, shown, poses, keys, scripts, full: 0, said: [] as string[], colors: [] as string[], cam: null as string | null }
   const host: Host = {
     scripts: (a) => w.scripts[a] ?? [],
     actors: () => Object.keys(w.scripts),
@@ -23,6 +25,9 @@ function world(scripts: Record<string, Script[]>, limits = { maxThreads: 100, wo
     say: (_, text) => void w.said.push(text),
     color: (_, c) => void w.colors.push(c),
     follow: (a) => void (w.cam = a),
+    getVar: (id) => vars[id],
+    setVar: (id, v) => void (id in vars && (vars[id] = v)),
+    showVar: (id, on) => void (shown[id] = on),
   }
   const r = createRunner(host, limits)
   const steps = (k: number) => {
