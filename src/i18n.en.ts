@@ -281,4 +281,5 @@ export const EN = {
   'adicione {by} a {var}': 'change {var} by {by}',
   'mostre a variável {var}': 'show variable {var}',
   'esconda a variável {var}': 'hide variable {var}',
+  'Operadores': 'Operators',
 } as const

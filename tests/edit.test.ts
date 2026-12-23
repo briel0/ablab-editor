@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canInsert, childPath, insertAt, prependTo, putCond, rootPath, setArg, takeCond, takeFrom, takeOne } from '../src/blocks/edit'
+import { canInsert, childPath, insertAt, prependTo, putInput, rootPath, setArg, takeInput, takeFrom, takeOne } from '../src/blocks/edit'
 import { parseScripts } from '../src/blocks/ast'
 import type { Block, Script } from '../src/blocks/ast'
 
@@ -42,15 +42,29 @@ describe('edit', () => {
 
   it('hexagon slot: put, swap out the old one, take', () => {
     const s: Script[] = [{ id: 's', x: 0, y: 0, blocks: [b('if', { cond: null, body: [] })] }]
+    const slot = { blockId: s[0].blocks[0].id, name: 'cond' }
     const k1 = b('keyPressed', { args: { key: 'up' } })
     const k2 = b('keyPressed', { args: { key: 'down' } })
-    const a = putCond(s, { list: rootPath('s'), i: 0 }, k1)
+    const a = putInput(s, slot, k1)
     expect(a.displaced).toBeNull()
-    const c = putCond(a.scripts, { list: rootPath('s'), i: 0 }, k2)
+    const c = putInput(a.scripts, slot, k2)
     expect(c.displaced).toBe(k1)
-    const d = takeCond(c.scripts, { list: rootPath('s'), i: 0 })
+    const d = takeInput(c.scripts, slot)
     expect(d.taken).toBe(k2)
     expect(d.scripts[0].blocks[0].cond).toBeNull()
+  })
+
+  it('plugs round blocks into each other, at any depth', () => {
+    const s: Script[] = [{ id: 's', x: 0, y: 0, blocks: [b('move', { args: { steps: 7 } })] }]
+    const outer = b('add', { args: { a: 1, b: 2 } })
+    const inner = b('random', { args: { from: 1, to: 6 } })
+    const one = putInput(s, { blockId: s[0].blocks[0].id, name: 'steps' }, outer).scripts
+    const two = putInput(one, { blockId: outer.id, name: 'b' }, inner).scripts
+    expect(two[0].blocks[0].inputs!.steps.inputs!.b).toBe(inner)
+    const out = takeInput(two, { blockId: s[0].blocks[0].id, name: 'steps' })
+    expect(out.taken!.inputs!.b).toBe(inner)
+    // The typed value under the block is still there.
+    expect(out.scripts[0].blocks[0]).toMatchObject({ args: { steps: 7 }, inputs: undefined })
   })
 
   it('nothing goes below "sempre" or "pare todos", and an ending stack cannot go in the middle', () => {

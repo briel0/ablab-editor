@@ -65,22 +65,56 @@ export function insertAt(scripts: readonly Script[], at: Loc, blocks: Block[]): 
   return updateList(scripts, at.list, (l) => [...l.slice(0, at.i), ...blocks, ...l.slice(at.i)])
 }
 
-/** Takes the hexagon block out of the condition slot of block `at.i`. */
-export function takeCond(scripts: readonly Script[], at: Loc): { scripts: Script[]; taken: Block | null } {
-  const taken = getList(scripts, at.list)?.[at.i]?.cond ?? null
-  return { scripts: updateList(scripts, at.list, (l) => replaceAt(l, at.i, { ...l[at.i], cond: null })), taken }
+/** A block with a slot: `cond` for the hexagon of if / waitUntil, else an argument name. */
+export interface Slot {
+  blockId: string
+  name: string
 }
 
-/** Puts a hexagon block in the slot of block `at.i`; returns the one that was there (it goes loose). */
-export function putCond(scripts: readonly Script[], at: Loc, cond: Block): { scripts: Script[]; displaced: Block | null } {
-  const displaced = getList(scripts, at.list)?.[at.i]?.cond ?? null
-  return { scripts: updateList(scripts, at.list, (l) => replaceAt(l, at.i, { ...l[at.i], cond })), displaced }
+/** Changes the block with this id, wherever it is; untouched parts stay the same objects. */
+function mapBlock(scripts: readonly Script[], id: string, fn: (b: Block) => Block): Script[] {
+  const fix = (b: Block): Block => {
+    if (b.id === id) return fn(b)
+    const inputs = b.inputs && mapInputs(b.inputs, fix)
+    const cond = b.cond && fix(b.cond)
+    const body = b.body?.map(fix)
+    const els = b.else?.map(fix)
+    const same = cond === b.cond && sameList(body, b.body) && sameList(els, b.else) && (!inputs || sameList(Object.values(inputs), Object.values(b.inputs!)))
+    return same ? b : { ...b, inputs, cond, body, else: els }
+  }
+  return scripts.map((s) => {
+    const blocks = s.blocks.map(fix)
+    return sameList(blocks, s.blocks) ? s : { ...s, blocks }
+  })
 }
 
-const replaceAt = (l: Block[], i: number, b: Block) => {
-  const c = l.slice()
-  c[i] = b
-  return c
+/** `b` with its slot holding `input` (null empties it). */
+function withInput(b: Block, name: string, input: Block | null): Block {
+  if (name === 'cond') return { ...b, cond: input }
+  const inputs = { ...b.inputs }
+  if (input) inputs[name] = input
+  else delete inputs[name]
+  return { ...b, inputs: Object.keys(inputs).length ? inputs : undefined }
+}
+
+/** Takes the block out of a slot (the typed value under it shows again). */
+export function takeInput(scripts: readonly Script[], slot: Slot): { scripts: Script[]; taken: Block | null } {
+  let taken: Block | null = null
+  const next = mapBlock(scripts, slot.blockId, (b) => {
+    taken = (slot.name === 'cond' ? b.cond : b.inputs?.[slot.name]) ?? null
+    return withInput(b, slot.name, null)
+  })
+  return { scripts: next, taken }
+}
+
+/** Puts a block in a slot; returns the one that was there (it goes loose). */
+export function putInput(scripts: readonly Script[], slot: Slot, input: Block): { scripts: Script[]; displaced: Block | null } {
+  let displaced: Block | null = null
+  const next = mapBlock(scripts, slot.blockId, (b) => {
+    displaced = (slot.name === 'cond' ? b.cond : b.inputs?.[slot.name]) ?? null
+    return withInput(b, slot.name, input)
+  })
+  return { scripts: next, displaced }
 }
 
 export function addScript(scripts: readonly Script[], x: number, y: number, blocks: Block[]): Script[] {
@@ -104,19 +138,7 @@ export function toFront(scripts: readonly Script[], id: string): Script[] {
 
 /** Changes one argument of the block with this id, wherever it is. */
 export function setArg(scripts: readonly Script[], blockId: string, name: string, value: number | string): Script[] {
-  const fix = (b: Block): Block => {
-    if (b.id === blockId) return { ...b, args: { ...b.args, [name]: value } }
-    const inputs = b.inputs && mapInputs(b.inputs, fix)
-    const cond = b.cond && fix(b.cond)
-    const body = b.body?.map(fix)
-    const els = b.else?.map(fix)
-    const same = cond === b.cond && sameList(body, b.body) && sameList(els, b.else) && (!inputs || sameList(Object.values(inputs), Object.values(b.inputs!)))
-    return same ? b : { ...b, inputs, cond, body, else: els }
-  }
-  return scripts.map((s) => {
-    const blocks = s.blocks.map(fix)
-    return sameList(blocks, s.blocks) ? s : { ...s, blocks }
-  })
+  return mapBlock(scripts, blockId, (b) => ({ ...b, args: { ...b.args, [name]: value } }))
 }
 
 const sameList = (a?: Block[], b?: Block[]) => a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]))

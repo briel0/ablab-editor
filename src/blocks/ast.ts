@@ -156,6 +156,8 @@ const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 function validArg(kind: ArgKind, v: unknown): number | string | undefined {
   switch (kind) {
     case 'num':
+      // '' is a blank operator field (counts as 0 when it runs).
+      if (v === '') return v
       return isNum(v) ? Math.min(Math.max(v, -NUM_MAX), NUM_MAX) : undefined
     case 'text':
       return typeof v === 'string' ? v.slice(0, TEXT_MAX) : undefined

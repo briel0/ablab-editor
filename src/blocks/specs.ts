@@ -14,6 +14,7 @@ export const CATEGORIES: { id: Category; name: () => string }[] = [
   { id: 'looks', name: () => t('Aparência') },
   { id: 'events', name: () => t('Eventos') },
   { id: 'control', name: () => t('Controle') },
+  { id: 'operators', name: () => t('Operadores') },
 ]
 
 interface View {
@@ -29,12 +30,12 @@ interface View {
 const L = (p: Phrase) => () => t(p)
 
 export const VIEW: Record<Op, View> = {
-  add: { cat: 'operators', label: L('{a} + {b}') },
-  sub: { cat: 'operators', label: L('{a} − {b}') },
-  mul: { cat: 'operators', label: L('{a} × {b}') },
-  div: { cat: 'operators', label: L('{a} ÷ {b}') },
+  add: { cat: 'operators', label: L('{a} + {b}'), defaults: { a: '', b: '' } },
+  sub: { cat: 'operators', label: L('{a} − {b}'), defaults: { a: '', b: '' } },
+  mul: { cat: 'operators', label: L('{a} × {b}'), defaults: { a: '', b: '' } },
+  div: { cat: 'operators', label: L('{a} ÷ {b}'), defaults: { a: '', b: '' } },
   random: { cat: 'operators', label: L('número aleatório entre {from} e {to}'), defaults: { from: 1, to: 10 } },
-  round: { cat: 'operators', label: L('arredonde {a}') },
+  round: { cat: 'operators', label: L('arredonde {a}'), defaults: { a: '' } },
   join: { cat: 'operators', label: L('junte {a} com {b}'), defaults: { a: t('maçã '), b: t('banana') } },
   lt: { cat: 'operators', label: L('{a} < {b}'), defaults: { a: 0, b: 50 } },
   eq: { cat: 'operators', label: L('{a} = {b}'), defaults: { a: 0, b: 50 } },
@@ -94,8 +95,8 @@ export const VIEW: Record<Op, View> = {
 
 /** Palette order (with a gap before each `null`), like Scratch's flyout. */
 export const PALETTE: Record<Category, (Op | null)[]> = {
-  // Filled when the editor learns round blocks and variables.
-  operators: [],
+  operators: ['add', 'sub', 'mul', 'div', null, 'random', null, 'gt', 'lt', 'eq', null, 'and', 'or', 'not', null, 'join', 'round'],
+  // Filled when the editor learns variables.
   variables: [],
   motion: ['move', 'rise', null, 'turnRight', 'turnLeft', 'turnAxis', 'setRotation', null, 'goToObj', 'goTo', 'glide', null, 'pointDir', 'pointTo', null, 'changeBy', 'setTo', null, 'camFollow', 'camFree'],
   looks: ['sayFor', 'say', 'thinkFor', 'think', null, 'setColor', null, 'changeSize', 'setSize', null, 'show', 'hide'],

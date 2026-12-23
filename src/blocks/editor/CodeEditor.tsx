@@ -8,12 +8,13 @@ import { t } from '../../i18n'
 import { AXES, countBlocks, isEnd, KEYS, opSpec, SELF, STOP_OPTIONS } from '../ast'
 import type { Block, Op, Script } from '../ast'
 import {
-  addScript, freshCopy, getList, insertAt, messagesIn, moveScript, prependTo, putCond, setArg, takeCond, takeFrom,
-  takeOne, targetsIn, toFront, canInsert,
+  addScript, freshCopy, getList, insertAt, messagesIn, moveScript, prependTo, putInput, setArg, takeFrom,
+  takeInput, takeOne, targetsIn, toFront, canInsert,
 } from '../edit'
-import type { Loc } from '../edit'
+import type { Loc, Slot } from '../edit'
+import { pickSlot } from '../snap'
 import { fieldWidth, hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf } from '../layout'
-import type { BlockBox, Names, Pet, ScriptBox, Spot } from '../layout'
+import type { BlockBox, Names, Pet, ScriptBox, SlotSpot, Spot } from '../layout'
 import { CATEGORIES, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
 import type { Category } from '../specs'
 import { BlockShape, GHOST, StackView } from './BlockView'
@@ -85,22 +86,29 @@ const NAMES: Names = { objName }
 /** Where something was grabbed. */
 type Grab =
   | { from: 'palette'; block: Block }
-  | { from: 'ws'; loc: Loc; cond: boolean; scriptId: string; blockId: string }
+  | { from: 'ws'; loc: Loc; slot?: Slot; scriptId: string; blockId: string }
 
 interface Drag {
   blocks: Block[]
-  bool: boolean
+  /** 'stack' snaps between blocks; the others go into slots. */
+  shape: 'stack' | 'bool' | 'value'
   /** Grab point inside the stack, in block units. */
   dx: number
   dy: number
+  w: number
   h: number
   fromWs: boolean
   /** The actor's scripts without the dragged blocks. */
   rest: Script[]
-  spots: Spot[]
+  spots: (Spot | SlotSpot)[]
 }
 
-type Target = (Spot & { kind: 'stack' | 'cond' }) | null
+type Target = Spot | SlotSpot | null
+
+const sameTarget = (a: Target, b: Target) =>
+  a === b ||
+  (a?.kind === 'stack' && b?.kind === 'stack' && a.loc === b.loc) ||
+  (a?.kind === 'slot' && b?.kind === 'slot' && a.slot === b.slot)
 
 interface Menu {
   x: number
@@ -283,10 +291,10 @@ export default function CodeEditor() {
   // "ghost" where the stack would snap (like Scratch's insertion marker).
   const shown = useMemo(() => {
     if (!drag) return saved
-    if (!target) return drag.rest
+    // A slot only lights up: previewing the block there would move it under the mouse.
+    if (!target || target.kind === 'slot') return drag.rest
     const first = drag.blocks[0]
     const ghost: Block = { ...first, id: GHOST, body: first.body && [], else: first.else && [], cond: first.cond && null }
-    if (target.kind === 'cond') return putCond(drag.rest, target.loc, ghost).scripts
     if (target.top) {
       const s = drag.rest.find((x) => x.id === target.loc.list.script)!
       return prependTo(drag.rest, s.id, [ghost], s.x, s.y - layoutBlock(ghost, NAMES, target.loc, 0, 0).h)
@@ -302,16 +310,14 @@ export default function CodeEditor() {
 
   // Block id -> its box, for clicks.
   const byId = useMemo(() => {
-    const m = new Map<string, { box: BlockBox; cond: boolean; scriptId: string }>()
-    const walk = (bs: BlockBox[], scriptId: string) => {
-      for (const b of bs) {
-        m.set(b.block.id, { box: b, cond: false, scriptId })
-        const c = b.rows[0].pieces.find((p) => p.kind === 'cond')
-        if (c && c.kind === 'cond' && c.box) m.set(c.box.block.id, { box: c.box, cond: true, scriptId })
-        for (const mo of b.mouths) walk(mo.boxes, scriptId)
-      }
+    const m = new Map<string, { box: BlockBox; slot?: Slot; scriptId: string }>()
+    const one = (b: BlockBox, scriptId: string, slot?: Slot) => {
+      m.set(b.block.id, { box: b, slot, scriptId })
+      for (const r of b.rows)
+        for (const p of r.pieces) if (p.kind === 'slot' && p.box) one(p.box, scriptId, { blockId: b.block.id, name: p.arg })
+      for (const mo of b.mouths) for (const inner of mo.boxes) one(inner, scriptId)
     }
-    for (const sb of boxes) walk(sb.boxes, sb.script.id)
+    for (const sb of boxes) for (const b of sb.boxes) one(b, sb.script.id)
     return m
   }, [boxes])
 
@@ -324,28 +330,31 @@ export default function CodeEditor() {
     return { x: (clientX - r.left - v.x) / k - OX, y: (clientY - r.top - v.y) / k - OY }
   }
 
-  const findTarget = (d: Drag, x: number, y: number): Target => {
+  /** `x`, `y`: the dragged stack's corner; `px`, `py`: the mouse. */
+  const findTarget = (d: Drag, x: number, y: number, px: number, py: number): Target => {
+    if (d.shape !== 'stack') {
+      // Hexagons also fit where a value goes, but prefer the hexagon slots.
+      const fits = (accepts: 'bool' | 'value') =>
+        d.spots.filter((s): s is SlotSpot => s.kind === 'slot' && s.accepts === accepts)
+      const dragged = { x, y, w: d.w, h: d.h }
+      if (d.shape === 'value') return pickSlot(fits('value'), dragged, px, py)
+      return pickSlot(fits('bool'), dragged, px, py) ?? pickSlot(fits('value'), dragged, px, py)
+    }
     let best: Target = null
     let bestD = SNAP
     const first = d.blocks[0]
     const last = d.blocks[d.blocks.length - 1]
     const hat = opSpec(first.op).shape === 'hat'
     for (const s of d.spots) {
-      let px = x
-      let py = y
-      if (d.bool) {
-        if (s.kind !== 'cond') continue
-        py = y + d.h / 2
-      } else {
-        if (s.kind !== 'stack') continue
-        const list = getList(d.rest, s.loc.list) ?? []
-        if (s.top) {
-          // Dropped right above a script: its bottom meets the script's top.
-          if (isEnd(last) || opSpec(list[0].op).shape === 'hat') continue
-          py = y + d.h
-        } else if (hat || !canInsert(list, s.loc.i, d.blocks)) continue
-      }
-      const dist = Math.hypot(px - s.x, py - s.y)
+      if (s.kind !== 'stack') continue
+      let sy = y
+      const list = getList(d.rest, s.loc.list) ?? []
+      if (s.top) {
+        // Dropped right above a script: its bottom meets the script's top.
+        if (isEnd(last) || opSpec(list[0].op).shape === 'hat') continue
+        sy = y + d.h
+      } else if (hat || !canInsert(list, s.loc.i, d.blocks)) continue
+      const dist = Math.hypot(x - s.x, sy - s.y)
       if (dist < bestD) {
         bestD = dist
         best = s
@@ -355,10 +364,16 @@ export default function CodeEditor() {
   }
 
   const startDrag = (blocks: Block[], rest: Script[], fromWs: boolean, dx: number, dy: number) => {
+    let w = 0
     let h = 0
-    for (const b of blocks) h += layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 0, 0).h
+    for (const b of blocks) {
+      const box = layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 0, 0)
+      w = Math.max(w, box.w)
+      h += box.h
+    }
+    const shape = opSpec(blocks[0].op).shape
     const d: Drag = {
-      blocks, bool: opSpec(blocks[0].op).shape === 'bool', dx, dy, h,
+      blocks, shape: shape === 'bool' ? 'bool' : shape === 'round' ? 'value' : 'stack', dx, dy, w, h,
       fromWs, rest, spots: rest.flatMap((s) => spotsOf(layoutScript(s, NAMES))),
     }
     setMenu(null)
@@ -385,8 +400,8 @@ export default function CodeEditor() {
       const r = ws.current!.getBoundingClientRect()
       const inside = px >= r.left
       const u = toUnits(px, py)
-      const tg = inside ? findTarget(d, u.x - d.dx, u.y - d.dy) : null
-      if (tg !== last && (tg?.loc !== last?.loc || tg?.kind !== last?.kind)) {
+      const tg = inside ? findTarget(d, u.x - d.dx, u.y - d.dy, u.x, u.y) : null
+      if (!sameTarget(tg, last)) {
         last = tg
         setTarget(tg)
       }
@@ -426,17 +441,17 @@ export default function CodeEditor() {
       const info = grab
       const script = scripts.find((s) => s.id === info.scriptId)
       if (!script) return null
-      const taken = info.cond ? takeCond(scripts, info.loc) : takeFrom(scripts, info.loc)
+      const taken = info.slot ? takeInput(scripts, info.slot) : takeFrom(scripts, info.loc)
       const blocks = Array.isArray(taken.taken) ? taken.taken : taken.taken ? [taken.taken] : []
       if (!blocks.length) return null
       const u = toUnits(sx, sy)
       const hit = byId.get(blocks[0].id)
       const bx = hit ? script.x + hit.box.x : u.x
       const by = hit ? script.y + hit.box.y : u.y
-      // A hexagon in a slot: grab point relative to the hexagon itself.
+      // A block in a slot: grab point relative to the block itself.
       const r = el.getBoundingClientRect()
-      const dx = info.cond ? (sx - r.left) / scaleNow() : u.x - bx
-      const dy = info.cond ? (sy - r.top) / scaleNow() : u.y - by
+      const dx = info.slot ? (sx - r.left) / scaleNow() : u.x - bx
+      const dy = info.slot ? (sy - r.top) / scaleNow() : u.y - by
       return startDrag(blocks, taken.scripts, true, dx, dy)
     }
 
@@ -472,11 +487,11 @@ export default function CodeEditor() {
       const u = toUnits(ev.clientX, ev.clientY)
       const x = u.x - d.dx
       const y = u.y - d.dy
-      const tg = findTarget(d, u.x - d.dx, u.y - d.dy)
+      const tg = findTarget(d, x, y, u.x, u.y)
       let next: Script[]
       if (!tg) next = addScript(d.rest, x, y, d.blocks)
-      else if (tg.kind === 'cond') {
-        const res = putCond(d.rest, tg.loc, d.blocks[0])
+      else if (tg.kind === 'slot') {
+        const res = putInput(d.rest, tg.slot, d.blocks[0])
         next = res.displaced ? addScript(res.scripts, x + 40, y + 40, [res.displaced]) : res.scripts
       } else if (tg.top) {
         const s = d.rest.find((q) => q.id === tg.loc.list.script)!
@@ -519,8 +534,8 @@ export default function CodeEditor() {
     const set = (v: number | string) => commit(id, setArg(useStore.getState().scripts[id] ?? EMPTY, block.id, arg, v))
     const below = { x, y: y + r.height + 4 }
     const type = (kind: 'num' | 'text', value: string) => setEdit({ blockId: block.id, arg, kind, value, x, y, k: scaleNow(), cat })
-    if (kind === 'num' || kind === 'text') {
-      type(kind, kind === 'num' ? String(value).replace('.', LOCALE_COMMA) : String(value))
+    if (kind === 'num' || kind === 'text' || kind === 'any') {
+      type(kind === 'num' ? 'num' : 'text', typeof value === 'number' ? String(value).replace('.', LOCALE_COMMA) : String(value))
       return
     }
     const opt = (label: ReactNode, v: string) => ({ label, on: () => set(v) })
@@ -587,14 +602,22 @@ export default function CodeEditor() {
     if (!id) return
     const scripts = useStore.getState().scripts[id] ?? EMPTY
     let v: number | string = text
-    if (e.kind === 'num') {
+    // An operator's number may be left blank, like in Scratch (it counts as 0).
+    const round = opSpec(byId.get(e.blockId)!.box.block.op).shape === 'round'
+    if (e.kind === 'num' && round && !text.trim()) v = ''
+    else if (e.kind === 'num') {
       const n = Number(text.trim().replace(',', '.'))
       if (!text.trim() || !Number.isFinite(n)) return
       v = Math.min(Math.max(n, -1e6), 1e6)
     } else if (e.arg === 'msg') {
       v = text.trim().slice(0, 40)
       if (!v) return
-    } else v = text.slice(0, 200)
+    } else {
+      // "mude para" and comparisons: what reads as a number is stored as one.
+      const kind = (opSpec(byId.get(e.blockId)!.box.block.op) as { args?: Record<string, string> }).args?.[e.arg]
+      const n = Number(text.trim().replace(',', '.'))
+      v = kind === 'any' && text.trim() && Number.isFinite(n) ? Math.min(Math.max(n, -1e6), 1e6) : text.slice(0, 200)
+    }
     commit(id, setArg(scripts, e.blockId, e.arg, v))
   }
 
@@ -621,7 +644,7 @@ export default function CodeEditor() {
             label: t('Duplicar'),
             on: () => {
               const cur = scripts()
-              const list = hit.cond ? [hit.box.block] : (getList(cur, loc.list) ?? []).slice(loc.i)
+              const list = hit.slot ? [hit.box.block] : (getList(cur, loc.list) ?? []).slice(loc.i)
               const copy = freshCopy(list)
               if (countBlocks(cur) + blockCount(copy) > BLOCKS_PER_ACTOR_MAX) return useStore.getState().showToast(t('Este objeto já tem {n} blocos! Apague alguns para colocar mais.', { n: BLOCKS_PER_ACTOR_MAX }))
               commit(id, addScript(cur, at.x + 20, at.y + 20, copy))
@@ -629,7 +652,7 @@ export default function CodeEditor() {
           },
           {
             label: t('Apagar bloco'),
-            on: () => commit(id, hit.cond ? takeCond(scripts(), loc).scripts : takeOne(scripts(), loc).scripts),
+            on: () => commit(id, hit.slot ? takeInput(scripts(), hit.slot).scripts : takeOne(scripts(), loc).scripts),
           },
         ],
       })
@@ -659,8 +682,8 @@ export default function CodeEditor() {
     const hit = byId.get(el.getAttribute('data-block')!)
     if (!hit) return
     const fieldEl = (e.target as Element).closest('[data-field]')
-    // Hexagons in a slot are grabbed by themselves; anything else drags from the block down.
-    const grab: Grab = { from: 'ws', loc: hit.box.loc, cond: hit.cond, scriptId: hit.scriptId, blockId: hit.box.block.id }
+    // Blocks in a slot are grabbed by themselves; anything else drags from the block down.
+    const grab: Grab = { from: 'ws', loc: hit.box.loc, slot: hit.slot, scriptId: hit.scriptId, blockId: hit.box.block.id }
     const own = fieldEl && fieldEl.closest('[data-block]') === el ? fieldEl : null
     onBlockDown(e, el, grab, own?.getAttribute('data-field') ?? null, own)
   }
@@ -720,6 +743,7 @@ export default function CodeEditor() {
             {boxes.map((sb) => (
               <ScriptView key={sb.script.id} sb={sb} />
             ))}
+            {target?.kind === 'slot' && <rect className="blk-target" x={target.x - 3} y={target.y - 3} width={target.w + 6} height={target.h + 6} rx={target.accepts === 'bool' ? 6 : target.h / 2 + 3} />}
           </g>
         </svg>
         {edit && (

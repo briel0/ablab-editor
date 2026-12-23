@@ -28,7 +28,10 @@
 .blk-looks { --fill: #9966ff; --dark: #855cd6; --line: #774dcb; }
 .blk-events { --fill: #ffbf00; --dark: #e6ac00; --line: #cc9900; }
 .blk-control { --fill: #ffab19; --dark: #ec9c13; --line: #cf8b17; }
+.blk-operators { --fill: #59c059; --dark: #46b946; --line: #389438; }
 .blk-shape { fill: var(--fill); stroke: var(--line); }
+/* The slot a dragged round or hexagon block will go into. */
+.blk-target { fill: rgb(255 230 0 / 0.55); stroke: #ffe600; stroke-width: 6; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.7)); }
 .blk.ghost .blk-shape { fill: #c8c8c8; stroke: #a0a0a0; }
 .blk-slot { fill: var(--dark); stroke: var(--line); }
 .blk-slot.bad { fill: #e5484d; }
@@ -74,6 +77,7 @@
 .code.contrast .blk-looks { --fill: #ccb3ff; --dark: #e5d9ff; --line: #4f2f99; }
 .code.contrast .blk-events { --fill: #ffd966; --dark: #ffecb3; --line: #7a5c00; }
 .code.contrast .blk-control { --fill: #ffbe4c; --dark: #ffdea6; --line: #7d5208; }
+.code.contrast .blk-operators { --fill: #7ece7e; --dark: #b5e3b5; --line: #1f5e1f; }
 .code.contrast .blk-text { fill: #000; }
 .code.contrast .blk-box, .code.contrast .blk-swatch { stroke: #000; }
 .code.contrast .blk-pole, .code.contrast .blk-pole + path { stroke: #14450f; }

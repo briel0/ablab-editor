@@ -5,7 +5,7 @@
 import { OPS, SELF } from './ast'
 import type { Block, Op, Script } from './ast'
 import { childPath, rootPath } from './edit'
-import type { ListPath, Loc, Mouth } from './edit'
+import type { ListPath, Loc, Mouth, Slot } from './edit'
 import { KEY_NAMES, STOP_NAMES, VIEW } from './specs'
 import type { Category } from './specs'
 import { t } from '../i18n'
@@ -56,14 +56,19 @@ export function textWidth(s: string): number {
   return w
 }
 
+/** What a slot takes: hexagons only, or round blocks and hexagons. */
+export type Accepts = 'bool' | 'value'
+
 export type FieldKind = 'num' | 'text' | 'menu' | 'color'
 
 /** One piece of a block's row. x is from the block's left; y is the row's middle. */
 export type Piece =
   | { kind: 'label'; x: number; w: number; text: string }
   | { kind: 'flag'; x: number; w: number }
-  | { kind: 'field'; x: number; w: number; field: FieldKind; arg: string; text: string; value: number | string; bad?: boolean }
-  | { kind: 'cond'; x: number; w: number; h: number; box: BlockBox | null }
+  /** `slot`: a round block can be dropped on it. */
+  | { kind: 'field'; x: number; w: number; field: FieldKind; arg: string; text: string; value: number | string; bad?: boolean; slot?: true }
+  /** A plugged block, or an empty hexagon. `arg` is 'cond' or the argument's name. */
+  | { kind: 'slot'; x: number; w: number; h: number; arg: string; accepts: Accepts; box: BlockBox | null }
 
 export interface Row {
   y: number
@@ -104,13 +109,15 @@ export interface Names {
 
 const fmt = (n: number) => n.toLocaleString(LOCALE, { maximumFractionDigits: 3, useGrouping: false })
 
-function fieldOf(op: Op, arg: string, value: number | string, names: Names): { field: FieldKind; text: string; bad?: boolean } {
+function fieldOf(op: Op, arg: string, value: number | string, names: Names): { field: FieldKind; text: string; bad?: boolean; slot?: true } {
   const kind = (OPS[op] as { args?: Record<string, string> }).args?.[arg]
   switch (kind) {
     case 'num':
-      return { field: 'num', text: fmt(value as number) }
+      return { field: 'num', text: fmt(value as number), slot: true }
     case 'text':
-      return { field: 'text', text: String(value) }
+      return { field: 'text', text: String(value), slot: true }
+    case 'any':
+      return { field: 'text', text: typeof value === 'number' ? fmt(value) : value, slot: true }
     case 'color':
       return { field: 'color', text: '' }
     case 'key':
@@ -135,10 +142,11 @@ export function fieldWidth(f: FieldKind, text: string): number {
 }
 
 /** Lays out one row of a label like "mova {steps} passos"; returns pieces and size. */
-function layoutRow(label: string, b: Block, names: Names, path: ListPath, i: number, startX: number) {
+function layoutRow(label: string, b: Block, names: Names, loc: Loc, startX: number, minH: number, gap: number) {
   const pieces: Piece[] = []
+  const spec = OPS[b.op] as { args?: Record<string, string> }
   let x = startX
-  let h = MIN_H
+  let h = minH
   for (const tok of label.split(/(\{\w+\})/)) {
     const text = tok.trim()
     if (!text) continue
@@ -147,22 +155,29 @@ function layoutRow(label: string, b: Block, names: Names, path: ListPath, i: num
       const w = textWidth(text)
       pieces.push({ kind: 'label', x, w, text })
       x += w + PAD
-    } else if (m[1] === 'flag') {
+      continue
+    }
+    const arg = m[1]
+    if (arg === 'flag') {
       pieces.push({ kind: 'flag', x, w: 24 })
       x += 24 + PAD
-    } else if (m[1] === 'cond') {
-      const box = b.cond ? layoutBlock(b.cond, names, { list: path, i }, 0, 0) : null
+      continue
+    }
+    const input = arg === 'cond' ? b.cond : b.inputs?.[arg]
+    const bool = arg === 'cond' || spec.args?.[arg] === 'bool'
+    if (input || bool) {
+      const box = input ? layoutBlock(input, names, loc, 0, 0) : null
       const w = box ? box.w : 48
       const ch = box ? box.h : FIELD_H
-      pieces.push({ kind: 'cond', x, w, h: ch, box })
-      h = Math.max(h, ch + 16)
+      pieces.push({ kind: 'slot', x, w, h: ch, arg, accepts: bool ? 'bool' : 'value', box })
+      h = Math.max(h, ch + gap)
       x += w + PAD
     } else {
-      const value = b.args?.[m[1]] ?? ''
-      const f = fieldOf(b.op, m[1], value, names)
-      if (names.draft?.blockId === b.id && names.draft.arg === m[1]) f.text = names.draft.text
+      const value = b.args?.[arg] ?? ''
+      const f = fieldOf(b.op, arg, value, names)
+      if (names.draft?.blockId === b.id && names.draft.arg === arg) f.text = names.draft.text
       const w = fieldWidth(f.field, f.text)
-      pieces.push({ kind: 'field', x, w, arg: m[1], value, ...f })
+      pieces.push({ kind: 'field', x, w, arg, value, ...f })
       x += w + PAD
     }
   }
@@ -188,10 +203,17 @@ export function layoutBlock(b: Block, names: Names, loc: Loc, x: number, y: numb
   const view = VIEW[b.op]
   const cat = view.cat
   const shape = spec.shape
-  const bool = shape === 'bool'
-  const row = layoutRow(view.label(), b, names, loc.list, loc.i, bool ? 20 : PAD)
-  const rowH = bool ? Math.max(BOOL_H, row.h - 8) : row.h
-  let w = bool ? row.w - PAD + 20 : Math.max(row.w, shape === 'hat' ? HAT_MIN_W : 64)
+  const reporter = shape === 'bool' || shape === 'round'
+  const row = layoutRow(view.label(), b, names, loc, reporter ? 0 : PAD, reporter ? BOOL_H : MIN_H, reporter ? 8 : 16)
+  const rowH = row.h
+  let w = Math.max(row.w, shape === 'hat' ? HAT_MIN_W : 64)
+  if (reporter) {
+    // The ends grow with the height: keep the content clear of them.
+    const edge = (p: Piece | undefined) => (shape === 'bool' ? Math.max(20, rowH / 2) : p?.kind === 'label' ? 12 : Math.max(4, (rowH - FIELD_H) / 2))
+    const left = edge(row.pieces[0])
+    for (const p of row.pieces) p.x += left
+    w = Math.max(shape === 'bool' ? 64 : 40, left + row.w - PAD + edge(row.pieces[row.pieces.length - 1]))
+  }
   if (shape === 'c') w = Math.max(w, 160)
   const rows: Row[] = [{ y: rowH / 2, h: rowH, pieces: row.pieces }]
   const mouths: BlockBox['mouths'] = []
@@ -207,7 +229,7 @@ export function layoutBlock(b: Block, names: Names, loc: Loc, x: number, y: numb
     }
     mouth('body')
     if (spec.else) {
-      const r2 = layoutRow(view.label2!(), b, names, loc.list, loc.i, PAD)
+      const r2 = layoutRow(view.label2!(), b, names, loc, PAD, MIN_H, 16)
       // Taller than a plain arm: the tab of the block above hangs 8px into it.
       rows.push({ y: h + ELSE_H / 2 + 3, h: ELSE_H, pieces: r2.pieces })
       h += ELSE_H
@@ -224,6 +246,11 @@ export function layoutBlock(b: Block, names: Names, loc: Loc, x: number, y: numb
 
 function outline(box: BlockBox, shape: string, end: boolean): string {
   const { w, h } = box
+  if (shape === 'round') {
+    const r = h / 2
+    const flat = Math.max(0, w - h)
+    return `m ${r},0 h ${flat} a ${r} ${r} 0 0,1 0,${h} h ${-flat} a ${r} ${r} 0 0,1 0,${-h} z`
+  }
   if (shape === 'bool') {
     const r = h / 2
     return `m ${r},0 h ${w - 2 * r} l ${r},${r} l ${-r},${r} h ${-(w - 2 * r)} l ${-r},${-r} z`
@@ -247,35 +274,60 @@ export function layoutScript(s: Script, names: Names): ScriptBox {
   return { script: s, boxes: list.boxes, w: list.w, h: list.h + 8 }
 }
 
-/** Where blocks can snap, in the script's coordinates (see Editor's drag). */
+/** Where a stack can snap, in the script's coordinates (see Editor's drag). */
 export interface Spot {
-  /** Stack spots: put the dragged stack at `loc`. */
+  kind: 'stack'
+  /** Put the dragged stack here. */
   loc: Loc
   x: number
   y: number
-  /** 'cond': the hexagon slot of the block at `loc` (for hexagon blocks). */
-  kind: 'stack' | 'cond'
   /** Spot above a script's first block (the dragged stack goes on top). */
   top?: boolean
 }
 
+/** Where a round or hexagon block can go: a slot's rectangle (see snap.ts). */
+export interface SlotSpot {
+  kind: 'slot'
+  slot: Slot
+  accepts: Accepts
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 /** Every snapping spot of a laid-out script (absolute, in workspace units). */
-export function spotsOf(sb: ScriptBox): Spot[] {
-  const out: Spot[] = []
+export function spotsOf(sb: ScriptBox): (Spot | SlotSpot)[] {
+  const out: (Spot | SlotSpot)[] = []
   const { x: ox, y: oy } = sb.script
+  /** The slots of a block at (x0, y0) in the script, and of the blocks in them. */
+  const slots = (bx: BlockBox, x0: number, y0: number) => {
+    for (const row of bx.rows) {
+      for (const p of row.pieces) {
+        const plugged = p.kind === 'slot'
+        if (!plugged && !(p.kind === 'field' && p.slot)) continue
+        const h = plugged ? p.h : FIELD_H
+        const x = x0 + p.x
+        const y = y0 + row.y - h / 2
+        const slot = { blockId: bx.block.id, name: p.arg }
+        out.push({ kind: 'slot', slot, accepts: plugged ? p.accepts : 'value', x: ox + x, y: oy + y, w: p.w, h })
+        if (plugged && p.box) slots(p.box, x, y)
+      }
+    }
+  }
   const list = (boxes: BlockBox[], path: ListPath, x0: number, y0: number) => {
     boxes.forEach((bx, i) => {
       out.push({ kind: 'stack', loc: { list: path, i }, x: ox + bx.x, y: oy + bx.y, top: i === 0 && !path.steps.length })
+      slots(bx, bx.x, bx.y)
       bx.mouths.forEach((m) => list(m.boxes, m.list, bx.x + ARM, bx.y + m.y))
-      const c = bx.rows[0].pieces.find((p) => p.kind === 'cond')
-      if (c) out.push({ kind: 'cond', loc: { list: path, i }, x: ox + bx.x + c.x, y: oy + bx.y + bx.rows[0].y })
     })
     const last = boxes[boxes.length - 1]
     out.push({ kind: 'stack', loc: { list: path, i: boxes.length }, x: ox + (last ? last.x : x0), y: oy + (last ? last.y + last.h : y0) })
   }
-  // A loose hexagon takes no stack blocks; only its own slot-less self is there.
-  if (sb.boxes[0]?.block && OPS[sb.boxes[0].block.op].shape === 'bool') return out
-  list(sb.boxes, rootPath(sb.script.id), 0, 0)
+  // A loose round or hexagon block takes no stack blocks, only blocks in its slots.
+  const first = sb.boxes[0]
+  const shape = first && OPS[first.block.op].shape
+  if (shape === 'bool' || shape === 'round') slots(first, first.x, first.y)
+  else list(sb.boxes, rootPath(sb.script.id), 0, 0)
   return out
 }
-

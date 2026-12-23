@@ -31,10 +31,10 @@ function PieceView({ p, y }: { p: Piece; y: number }) {
           <Flag />
         </g>
       )
-    case 'cond':
+    case 'slot':
       return p.box ? (
         <g transform={`translate(${p.x},${y - p.box.h / 2})`}>
-          <BlockShape box={p.box} cond />
+          <BlockShape box={p.box} nested />
         </g>
       ) : (
         <path className="blk-slot" d={`m ${p.x + 16},${y - 16} h 16 l 16,16 l -16,16 h -16 l -16,-16 z`} />
@@ -71,16 +71,15 @@ function PieceView({ p, y }: { p: Piece; y: number }) {
   }
 }
 
-/** One block (not the ones in its mouths). `cond`: drawn inside a hexagon slot. */
-export const BlockShape = memo(function BlockShape({ box, cond }: { box: BlockBox; cond?: boolean }) {
+/** One block (not the ones in its mouths). `nested`: drawn inside a slot. */
+export const BlockShape = memo(function BlockShape({ box, nested }: { box: BlockBox; nested?: boolean }) {
   const ghost = box.block.id === GHOST
   const loop = box.block.op === 'repeat' || box.block.op === 'forever'
   return (
     <g
       className={ghost ? 'blk ghost' : `blk blk-${box.cat}`}
       data-block={box.block.id}
-      data-cond={cond ? '1' : undefined}
-      transform={cond ? undefined : `translate(${box.x},${box.y})`}
+      transform={nested ? undefined : `translate(${box.x},${box.y})`}
     >
       <path d={box.path} className="blk-shape" />
       {!ghost && box.pet && <PetFace pet={box.pet} />}
