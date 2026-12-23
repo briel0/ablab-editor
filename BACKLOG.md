@@ -92,6 +92,10 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       estresse, 302 draw calls, p95 21–26 ms. **Falta**: CPU 6× e PC da escola.
       O mundo de estresse dá 381 mil triângulos, acima do teto de 300 mil.
 
+0d. **Grudar peças** (23/12/2026). Decisões no CLAUDE.md, seção "Grudar".
+   Fazer no `main`, **antes** da sala de aula (item 13, pausada), e adaptar a
+   sala a ele depois. Não começado.
+
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 
 2. **Limite de triângulos do mundo** (achado nos testes de 16/12/2026)
@@ -113,7 +117,8 @@ construir juntos e também andar e visitar. Ordem decidida: primeiro o mundo
 compartilhado, depois os personagens.
 
 13. **Mundo compartilhado** (sala com código, todos editam o mesmo mundo).
-    Precisa de servidor. Propostas ainda não confirmadas:
+    Precisa de servidor. **Pausada em 23/12/2026** para fazer o Grudar (0d)
+    antes; o trabalho está na `feat/sala`. Propostas ainda não confirmadas:
     - Teto de 300 objetos continua valendo para a sala (~30 por criança).
     - Cada um só mexe no que criou; o professor mexe em tudo.
     - Quem selecionou primeiro segura a peça. Ctrl+Z desfaz só as próprias ações.

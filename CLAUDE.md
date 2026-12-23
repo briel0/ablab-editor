@@ -133,8 +133,35 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
   cotas e restrições. Cada forma ≤ 3 mil triângulos; curvas em passos
   ≤ 15° (lisas no "Com arestas", que marca a partir de 30°).
 
-**Fora da v1:** seleção múltipla/agrupar, Explorer, vários
-mundos.
+**Fora da v1:** seleção múltipla (o quadradinho), Explorer, vários
+mundos. Agrupar entrou como "Grudar" (abaixo).
+
+## Grudar (decidido em 23/12/2026, ainda não feito)
+
+Montar uma coisa com várias peças e mover, girar e copiar tudo junto. Plano
+no `BACKLOG.md`.
+
+- **🔗 Grudar**: com uma peça selecionada, aperta o botão e clica nas outras
+  (elas acendem ao entrar). Enter ou clique no vazio termina. As peças não
+  precisam se encostar.
+- **Selecionar**: o 1º clique pega o conjunto e o 2º pega só a peça, que pode
+  ser movida, escalada, pintada ou apagada sem sair dele.
+- **Soltar**: com uma peça selecionada, tira só ela (sai sem blocos); com o
+  conjunto selecionado, desmonta tudo, e os blocos ficam com a primeira peça
+  (aquela em que o Grudar começou).
+- **Sem camadas**: grudar dois conjuntos faz um só. No formato, cada objeto
+  ganha só o número do grupo, sem hierarquia.
+- **Escala**: o conjunto só escala proporcionalmente (esticar peças giradas
+  daria uma forma torta, que posição/rotação/tamanho não guardam).
+- **Blocos**: o conjunto é um ator só. Ao grudar, as pilhas das peças vão
+  todas para a lista do conjunto. "Mova" e "gire" levam tudo, girando em
+  torno do centro.
+- Valem para o conjunto inteiro: apagar, Ctrl+D, Ctrl+C/V (a cópia leva os
+  blocos), travar, aparência nos blocos (um balão só), "câmera segue" e
+  "outro objeto" (mesmo que antes apontassem para uma peça).
+- A pintura continua por peça, e cada peça conta no `MAX_OBJECTS`.
+- Com o ▶ rodando não se gruda nem solta.
+- Depois: quadradinho do mouse, ímã de encaixe e juntas (rodas que giram).
 
 ## Programação em blocos (decidido em 18/12/2026)
 
