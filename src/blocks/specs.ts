@@ -15,6 +15,7 @@ export const CATEGORIES: { id: Category; name: () => string }[] = [
   { id: 'events', name: () => t('Eventos') },
   { id: 'control', name: () => t('Controle') },
   { id: 'operators', name: () => t('Operadores') },
+  { id: 'variables', name: () => t('Variáveis') },
 ]
 
 interface View {
@@ -96,8 +97,8 @@ export const VIEW: Record<Op, View> = {
 /** Palette order (with a gap before each `null`), like Scratch's flyout. */
 export const PALETTE: Record<Category, (Op | null)[]> = {
   operators: ['add', 'sub', 'mul', 'div', null, 'random', null, 'gt', 'lt', 'eq', null, 'and', 'or', 'not', null, 'join', 'round'],
-  // Filled when the editor learns variables.
-  variables: [],
+  // For the first variable; the palette adds "Criar" and the round blocks above.
+  variables: ['setVar', 'changeVar', null, 'showVar', 'hideVar'],
   motion: ['move', 'rise', null, 'turnRight', 'turnLeft', 'turnAxis', 'setRotation', null, 'goToObj', 'goTo', 'glide', null, 'pointDir', 'pointTo', null, 'changeBy', 'setTo', null, 'camFollow', 'camFree'],
   looks: ['sayFor', 'say', 'thinkFor', 'think', null, 'setColor', null, 'changeSize', 'setSize', null, 'show', 'hide'],
   events: ['flag', 'key', 'clicked', null, 'receive', 'broadcast', 'broadcastWait'],

@@ -82,7 +82,9 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
       22/12/2026 (testado no navegador). O campo acende em amarelo e vale a
       área: o mouse em cima, ou o bloco só encostando (`src/blocks/snap.ts`).
       JS inicial igual; o editor foi a 13,2 KB. **Falta testar com os alunos.**
-   3. Criar, renomear e apagar variáveis, etiquetas na tela.
+   3. Criar, renomear e apagar variáveis, etiquetas na tela. Feito em
+      22/12/2026 (testado no navegador). Apagar leva os blocos junto, também
+      dos passos de desfazer. Teto de 20 variáveis.
    4. Joguinho de prova, mundo de estresse, CLAUDE.md.
 
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.

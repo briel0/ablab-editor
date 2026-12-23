@@ -117,6 +117,29 @@ export function putInput(scripts: readonly Script[], slot: Slot, input: Block): 
   return { scripts: next, displaced }
 }
 
+/** Without every block that uses this variable (it was deleted). Same array if none did. */
+export function removeVariable(scripts: Script[], id: string): Script[] {
+  let found = false
+  const uses = (b: Block) => {
+    const yes = b.args?.var === id
+    found ||= yes
+    return yes
+  }
+  const one = (b: Block): Block => {
+    const inputs = b.inputs && Object.entries(b.inputs).filter(([, input]) => !uses(input)).map(([name, input]) => [name, one(input)] as const)
+    return {
+      ...b,
+      inputs: inputs && (inputs.length ? Object.fromEntries(inputs) : undefined),
+      cond: b.cond && (uses(b.cond) ? null : one(b.cond)),
+      body: b.body && list(b.body),
+      else: b.else && list(b.else),
+    }
+  }
+  const list = (l: Block[]): Block[] => l.filter((b) => !uses(b)).map(one)
+  const next = dropEmpty(scripts.map((s) => ({ ...s, blocks: list(s.blocks) })))
+  return found ? next : scripts
+}
+
 export function addScript(scripts: readonly Script[], x: number, y: number, blocks: Block[]): Script[] {
   return [...scripts, { id: newBlockId(), x: Math.round(x), y: Math.round(y), blocks }]
 }

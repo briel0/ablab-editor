@@ -3,7 +3,7 @@ import { createRunner } from '../src/blocks/run'
 import type { Host, Pose } from '../src/blocks/run'
 import { cloneScripts, countBlocks, parseScripts, parseVariables } from '../src/blocks/ast'
 import type { Block, Script } from '../src/blocks/ast'
-import { setArg } from '../src/blocks/edit'
+import { removeVariable, setArg } from '../src/blocks/edit'
 import { parseWorld } from '../src/persistence'
 
 let n = 0
@@ -156,5 +156,22 @@ describe('saved format', () => {
     expect(parseWorld({ ...base, version: 3 })!.variables).toEqual([])
     expect(parseWorld({ ...base, version: 4, variables: [{ id: 'a', name: 'a', value: 1 }] })!.variables).toHaveLength(1)
     expect(parseWorld({ ...base, version: 5 })).toBeNull()
+  })
+})
+
+describe('deleting a variable', () => {
+  it('takes its blocks with it, wherever they are, and leaves the rest alone', () => {
+    const set = b('setVar', { var: 'pts', value: 1 })
+    const move = b('move', { steps: 2 }, { inputs: { steps: value() } })
+    const wait = b('waitUntil', {}, { cond: op('eq', value(), 1) })
+    const loop = b('forever', {}, { body: [b('changeVar', { var: 'pts', by: 1 }), b('show')] })
+    const list = [script(b('flag'), set, move, wait, loop), script(value()), script(b('flag'), b('hide'))]
+    const next = removeVariable(list, 'pts')
+    expect(next).toHaveLength(2)
+    expect(next[0].blocks.map((x) => x.op)).toEqual(['flag', 'move', 'waitUntil', 'forever'])
+    expect(next[0].blocks[1]).toMatchObject({ args: { steps: 2 }, inputs: undefined })
+    expect(next[0].blocks[2].cond!.inputs).toBeUndefined()
+    expect(next[0].blocks[3].body!.map((x) => x.op)).toEqual(['show'])
+    expect(removeVariable(next, 'pts')).toBe(next)
   })
 })

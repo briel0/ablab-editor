@@ -103,6 +103,7 @@ export interface ScriptBox {
 /** Names for what a field shows. `objName` looks up an object's name (null if it was deleted). */
 export interface Names {
   objName: (id: string) => string | null
+  varName: (id: string) => string | null
   /** The field being typed in: it shows this text, and the block grows with it. */
   draft?: { blockId: string; arg: string; text: string }
 }
@@ -127,6 +128,10 @@ function fieldOf(op: Op, arg: string, value: number | string, names: Names): { f
     case 'target': {
       if (value === SELF) return { field: 'menu', text: t('este objeto') }
       const name = names.objName(value as string)
+      return name === null ? { field: 'menu', text: '?', bad: true } : { field: 'menu', text: name }
+    }
+    case 'var': {
+      const name = names.varName(value as string)
       return name === null ? { field: 'menu', text: '?', bad: true } : { field: 'menu', text: name }
     }
     default: // axis, msg
@@ -161,6 +166,14 @@ function layoutRow(label: string, b: Block, names: Names, loc: Loc, startX: numb
     if (arg === 'flag') {
       pieces.push({ kind: 'flag', x, w: 24 })
       x += 24 + PAD
+      continue
+    }
+    // The round variable block is just its name, no menu (like Scratch's).
+    if (b.op === 'variable') {
+      const text = names.varName(String(b.args?.var)) ?? '?'
+      const w = textWidth(text)
+      pieces.push({ kind: 'label', x, w, text })
+      x += w + PAD
       continue
     }
     const input = arg === 'cond' ? b.cond : b.inputs?.[arg]

@@ -27,6 +27,37 @@ const live = new Map<string, { value?: number | string; visible?: boolean }>()
 const change = (id: string, p: { value?: number | string; visible?: boolean }) => live.set(id, { ...live.get(id), ...p })
 const variable = (id: string) => useStore.getState().variables.find((v) => v.id === id)
 
+// Labels on the screen, written straight to the DOM: React must not render 30
+// times a second. Only what changed is touched.
+let monitors: HTMLDivElement | null = null
+let stale = false
+
+const readable = (v: number | string) => (typeof v === 'number' ? v.toLocaleString(LOCALE, { maximumFractionDigits: 6, useGrouping: false }) : v)
+
+function paintMonitors() {
+  stale = false
+  if (!monitors) return
+  const shown = useStore.getState().variables.filter((v) => live.get(v.id)?.visible ?? v.visible)
+  shown.forEach((v, i) => {
+    let el = monitors!.children[i]
+    if (!el) {
+      el = monitors!.appendChild(document.createElement('div'))
+      el.className = 'monitor'
+      el.append(document.createElement('span'), document.createElement('b'))
+    }
+    const [name, value] = el.children
+    const text = String(readable(live.get(v.id)?.value ?? v.value))
+    if (name.textContent !== v.name) name.textContent = v.name
+    if (value.textContent !== text) value.textContent = text
+  })
+  while (monitors.children.length > shown.length) monitors.lastChild!.remove()
+}
+
+const holdMonitors = (el: HTMLDivElement | null) => {
+  monitors = el
+  paintMonitors()
+}
+
 function keepVariables() {
   if (!live.size) return
   const s = useStore.getState()
@@ -85,11 +116,13 @@ const host: Host = {
   getVar: (id) => (variable(id) ? (live.get(id)?.value ?? variable(id)!.value) : undefined),
   setVar: (id, value) => {
     if (variable(id)) change(id, { value })
+    stale = true
   },
   showVar: (id, visible) => {
     if (variable(id)) change(id, { visible })
+    stale = true
   },
-  format: (n) => n.toLocaleString(LOCALE, { maximumFractionDigits: 6, useGrouping: false }),
+  format: (n) => String(readable(n)),
   full: () => useStore.getState().showToast(t('Tem coisa demais acontecendo ao mesmo tempo! Alguns blocos não vão rodar.')),
 }
 
@@ -106,11 +139,13 @@ function restore() {
     looks.untint(g)
   }
   looks.reset()
+  paintMonitors()
   sceneApi.invalidate()
 }
 
 function tick() {
   runner?.step()
+  if (stale) paintMonitors()
   if (looks.track()) dirty = true
   if (dirty) sceneApi.invalidate()
   dirty = false
@@ -214,6 +249,14 @@ export default function Stage() {
     window.addEventListener('blur', blur)
     // "Novo" or "Abrir" while running: the world changed, stop.
     const unsubscribe = useStore.subscribe((s, prev) => {
+      if (s.variables !== prev.variables) {
+        // The checkbox in the palette beats an earlier "mostre" / "esconda".
+        for (const v of s.variables) {
+          const was = prev.variables.find((p) => p.id === v.id)
+          if (was && was.visible !== v.visible) delete live.get(v.id)?.visible
+        }
+        paintMonitors()
+      }
       if (s.objects !== prev.objects) stop(false)
       else if (s.mode === 'paint' && prev.mode !== 'paint') stop()
     })
@@ -227,6 +270,8 @@ export default function Stage() {
   }, [])
 
   return (
+    <>
+    <div ref={holdMonitors} className="monitors" />
     <div className="stage-controls">
       <button className={running ? 'flag on' : 'flag'} title={t('Rodar os blocos')} aria-label={t('Rodar os blocos')} onClick={go}>
         <svg viewBox="0 0 24 24" width="22" height="22">
@@ -257,5 +302,6 @@ export default function Stage() {
         </button>
       )}
     </div>
+    </>
   )
 }

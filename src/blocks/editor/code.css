@@ -29,6 +29,7 @@
 .blk-events { --fill: #ffbf00; --dark: #e6ac00; --line: #cc9900; }
 .blk-control { --fill: #ffab19; --dark: #ec9c13; --line: #cf8b17; }
 .blk-operators { --fill: #59c059; --dark: #46b946; --line: #389438; }
+.blk-variables { --fill: #ff8c1a; --dark: #ff8000; --line: #db6e00; }
 .blk-shape { fill: var(--fill); stroke: var(--line); }
 /* The slot a dragged round or hexagon block will go into. */
 .blk-target { fill: rgb(255 230 0 / 0.55); stroke: #ffe600; stroke-width: 6; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.7)); }
@@ -78,9 +79,18 @@
 .code.contrast .blk-events { --fill: #ffd966; --dark: #ffecb3; --line: #7a5c00; }
 .code.contrast .blk-control { --fill: #ffbe4c; --dark: #ffdea6; --line: #7d5208; }
 .code.contrast .blk-operators { --fill: #7ece7e; --dark: #b5e3b5; --line: #1f5e1f; }
+.code.contrast .blk-variables { --fill: #ffa54c; --dark: #ffcc99; --line: #7a3d00; }
 .code.contrast .blk-text { fill: #000; }
 .code.contrast .blk-box, .code.contrast .blk-swatch { stroke: #000; }
 .code.contrast .blk-pole, .code.contrast .blk-pole + path { stroke: #14450f; }
+/* Variables in the palette: "Criar", the on-screen checkbox and the ⋯ menu. */
+.flyout-button { cursor: pointer; }
+.flyout-button rect { fill: #fff; stroke: #c6c6c6; }
+.flyout-button:hover rect { fill: #e9f1fc; }
+.flyout-button text { font: 500 12pt 'Helvetica Neue', 'Segoe UI', Helvetica, Arial, sans-serif; fill: #575e75; dominant-baseline: central; pointer-events: none; }
+.flyout-check rect { fill: #fff; stroke: #c6c6c6; stroke-width: 1.5; }
+.flyout-check.on rect { fill: #4c97ff; stroke: #3373cc; }
+.flyout-check path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .code-title {
   /* Out of the flow: the SVG must start at the code area's top-left (drag math). */
   position: absolute; top: 0; left: 0; z-index: 2; padding: 8px 12px; white-space: nowrap;

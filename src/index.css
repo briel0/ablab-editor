@@ -329,6 +329,16 @@ body.stage-full .stage-controls .full { margin-left: auto; }
 /* ⛶: the small stage takes the whole window. */
 body.stage-full .app.code .viewport { position: fixed; inset: 0; z-index: 40; background: #9fd3ff; }
 .stage-controls .full { color: var(--tinta); font-size: 20px; line-height: 1; }
+/* Variables on the screen, like Scratch's monitors. */
+.monitors { position: absolute; top: 46px; left: 6px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
+.monitor {
+  display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 3px 4px 3px 8px;
+  background: #e6f0ff; border: 1px solid #c4ccda; border-radius: 6px; font-size: 13px; font-weight: 700; color: #575e75;
+}
+.monitor b {
+  min-width: 28px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 1px 6px; text-align: center; color: #fff; background: #ff8c1a; border-radius: 4px;
+}
 .bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .bubble {
   position: absolute; max-width: 180px; padding: 6px 10px; transform: translate(-50%, calc(-100% - 10px));

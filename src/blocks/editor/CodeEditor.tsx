@@ -2,23 +2,25 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ReactNode } from 'react'
 import { useStore } from '../../store'
 import type { SceneObject } from '../../store'
-import { BLOCK_HISTORY_LIMIT, BLOCKS_PER_ACTOR_MAX } from '../../config'
+import { BLOCK_HISTORY_LIMIT, BLOCKS_PER_ACTOR_MAX, MAX_VARIABLES } from '../../config'
 import { setCodeHistory } from '../../actions'
 import { t } from '../../i18n'
 import { AXES, countBlocks, isEnd, KEYS, opSpec, SELF, STOP_OPTIONS } from '../ast'
-import type { Block, Op, Script } from '../ast'
+import type { Block, Op, Script, Variable } from '../ast'
 import {
   addScript, freshCopy, getList, insertAt, messagesIn, moveScript, prependTo, putInput, setArg, takeFrom,
-  takeInput, takeOne, targetsIn, toFront, canInsert,
+  takeInput, takeOne, targetsIn, toFront, canInsert, removeVariable,
 } from '../edit'
 import type { Loc, Slot } from '../edit'
 import { pickSlot } from '../snap'
-import { fieldWidth, hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf } from '../layout'
+import { fieldWidth, hatRoom, layoutBlock, layoutScript, SCALE, setLayoutPet, spotsOf, textWidth } from '../layout'
 import type { BlockBox, Names, Pet, ScriptBox, SlotSpot, Spot } from '../layout'
 import { CATEGORIES, KEY_NAMES, PALETTE, paletteBlock, STOP_NAMES } from '../specs'
 import type { Category } from '../specs'
 import { BlockShape, GHOST, StackView } from './BlockView'
 import ColorPicker from './ColorPicker'
+import VariableDialog from './VariableDialog'
+import type { VariableAsk } from './VariableDialog'
 import './code.css'
 
 // The Programar tab: categories, palette (flyout) and the actor's code area,
@@ -81,7 +83,45 @@ function step(id: string | null, back: boolean) {
 }
 
 const objName = (id: string) => useStore.getState().objects[id]?.name ?? null
-const NAMES: Names = { objName }
+const varName = (id: string) => useStore.getState().variables.find((v) => v.id === id)?.name ?? null
+const NAMES: Names = { objName, varName }
+
+/** Every actor's blocks without the ones that use a variable. */
+const withoutVariable = (id: string) =>
+  Object.fromEntries(
+    Object.entries(useStore.getState().scripts)
+      .map(([actor, list]) => [actor, removeVariable(list, id)] as const)
+      .filter(([, list]) => list.length),
+  )
+
+/** How many blocks deleting this variable takes with it. */
+function blocksUsing(id: string) {
+  const total = (m: Record<string, Script[]>) => Object.values(m).reduce((n, list) => n + countBlocks(list), 0)
+  return total(useStore.getState().scripts) - total(withoutVariable(id))
+}
+
+/** Deletes a variable and its blocks, from the undo steps too: they must not come back broken. */
+function deleteVariable(id: string) {
+  const scripts = withoutVariable(id)
+  for (const [actor, h] of histories) {
+    const clean = (steps: Script[][], now: Script[]) => {
+      const out = steps.map((s) => removeVariable(s, id))
+      // A step that no longer changes anything would look like a dead button.
+      return out.filter((s, i) => JSON.stringify(s) !== JSON.stringify(out[i + 1] ?? now))
+    }
+    h.past = clean(h.past, scripts[actor] ?? EMPTY)
+    h.future = clean(h.future, scripts[actor] ?? EMPTY)
+  }
+  const s = useStore.getState()
+  useStore.setState({ scripts, variables: s.variables.filter((v) => v.id !== id) })
+  syncCanUndo(s.selectedId)
+}
+
+const askNewVariable = (open: (a: VariableAsk) => void) => {
+  if (useStore.getState().variables.length >= MAX_VARIABLES)
+    return useStore.getState().showToast(t('Já tem {n} variáveis! Apague alguma para criar outra.', { n: MAX_VARIABLES }))
+  open({ kind: 'new' })
+}
 
 /** Where something was grabbed. */
 type Grab =
@@ -187,6 +227,12 @@ export default function CodeEditor() {
   const saved = useStore((s) => (s.selectedId ? s.scripts[s.selectedId] : undefined)) ?? EMPTY
   // Object names show in "aponte para [Casa]": re-layout when the world changes.
   const objects = useStore((s) => s.objects)
+  const variables = useStore((s) => s.variables)
+  const [ask, setAsk] = useState<VariableAsk | null>(null)
+  const variableMenu = (id: string) => [
+    { label: t('Renomear variável'), on: () => setAsk({ kind: 'rename', id }) },
+    { label: t('Apagar variável'), on: () => setAsk({ kind: 'delete', id, blocks: blocksUsing(id) }) },
+  ]
 
   const [drag, setDrag] = useState<Drag | null>(null)
   const [target, setTarget] = useState<Target>(null)
@@ -306,7 +352,7 @@ export default function CodeEditor() {
   const boxes = useMemo(() => {
     const names = edit ? { ...NAMES, draft: { blockId: edit.blockId, arg: edit.arg, text: edit.value } } : NAMES
     return shown.map((s) => layoutScript(s, names))
-  }, [shown, objects, pet, edit])
+  }, [shown, objects, variables, pet, edit])
 
   // Block id -> its box, for clicks.
   const byId = useMemo(() => {
@@ -576,6 +622,9 @@ export default function CodeEditor() {
         ],
       })
     }
+    if (kind === 'var') {
+      return setMenu({ ...below, items: [...useStore.getState().variables.map((v) => opt(v.name, v.id)), ...variableMenu(String(value))] })
+    }
     if (kind === 'target') {
       const st = useStore.getState()
       const used = targetsIn(Object.values(st.scripts)).filter((o) => o !== SELF && st.objects[o])
@@ -690,7 +739,21 @@ export default function CodeEditor() {
 
   return (
     <section className={contrast ? 'code contrast' : 'code'} onContextMenu={(e) => e.preventDefault()}>
-      <Palette actor={actor} pet={pet} flyout={flyout} onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)} />
+      <Palette
+        actor={actor}
+        pet={pet}
+        flyout={flyout}
+        onGrab={(e, el, block) => onBlockDown(e, el, { from: 'palette', block }, null, null)}
+        onNewVariable={() => askNewVariable(setAsk)}
+        onVariableMenu={(e, id) => {
+          e.preventDefault()
+          e.stopPropagation()
+          // The menu lives in the code area: next to the palette, at the mouse's height.
+          const r = ws.current!.getBoundingClientRect()
+          setMenu({ x: 4, y: Math.max(4, Math.min(e.clientY - r.top, r.height - 100)), items: variableMenu(id) })
+        }}
+      />
+      {ask && <VariableDialog key={ask.kind + ('id' in ask ? ask.id : '')} ask={ask} onClose={() => setAsk(null)} onDelete={deleteVariable} />}
       <div className="code-zoom">
         <button title={t('Bichinho nos blocos')} aria-label={t('Bichinho nos blocos')} aria-expanded={petMenu} onClick={() => setPetMenu(!petMenu)}>
           {pet === 'cat' ? '🐱' : pet === 'dog' ? '🐶' : '🐾'}
@@ -857,11 +920,21 @@ function FieldInput({ edit, onChange, onDone }: { edit: Edit; onChange: (v: stri
 // ---- palette ----
 
 const HEADER_H = 40
+const BUTTON_H = 36
 const GAP = 24
 
 function Palette({
-  actor, pet, flyout, onGrab,
-}: { actor: SceneObject | null; pet: Pet | null; flyout: React.RefObject<HTMLDivElement | null>; onGrab: (e: React.PointerEvent, el: Element, b: Block) => void }) {
+  actor, pet, flyout, onGrab, onNewVariable, onVariableMenu,
+}: {
+  actor: SceneObject | null
+  pet: Pet | null
+  flyout: React.RefObject<HTMLDivElement | null>
+  onGrab: (e: React.PointerEvent, el: Element, b: Block) => void
+  onNewVariable: () => void
+  onVariableMenu: (e: React.MouseEvent, id: string) => void
+}) {
+  const variables = useStore((s) => s.variables)
+  const toggle = (id: string) => useStore.getState().setVariables(useStore.getState().variables.map((v) => (v.id === id ? { ...v, visible: !v.visible } : v)))
   const [active, setActive] = useState<Category>('motion')
   const pos = actor?.position
   const round = (n: number) => Math.round(n * 10) / 10
@@ -869,17 +942,31 @@ function Palette({
 
   // Lay the palette out once per actor position (goTo shows where the actor is, like Scratch).
   const content = useMemo(() => {
-    const items: { cat: Category; y: number; header?: true; box?: BlockBox }[] = []
+    const items: { cat: Category; y: number; header?: true; button?: true; variable?: Variable; box?: BlockBox }[] = []
     let y = 8
     for (const c of CATEGORIES) {
       items.push({ cat: c.id, y, header: true })
       y += HEADER_H
-      for (const op of PALETTE[c.id]) {
+      let ops = PALETTE[c.id]
+      let extra: Record<string, string> | undefined
+      if (c.id === 'variables') {
+        items.push({ cat: c.id, y, button: true })
+        y += BUTTON_H + GAP
+        for (const v of variables) {
+          const box = layoutBlock(paletteBlock('variable', { var: v.id }), NAMES, { list: { script: '', steps: [] }, i: 0 }, 46, y)
+          items.push({ cat: c.id, y, box, variable: v })
+          y += box.h + GAP / 2
+        }
+        y += GAP / 2
+        if (variables.length) extra = { var: variables[0].id }
+        else ops = []
+      }
+      for (const op of ops) {
         if (op === null) {
           y += GAP / 2
           continue
         }
-        const over = (op === 'goTo' || op === 'glide') && pos ? { x: round(pos[0]), y: round(pos[1]), z: round(pos[2]) } : undefined
+        const over = (op === 'goTo' || op === 'glide') && pos ? { x: round(pos[0]), y: round(pos[1]), z: round(pos[2]) } : extra
         const b = paletteBlock(op as Op, over)
         if (opSpec(b.op).shape === 'hat') y += hatRoom()
         const box = layoutBlock(b, NAMES, { list: { script: '', steps: [] }, i: 0 }, 12, y)
@@ -888,9 +975,11 @@ function Palette({
       }
       y += GAP
     }
-    return { items, h: y }
+    // Room below the last category, so it can scroll up to the top like the others.
+    const last = items.filter((i) => i.header).pop()!.y
+    return { items, h: Math.max(y, last + 1100) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pos?.[0], pos?.[1], pos?.[2], objectsVersion, pet])
+  }, [pos?.[0], pos?.[1], pos?.[2], objectsVersion, variables, pet])
 
   const headerY = (c: Category) => content.items.find((i) => i.header && i.cat === c)!.y
   const go = (c: Category) => {
@@ -923,13 +1012,47 @@ function Palette({
                 <text key={i} className="flyout-head" x={12} y={it.y + 24}>
                   {CATEGORIES.find((c) => c.id === it.cat)!.name()}
                 </text>
+              ) : it.button ? (
+                <g key={i} className="flyout-button" role="button" transform={`translate(12,${it.y})`} onClick={onNewVariable}>
+                  <rect width={textWidth(t('Criar uma variável')) + 28} height={BUTTON_H} rx={8} />
+                  <text x={14} y={BUTTON_H / 2}>{t('Criar uma variável')}</text>
+                </g>
               ) : (
-                <g
-                  key={i}
-                  className={actor ? 'flyout-block' : 'flyout-block off'}
-                  onPointerDown={(e) => actor && onGrab(e, e.currentTarget, it.box!.block)}
-                >
-                  <BlockShape box={it.box!} />
+                <g key={i}>
+                  {it.variable && (
+                    <g
+                      className={it.variable.visible ? 'flyout-button flyout-check on' : 'flyout-button flyout-check'}
+                      role="checkbox"
+                      aria-checked={it.variable.visible}
+                      aria-label={t('Mostrar na tela')}
+                      transform={`translate(12,${it.box!.y + it.box!.h / 2 - 12})`}
+                      onClick={() => toggle(it.variable!.id)}
+                    >
+                      <title>{t('Mostrar na tela')}</title>
+                      <rect width={24} height={24} rx={6} />
+                      {it.variable.visible && <path d="M6 12 l4 5 l8 -10" />}
+                    </g>
+                  )}
+                  <g
+                    className={actor ? 'flyout-block' : 'flyout-block off'}
+                    onPointerDown={(e) => actor && e.button === 0 && onGrab(e, e.currentTarget, it.box!.block)}
+                    onContextMenu={it.variable && ((e) => onVariableMenu(e, it.variable!.id))}
+                  >
+                    <BlockShape box={it.box!} />
+                  </g>
+                  {it.variable && (
+                    <g
+                      className="flyout-button"
+                      role="button"
+                      aria-label={t('Renomear ou apagar')}
+                      transform={`translate(${46 + it.box!.w + 10},${it.box!.y + it.box!.h / 2 - 15})`}
+                      onClick={(e) => onVariableMenu(e, it.variable!.id)}
+                    >
+                      <title>{t('Renomear ou apagar')}</title>
+                      <rect width={34} height={30} rx={8} />
+                      <text x={8} y={13}>⋯</text>
+                    </g>
+                  )}
                 </g>
               ),
             )}
