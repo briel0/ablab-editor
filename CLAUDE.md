@@ -152,9 +152,15 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
 - **▶ tira uma foto do estado dos objetos e ■ volta para ela** (estilo
   Roblox). Durante a execução o mundo fica travado (alças, colocar, apagar),
   mas **os blocos continuam editáveis**, e o ■ não desfaz os blocos.
-- **Blocos da 1ª versão**: Eventos, Movimento, Aparência, Controle (sem clones)
-  e "tecla pressionada?". Ficam para depois: colisão ("tocando em"),
-  variáveis, operadores, clones, som e Meus blocos.
+- **Blocos**: Eventos, Movimento, Aparência, Controle (sem clones), "tecla
+  pressionada?", Operadores e Variáveis (22/12/2026). Ficam para depois:
+  colisão ("tocando em"), clones, som e Meus blocos.
+- **Encaixe de redondos e hexágonos mais folgado que o do Scratch** (os alunos
+  erram a posição): vale o campo sob o mouse ou o que o bloco estiver
+  encostando (`src/blocks/snap.ts`), e o campo acende em amarelo.
+- **Variáveis**: só "para todos". O valor continua entre uma execução e outra
+  (o ■ não devolve). Apagar uma variável apaga os blocos dela. No máximo
+  `MAX_VARIABLES`. Durante a execução os valores não passam pelo store.
 - **Sem física.** "Travar" vale só no editor: os scripts movem qualquer objeto.
 - **Movimento**: 1 passo = 1 unidade. "gire ↻/↺" e "aponte" são em torno do
   eixo vertical; "gire no eixo" e "mude a rotação" giram em x, y ou z (mesmos
@@ -188,7 +194,10 @@ possível do Scratch (formas, cores, textos, encaixe). Plano e etapas no
   depende do editor. Se arrastar e encaixar não ficarem bons, o plano B é
   trocar só o editor pelo Blockly.
 - **Formato**: no arquivo, cada objeto leva `scripts` (versão 2). Na memória,
-  os scripts ficam em `scripts` no store, por id do objeto.
+  os scripts ficam em `scripts` no store, por id do objeto. As variáveis vão em
+  `variables` no arquivo (versão 4). Ao abrir, o app **corta em silêncio** o
+  que passar de `BLOCKS_PER_ACTOR_MAX` por objeto: mundo gerado por script tem
+  que conferir isso.
 
 ## Pintura (decidido em 18/12/2026)
 

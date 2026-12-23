@@ -85,7 +85,12 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
    3. Criar, renomear e apagar variáveis, etiquetas na tela. Feito em
       22/12/2026 (testado no navegador). Apagar leva os blocos junto, também
       dos passos de desfazer. Teto de 20 variáveis.
-   4. Joguinho de prova, mundo de estresse, CLAUDE.md.
+   4. Joguinho de prova, mundo de estresse, CLAUDE.md. Feito em 22/12/2026.
+      `tools/games/a-lenda-do-cristal.json` (176 objetos, 1458 blocos),
+      jogado até o fim por script no navegador. No PC dev sem limite de CPU:
+      com o jogo, 168 draw calls, 41 mil triângulos, p95 21 ms; no mundo de
+      estresse, 302 draw calls, p95 21–26 ms. **Falta**: CPU 6× e PC da escola.
+      O mundo de estresse dá 381 mil triângulos, acima do teto de 300 mil.
 
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 
