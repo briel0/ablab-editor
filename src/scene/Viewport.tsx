@@ -102,7 +102,11 @@ export function Viewport() {
         gl={{ antialias: DEV_AA, powerPreference: 'high-performance' }}
         camera={{ fov: FOV_DEG, near: 0.1, far: 1000 }}
         onPointerMissed={(e) => {
-          if (e.button === 0 && !gizmoHovered()) useStore.getState().select(null)
+          if (e.button !== 0 || gizmoHovered()) return
+          const s = useStore.getState()
+          // A click on nothing first ends gluing, keeping the set selected.
+          if (s.gluing) s.setGluing(false)
+          else s.select(null)
         }}
       >
         <SceneBridge />

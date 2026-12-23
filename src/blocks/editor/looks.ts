@@ -3,7 +3,8 @@
 
 import { Box3, Color, Quaternion, Vector3 } from 'three'
 import type { Material, Mesh, MeshLambertMaterial, Object3D, Scene } from 'three'
-import { boundsOf, registry, sceneApi } from '../../scene/sceneApi'
+import { boundsOf, sceneApi } from '../../scene/sceneApi'
+import { actorObject } from '../../scene/rig'
 import { keepSkin } from '../../paint/skin'
 import { materialFor } from '../../scene/parts'
 
@@ -59,7 +60,7 @@ function place() {
   const { camera, canvas } = sceneApi
   if (!camera || !canvas) return
   for (const [id, el] of balloons) {
-    const g = registry.get(id)
+    const g = actorObject(id)
     if (!g || !g.visible) {
       el.hidden = true
       continue
@@ -100,7 +101,7 @@ const UP = new Vector3(0, 1, 0)
 /** Starts behind the object; then moves and turns with it (the mouse still orbits and zooms). */
 export function follow(id: string | null) {
   const cam = sceneApi.camera
-  const g = id ? registry.get(id) : null
+  const g = id ? actorObject(id) : null
   if (!g || !cam) return void (followed = null)
   if (followed === id) return
   followed = id
@@ -116,7 +117,7 @@ export function follow(id: string | null) {
 /** Once per step. true = the camera moved. */
 export function track(): boolean {
   const cam = sceneApi.camera
-  const g = followed ? registry.get(followed) : null
+  const g = followed ? actorObject(followed) : null
   if (!g || !cam) return false
   const turn = g.rotation.y - lastYaw
   if (!turn && g.position.equals(last)) return false

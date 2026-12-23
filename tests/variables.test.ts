@@ -155,7 +155,7 @@ describe('saved format', () => {
     const base = { app: 'ablab', objects: [] }
     expect(parseWorld({ ...base, version: 3 })!.variables).toEqual([])
     expect(parseWorld({ ...base, version: 4, variables: [{ id: 'a', name: 'a', value: 1 }] })!.variables).toHaveLength(1)
-    expect(parseWorld({ ...base, version: 5 })).toBeNull()
+    expect(parseWorld({ ...base, version: 6 })).toBeNull()
   })
 })
 

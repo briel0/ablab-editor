@@ -59,6 +59,12 @@ function syncCanUndo(id: string | null) {
   const h = id ? histories.get(id) : null
   useStore.setState({ codeCanUndo: !!h?.past.length, codeCanRedo: !!h?.future.length })
 }
+// Grudar / Soltar moved blocks between actors: old steps would undo into the wrong one.
+useStore.subscribe((s, prev) => {
+  if (s.ownerRev === prev.ownerRev) return
+  histories.clear()
+  syncCanUndo(s.selectedId)
+})
 function commit(id: string, next: Script[]) {
   const s = useStore.getState()
   if (!s.objects[id]) return

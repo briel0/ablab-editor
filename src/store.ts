@@ -1,8 +1,10 @@
 import { create } from 'zustand'
-import { MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './config'
+import { BLOCKS_PER_ACTOR_MAX, MAX_OBJECTS, DEFAULT_GRID_STEP, DEFAULT_ROTATE_STEP_DEG } from './config'
 import { track } from './analytics'
 import { t } from './i18n'
-import { cloneScripts } from './blocks/ast'
+import { cloneScripts, countBlocks } from './blocks/ast'
+import { leaderOf, leaveGroups, membersOf, moveScripts, ownersOf, redistribute } from './groups'
+import type { Owners } from './groups'
 import type { Script, Variable } from './blocks/ast'
 import type { Paint } from './paint/paints'
 
@@ -38,6 +40,15 @@ export interface SceneObject {
   rotation: Vec3
   scale: Vec3
   anchored: boolean
+  /** Glued set: the id of its leader piece (see groups.ts). */
+  group?: string
+}
+
+/** One object to add: several at once are one undo step. */
+export interface NewObject {
+  obj: Omit<SceneObject, 'id' | 'group'>
+  scripts?: readonly Script[]
+  paint?: Paint | null
 }
 
 interface World {
@@ -57,7 +68,13 @@ export type PaintMap = Record<string, Paint>
  * object keeps its scripts here, so undoing the delete brings them back.
  * Only replacing the whole world (open a file, new world) carries the scripts.
  */
-type HistoryEntry = World & { scripts?: ScriptMap; paints?: PaintMap; variables?: Variable[] }
+type HistoryEntry = World & {
+  scripts?: ScriptMap
+  paints?: PaintMap
+  variables?: Variable[]
+  /** Grudar/Soltar move blocks between pieces: only who had each stack is kept. */
+  owners?: Owners
+}
 
 const HISTORY_LIMIT = 100
 export const WORLD_NAME_MAX = 40
@@ -90,7 +107,13 @@ interface State extends World {
   /** Bumped when a paint's saved data is ready, so the autosave runs. */
   paintRev: number
   selectedId: string | null
-  /** Align mode (L): null = off; refId null = waiting for the guide object. */
+  /** Only the selected piece, not the whole set it is glued in. */
+  piece: boolean
+  /** 🔗 Grudar is on: clicking a piece glues it to the selection. */
+  gluing: boolean
+  /** Bumped when blocks change actors (the editor drops its undo stacks). */
+  ownerRev: number
+  /** Align mode (L) (L): null = off; refId null = waiting for the guide object. */
   align: { refId: string | null } | null
   tool: Tool
   sketchMode: SketchMode
@@ -120,8 +143,20 @@ interface State extends World {
 
   /** `scripts` (duplicating, pasting) are copied with fresh ids; `paint` is shared. */
   add: (obj: Omit<SceneObject, 'id'>, scripts?: readonly Script[], paint?: Paint | null) => string | null
+  /** Adds several objects (a copy of a set: `glued`); the first one leads. */
+  addMany: (list: readonly NewObject[], glued: boolean) => string | null
   update: (id: string, patch: Partial<SceneObject>) => void
-  remove: (id: string) => void
+  /** Several objects in one undo step. */
+  updateMany: (patches: Record<string, Partial<SceneObject>>) => void
+  /** Removes these objects, taking them out of their sets first. */
+  remove: (ids: readonly string[]) => void
+  setGluing: (on: boolean) => void
+  /** Glues the set of `id` to the selected one. */
+  glue: (id: string) => void
+  /** A single piece leaves its set; a whole set comes apart. */
+  unglue: () => void
+  /** Selects one piece of a set, without the rest. */
+  dive: (id: string) => void
   setMode: (mode: Mode) => void
   setPicking: (fn: ((id: string) => void) | null) => void
   select: (id: string | null) => void
@@ -179,32 +214,54 @@ const prefsOf = (s: Prefs): Prefs => ({ viewMode: s.viewMode, gridOn: s.gridOn, 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 // Snapshots are cheap: updates are immutable, so we keep references.
-function snapshot(s: State, withScripts = false): Pick<State, 'past' | 'future'> {
+function snapshot(s: State, withScripts = false, owners?: Owners): Pick<State, 'past' | 'future'> {
   const entry: HistoryEntry = { objects: s.objects, order: s.order }
   if (withScripts) {
     entry.scripts = s.scripts
     entry.paints = s.paints
     entry.variables = s.variables
   }
+  if (owners && Object.keys(owners).length) entry.owners = owners
   const past = [...s.past, entry]
   if (past.length > HISTORY_LIMIT) past.shift()
   return { past, future: [] }
 }
 
-// The step undo/redo puts on the other stack: with the scripts only when the
-// step it applies swaps them (a whole-world replace).
-function current(s: State, withScripts: boolean): HistoryEntry {
-  return withScripts
-    ? { objects: s.objects, order: s.order, scripts: s.scripts, paints: s.paints, variables: s.variables }
-    : { objects: s.objects, order: s.order }
+/** For a step that moves blocks between actors: the state change plus who had each stack. */
+function regroup(s: State, objects: State['objects'], scripts: ScriptMap, order = s.order) {
+  const moved = new Set<string>()
+  for (const [actor, list] of Object.entries(s.scripts)) if (scripts[actor] !== list) for (const x of list) moved.add(x.id)
+  const owners = ownersOf(s.scripts, moved)
+  return { ...snapshot(s, false, owners), objects, order, scripts, ownerRev: moved.size ? s.ownerRev + 1 : s.ownerRev }
 }
 
-// After undo/redo: keep the selection (and align mode) only if still there.
-function keepSelection(s: State, w: World): Pick<State, 'selectedId' | 'align'> {
-  const selectedId = s.selectedId && w.objects[s.selectedId] ? s.selectedId : null
+// The step undo/redo puts on the other stack: with the scripts only when the
+// step it applies swaps them (a whole-world replace), or with who holds each
+// stack now when it moves them.
+function current(s: State, applying: HistoryEntry): HistoryEntry {
+  if (applying.scripts)
+    return { objects: s.objects, order: s.order, scripts: s.scripts, paints: s.paints, variables: s.variables }
+  const entry: HistoryEntry = { objects: s.objects, order: s.order }
+  if (applying.owners) entry.owners = ownersOf(s.scripts, new Set(Object.keys(applying.owners)))
+  return entry
+}
+
+// What undo/redo changes. The selection (and align mode) stays only if still there.
+function apply(s: State, { owners, ...entry }: HistoryEntry): Partial<State> {
+  let selectedId = s.selectedId && entry.objects[s.selectedId] ? s.selectedId : null
+  const group = selectedId ? entry.objects[selectedId].group : undefined
+  const piece = s.piece && !!group
+  if (group && !piece) selectedId = group
   const refId = s.align?.refId
-  const align = selectedId && s.align && (!refId || w.objects[refId]) ? s.align : null
-  return { selectedId, align }
+  const align = selectedId && s.align && (!refId || entry.objects[refId]) ? s.align : null
+  return {
+    ...entry,
+    ...(owners ? { scripts: redistribute(s.scripts, owners), ownerRev: s.ownerRev + 1 } : {}),
+    selectedId,
+    piece,
+    gluing: false,
+    align,
+  }
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -214,7 +271,7 @@ export const useStore = create<State>((set, get) => ({
   running: false,
   hoverId: null,
   setHover: (hoverId) => set({ hoverId }),
-  setRunning: (running) => set({ running }),
+  setRunning: (running) => set(running ? { running, gluing: false } : { running }),
   picking: null,
   codeCanUndo: false,
   codeCanRedo: false,
@@ -223,6 +280,9 @@ export const useStore = create<State>((set, get) => ({
   paints: {},
   paintRev: 0,
   selectedId: null,
+  piece: false,
+  gluing: false,
+  ownerRev: 0,
   align: null,
   tool: 'select',
   sketchMode: 'lines',
@@ -242,52 +302,113 @@ export const useStore = create<State>((set, get) => ({
   saveNotice: null,
   worldName: '',
 
-  add: (obj, scripts, paint) => {
+  add: (obj, scripts, paint) => get().addMany([{ obj, scripts, paint }], false),
+
+  addMany: (list, glued) => {
     const s = get()
-    if (s.order.length >= MAX_OBJECTS) {
+    if (!list.length) return null
+    if (s.order.length + list.length > MAX_OBJECTS) {
       s.showToast(t('Seu mundo já tem {n} objetos! Apague alguns para colocar mais.', { n: MAX_OBJECTS }))
       return null
     }
-    const id = newId()
-    set({
-      ...snapshot(s),
-      objects: { ...s.objects, [id]: { ...obj, id } },
-      order: [...s.order, id],
-      selectedId: id,
-      ...(scripts?.length ? { scripts: { ...s.scripts, [id]: cloneScripts(scripts) } } : {}),
-      ...(paint ? { paints: { ...s.paints, [id]: paint } } : {}),
-    })
-    track('object_added', { kind: obj.kind })
-    return id
-  },
-
-  update: (id, patch) => {
-    const s = get()
-    const cur = s.objects[id]
-    if (!cur) return
-    set({ ...snapshot(s), objects: { ...s.objects, [id]: { ...cur, ...patch } } })
-  },
-
-  remove: (id) => {
-    const s = get()
-    if (!s.objects[id]) return
+    const ids = list.map(newId)
+    const group = glued && ids.length > 1 ? ids[0] : undefined
     const objects = { ...s.objects }
-    delete objects[id]
+    const scripts = { ...s.scripts }
+    const paints = { ...s.paints }
+    list.forEach((item, i) => {
+      const id = ids[i]
+      objects[id] = { ...item.obj, id, ...(group ? { group } : {}) }
+      if (item.scripts?.length) scripts[id] = cloneScripts(item.scripts)
+      if (item.paint) paints[id] = item.paint
+    })
+    set({ ...snapshot(s), objects, scripts, paints, order: [...s.order, ...ids], selectedId: ids[0], piece: false, gluing: false })
+    for (const item of list) track('object_added', { kind: item.obj.kind })
+    return ids[0]
+  },
+
+  update: (id, patch) => get().updateMany({ [id]: patch }),
+
+  updateMany: (patches) => {
+    const s = get()
+    const ids = Object.keys(patches).filter((id) => s.objects[id])
+    if (!ids.length) return
+    const objects = { ...s.objects }
+    for (const id of ids) objects[id] = { ...objects[id], ...patches[id] }
+    set({ ...snapshot(s), objects })
+  },
+
+  remove: (ids) => {
+    const s = get()
+    const gone = new Set(ids.filter((id) => s.objects[id]))
+    if (!gone.size) return
+    const left = leaveGroups(s.objects, s.order, s.scripts, gone)
+    // A deleted object keeps its own blocks, so undoing brings them back.
+    for (const id of gone) delete left.objects[id]
+    const selectedGone = !!s.selectedId && gone.has(s.selectedId)
     set({
-      ...snapshot(s),
-      objects,
-      order: s.order.filter((o) => o !== id),
-      selectedId: s.selectedId === id ? null : s.selectedId,
-      align: s.selectedId === id || s.align?.refId === id ? null : s.align,
+      ...regroup(s, left.objects, left.scripts, s.order.filter((o) => !gone.has(o))),
+      selectedId: selectedGone ? null : s.selectedId,
+      piece: selectedGone ? false : s.piece && !!left.objects[s.selectedId!]?.group,
+      gluing: false,
+      align: selectedGone || (s.align?.refId && gone.has(s.align.refId)) ? null : s.align,
     })
   },
+
+  setGluing: (gluing) => set({ gluing, ...(gluing ? { tool: 'select' as Tool, align: null } : {}) }),
+
+  glue: (id) => {
+    const s = get()
+    if (!s.selectedId || !s.objects[id]) return
+    const a = leaderOf(s.objects, s.selectedId)
+    const b = leaderOf(s.objects, id)
+    if (a === b) return
+    const first = membersOf(s.objects, s.order, a)
+    const added = membersOf(s.objects, s.order, b)
+    if ([...first, ...added].some((m) => s.objects[m].anchored))
+      return s.showToast(t('Peça travada 🔒 não gruda. Destrave primeiro.'))
+    if (countBlocks(s.scripts[a] ?? []) + countBlocks(s.scripts[b] ?? []) > BLOCKS_PER_ACTOR_MAX)
+      return s.showToast(t('Os blocos dessas peças juntos passam de {n}. Apague alguns para grudar.', { n: BLOCKS_PER_ACTOR_MAX }))
+    const objects = { ...s.objects }
+    for (const m of [...first, ...added]) objects[m] = { ...objects[m], group: a }
+    set({ ...regroup(s, objects, moveScripts(s.scripts, b, a)), selectedId: a, piece: false })
+  },
+
+  unglue: () => {
+    const s = get()
+    const id = s.selectedId
+    if (!id || !s.objects[id]?.group) return
+    const leaving = new Set(s.piece ? [id] : membersOf(s.objects, s.order, id))
+    // Coming apart whole, the blocks stay with the leader.
+    const { objects, scripts } = leaveGroups(s.objects, s.order, s.scripts, leaving)
+    set({ ...regroup(s, objects, scripts), piece: false, gluing: false })
+  },
+
+  dive: (id) => set((s) => (s.objects[id]?.group ? { selectedId: id, piece: true, gluing: false, align: null } : {})),
 
   // Programar and Pintar: plain selecting only (no handles, no drawing, no align).
-  setMode: (mode) => set({ mode, picking: null, ...(mode !== 'build' ? { tool: 'select' as Tool, align: null } : {}) }),
+  setMode: (mode) =>
+    set((s) => {
+      const next: Partial<State> = { mode, picking: null, gluing: false }
+      if (mode !== 'build') Object.assign(next, { tool: 'select' as Tool, align: null })
+      const glued = s.selectedId ? s.objects[s.selectedId]?.group : undefined
+      // Programar works on the whole set; Pintar on one piece at a time.
+      if (glued && mode === 'code') Object.assign(next, { selectedId: glued, piece: false })
+      if (glued && mode === 'paint' && !s.piece) next.selectedId = null
+      return next
+    }),
   setPicking: (picking) => set({ picking }),
-  select: (id) => set((s) => (id === s.selectedId ? {} : { selectedId: id, align: null })),
+  // Clicking a glued piece takes the whole set, unless already working inside it.
+  select: (id) =>
+    set((s) => {
+      const group = id ? s.objects[id]?.group : undefined
+      const inside = !!group && s.piece && !!s.selectedId && s.objects[s.selectedId]?.group === group
+      const piece = !!group && (s.mode === 'paint' || (s.mode === 'build' && inside))
+      const selectedId = group && !piece ? group : id
+      return selectedId === s.selectedId && piece === s.piece ? {} : { selectedId, piece, gluing: false, align: null }
+    }),
   setAlign: (align) => set({ align }),
-  setTool: (tool) => set({ tool, align: null }),
+  setTool: (tool) => set({ tool, align: null, gluing: false }),
   setSketchMode: (sketchMode) => set({ sketchMode }),
   setSketchOp: (sketchOp) => set({ sketchOp }),
   setPolygonSides: (n) =>
@@ -305,24 +426,14 @@ export const useStore = create<State>((set, get) => ({
     const s = get()
     const prev = s.past[s.past.length - 1]
     if (!prev) return
-    set({
-      past: s.past.slice(0, -1),
-      future: [current(s, !!prev.scripts), ...s.future],
-      ...prev,
-      ...keepSelection(s, prev),
-    })
+    set({ past: s.past.slice(0, -1), future: [current(s, prev), ...s.future], ...apply(s, prev) })
   },
 
   redo: () => {
     const s = get()
     const next = s.future[0]
     if (!next) return
-    set({
-      past: [...s.past, current(s, !!next.scripts)],
-      future: s.future.slice(1),
-      ...next,
-      ...keepSelection(s, next),
-    })
+    set({ past: [...s.past, current(s, next)], future: s.future.slice(1), ...apply(s, next) })
   },
 
   setScripts: (id, scripts) =>
@@ -339,9 +450,9 @@ export const useStore = create<State>((set, get) => ({
   setVariables: (variables) => set({ variables }),
 
   loadWorld: (world, scripts = {}, paints = {}, variables = []) =>
-    set({ ...world, scripts, paints, variables, past: [], future: [], selectedId: null, align: null }),
+    set({ ...world, scripts, paints, variables, past: [], future: [], selectedId: null, piece: false, gluing: false, align: null }),
   replaceWorld: (world, scripts = {}, paints = {}, variables = []) =>
-    set((s) => ({ ...snapshot(s, true), ...world, scripts, paints, variables, selectedId: null, align: null })),
+    set((s) => ({ ...snapshot(s, true), ...world, scripts, paints, variables, selectedId: null, piece: false, gluing: false, align: null })),
 
   showToast: (msg) => set({ toast: msg }),
   setSaveNotice: (saveNotice) => set({ saveNotice }),

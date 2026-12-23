@@ -72,7 +72,7 @@ describe('paint in the world', () => {
 
   it('comes back with a delete or a new world undone', () => {
     const paint = load()
-    useStore.getState().remove('a')
+    useStore.getState().remove(['a'])
     useStore.getState().undo()
     expect(useStore.getState().paints.a).toBe(paint)
     useStore.getState().replaceWorld({ objects: {}, order: [] })

@@ -2,12 +2,14 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useShallow } from 'zustand/react/shallow'
-import { LineBasicMaterial, MeshBasicMaterial, Vector3 } from 'three'
-import type { Group, Object3D } from 'three'
+import { Box3, LineBasicMaterial, MeshBasicMaterial, Vector3 } from 'three'
+import type { Group, Object3D, Vector2 } from 'three'
 import { MODEL_BY_ID } from '../catalog/catalog'
 import { instantiateModel } from './models'
 import { profileOf, sketchGeometry, sketchKey, sweepSketchGeometries } from './sketchGeometry'
 import { useStore } from '../store'
+import { leaderOf, membersOf } from '../groups'
+import { commitPose, Rig } from './rig'
 import type { SceneObject } from '../store'
 import { paintOf } from '../paint/paints'
 import type { Paint } from '../paint/paints'
@@ -56,6 +58,7 @@ export function WorldObjects() {
 }
 
 const half = new Vector3()
+const DRAG_PX = 4 // less than this is a click
 
 // Each object subscribes only to its own record (performance rule 6).
 const ObjectView = memo(function ObjectView({ id }: { id: string }) {
@@ -83,40 +86,67 @@ const ObjectView = memo(function ObjectView({ id }: { id: string }) {
     e.stopPropagation()
     const s = useStore.getState()
     if (s.picking) {
-      s.picking(id)
+      s.picking(leaderOf(s.objects, id))
       return s.setPicking(null)
     }
+    if (s.gluing) return s.glue(id)
+    // A second click on a set already selected goes into the piece.
+    const wasWhole = !!obj.group && !s.piece && s.selectedId === obj.group
     s.select(id)
-    if (s.running) sceneApi.stageClick?.(id)
+    if (s.running) sceneApi.stageClick?.(leaderOf(s.objects, id))
     // In Programar and Pintar the world only selects.
-    if (s.mode !== 'build' || s.running || s.tool !== 'select' || obj.anchored || !ref.current) return
+    if (s.mode !== 'build' || s.running || !ref.current) return
 
-    // Surface drag: move the Object3D directly, commit to the store on release.
     const g = ref.current
-    const b = boundsOf(g)
-    const pivotToBottom = g.position.y - b.min.y
-    b.getSize(half).multiplyScalar(0.5)
-    const halfSize = half.clone()
-    let moved = false
-    const start = captureStart(g)
+    const now = useStore.getState()
+    const ids = now.piece || !obj.group ? [id] : membersOf(now.objects, now.order, id)
+    const canDrag = s.tool === 'select' && !obj.anchored
+    const down = { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }
     const el = gl.domElement
+    let moved = false
+    let drag: ((p: Vector2) => void) | null = null
+
+    // Surface drag: move the Object3Ds directly, commit to the store on release.
+    const begin = () => {
+      const rig = ids.length > 1 ? new Rig(ids) : null
+      rig?.sync()
+      rig?.record()
+      const held = rig ? rig.proxy : g
+      const b = rig ? new Box3().setFromObject(held) : boundsOf(g)
+      const pivotToBottom = held.position.y - b.min.y
+      const halfSize = b.getSize(half).multiplyScalar(0.5).clone()
+      const from = held.position.clone()
+      const start = captureStart(held)
+      return (p: Vector2) => {
+        const hit = raycastWorld(p, ids)
+        if (!hit) return
+        const st = useStore.getState()
+        const step = st.gridOn ? st.gridStep : null
+        // A set snaps how far it moves (its middle may sit off the grid).
+        const pos = restingPosition(hit, pivotToBottom, halfSize, rig ? null : step)
+        held.position.set(pos[0], pos[1], pos[2])
+        if (rig && step) {
+          held.position.x = from.x + Math.round((pos[0] - from.x) / step) * step
+          held.position.z = from.z + Math.round((pos[2] - from.z) / step) * step
+        }
+        rig?.apply()
+        moved = true
+        showReadout(held, 'drag', start)
+        invalidate()
+      }
+    }
 
     const onMove = (ev: PointerEvent) => {
+      if (!canDrag || (!drag && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < DRAG_PX)) return
       const p = ndcFromClient(ev.clientX, ev.clientY)
-      const hit = p && raycastWorld(p, id)
-      if (!hit) return
-      const st = useStore.getState()
-      const pos = restingPosition(hit, pivotToBottom, halfSize, st.gridOn ? st.gridStep : null)
-      g.position.set(pos[0], pos[1], pos[2])
-      moved = true
-      showReadout(g, 'drag', start)
-      invalidate()
+      if (p) (drag ??= begin())(p)
     }
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
       el.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       hideReadout()
-      if (moved) useStore.getState().update(id, { position: [g.position.x, g.position.y, g.position.z] })
+      if (moved) commitPose(ids)
+      else if (wasWhole && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < DRAG_PX) useStore.getState().dive(id)
     }
     el.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)

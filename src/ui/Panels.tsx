@@ -4,7 +4,7 @@ import { POLYGON_SIDES_MAX, POLYGON_SIDES_MIN, useStore, WORLD_NAME_MAX } from '
 import type { PartShape, SketchMode, Tool, ViewMode } from '../store'
 import { PALETTE, PART_LABEL } from '../scene/parts'
 import { DND_MODEL, DND_PART } from '../scene/Viewport'
-import { addModel, addPart, deleteSelected, duplicateSelected, redo, toggleAlign, undo } from '../actions'
+import { addModel, addPart, deleteSelected, duplicateSelected, redo, toggleAlign, toggleGlue, toggleLock, undo } from '../actions'
 import { CATEGORIES, MODEL_BY_ID, MODELS, searchModels, searchName } from '../catalog/catalog'
 import { ROUND_LEVELS } from '../scene/sketchGeometry'
 import { paintOf } from '../paint/paints'
@@ -613,6 +613,9 @@ export function Properties() {
   const obj = useStore((s) => (s.selectedId ? s.objects[s.selectedId] : null))
   const update = useStore((s) => s.update)
   const aligning = useStore((s) => s.align !== null)
+  const gluing = useStore((s) => s.gluing)
+  const piece = useStore((s) => s.piece)
+  const pieces = useStore((s) => (obj?.group ? s.order.filter((id) => s.objects[id].group === obj.group).length : 0))
   if (!obj) {
     return (
       <aside className="panel props">
@@ -624,9 +627,66 @@ export function Properties() {
       </aside>
     )
   }
+  const whole = !!obj.group && !piece
+  const actions = (
+    <div className="row">
+      <button className={gluing ? 'active' : ''} aria-pressed={gluing} title={t('Juntar peças num conjunto (G)')} onClick={toggleGlue}>
+        <Icon.Grudar />
+        {gluing ? t('Pronto') : t('Grudar')}
+        <kbd>{gluing ? 'Enter' : 'G'}</kbd>
+      </button>
+      {obj.group && (
+        <button title={whole ? t('Separar todas as peças') : t('Tirar só esta peça do conjunto')} onClick={() => useStore.getState().unglue()}>
+          <Icon.Soltar />
+          {t('Soltar')}
+        </button>
+      )}
+      <button
+        className={obj.anchored ? 'locked' : ''}
+        aria-pressed={obj.anchored}
+        title={obj.anchored ? t('Travado: clique pra deixar mover de novo') : t('Não deixa mover sem querer')}
+        onClick={toggleLock}
+      >
+        <Icon.Cadeado />
+        {t('Travar')}
+      </button>
+      {!whole && (
+        <button className={aligning ? 'active' : ''} title={t('Alinhar com outro objeto (L)')} onClick={toggleAlign}>
+          <Icon.Regua />
+          {aligning ? t('Parar de alinhar') : t('Alinhar')}
+          <kbd>L</kbd>
+        </button>
+      )}
+      <button title={t('Duplicar (Ctrl+D)')} onClick={duplicateSelected}>
+        <Icon.Duplicar />
+        {t('Duplicar')}
+        <kbd>Ctrl+D</kbd>
+      </button>
+      <button className="danger" title={t('Apagar (Delete)')} onClick={deleteSelected}>
+        <Icon.Lixeira />
+        {t('Apagar')}
+        <kbd>Del</kbd>
+      </button>
+    </div>
+  )
+  const gluingHint = gluing && <p className="hint">{t('Clique nas peças que você quer grudar. Enter termina.')}</p>
+  if (whole) {
+    return (
+      <aside className="panel props">
+        <h2>{t('Propriedades')}</h2>
+        <p>
+          <b>{t('Conjunto de {n} peças', { n: pieces })}</b>
+        </p>
+        {gluingHint || <p className="hint">{t('Clique de novo numa peça para mexer só nela.')}</p>}
+        {actions}
+      </aside>
+    )
+  }
   return (
     <aside className="panel props">
       <h2>{t('Propriedades')}</h2>
+      {obj.group && <p className="hint">{t('Peça de um conjunto.')}</p>}
+      {gluingHint}
       <label className="field">
         {t('Nome')}
         <input
@@ -684,32 +744,7 @@ export function Properties() {
           </div>
         </div>
       )}
-      <div className="row">
-        <button
-          className={obj.anchored ? 'locked' : ''}
-          aria-pressed={obj.anchored}
-          title={obj.anchored ? t('Travado: clique pra deixar mover de novo') : t('Não deixa mover sem querer')}
-          onClick={() => update(obj.id, { anchored: !obj.anchored })}
-        >
-          <Icon.Cadeado />
-          {t('Travar')}
-        </button>
-        <button className={aligning ? 'active' : ''} title={t('Alinhar com outro objeto (L)')} onClick={toggleAlign}>
-          <Icon.Regua />
-          {aligning ? t('Parar de alinhar') : t('Alinhar')}
-          <kbd>L</kbd>
-        </button>
-        <button title={t('Duplicar (Ctrl+D)')} onClick={duplicateSelected}>
-          <Icon.Duplicar />
-          {t('Duplicar')}
-          <kbd>Ctrl+D</kbd>
-        </button>
-        <button className="danger" title={t('Apagar (Delete)')} onClick={deleteSelected}>
-          <Icon.Lixeira />
-          {t('Apagar')}
-          <kbd>Del</kbd>
-        </button>
-      </div>
+      {actions}
     </aside>
   )
 }

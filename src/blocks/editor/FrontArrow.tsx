@@ -4,6 +4,8 @@ import { Box3, Box3Helper, BufferAttribute, BufferGeometry, LineBasicMaterial, V
 import type { Mesh } from 'three'
 import { useStore } from '../../store'
 import { registry } from '../../scene/sceneApi'
+import { Rig, rigs } from '../../scene/rig'
+import { membersOf } from '../../groups'
 import { frontOf } from '../../catalog/front'
 
 // Programar: a flat arrow on the ground showing where the actor's front is
@@ -14,6 +16,18 @@ export default function FrontArrow() {
   const invalidate = useThree((s) => s.invalidate)
   const ref = useRef<Mesh>(null)
   const radius = useRef(1)
+  // Of a glued set, the arrow goes around the whole of it.
+  const set = useMemo(() => {
+    const { objects, order } = useStore.getState()
+    return id && object?.group ? new Rig(membersOf(objects, order, id)) : null
+  }, [id, object])
+  const shown = () => {
+    if (!id) return null
+    const running = rigs.get(id)
+    if (running) return running.proxy
+    set?.sync(registry.get(id)?.rotation.y)
+    return set?.proxy ?? registry.get(id) ?? null
+  }
   const geometry = useMemo(() => {
     const g = new BufferGeometry()
     // Points to +Z.
@@ -22,16 +36,16 @@ export default function FrontArrow() {
   }, [])
 
   useEffect(() => {
-    const g = id ? registry.get(id) : null
+    const g = shown()
     if (g) {
       const size = new Box3().setFromObject(g).getSize(new Vector3())
       radius.current = Math.max(size.x, size.z) / 2 + 0.3
     }
     invalidate()
-  }, [id, object, invalidate])
+  }, [id, object, set, invalidate])
 
   useFrame(() => {
-    const g = id ? registry.get(id) : null
+    const g = shown()
     const m = ref.current
     if (!m) return
     m.visible = !!g
@@ -50,9 +64,14 @@ export default function FrontArrow() {
     return h
   }, [])
   useEffect(() => {
-    const g = hover ? registry.get(hover) : null
-    outline.visible = !!g
-    if (g) outline.box.setFromObject(g).expandByScalar(0.1)
+    const { objects, order } = useStore.getState()
+    outline.box.makeEmpty()
+    for (const piece of hover ? membersOf(objects, order, hover) : []) {
+      const g = registry.get(piece)
+      if (g) outline.box.expandByObject(g)
+    }
+    outline.visible = !outline.box.isEmpty()
+    if (outline.visible) outline.box.expandByScalar(0.1)
     invalidate()
   }, [hover, outline, invalidate])
 

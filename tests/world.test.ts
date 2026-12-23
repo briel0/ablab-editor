@@ -61,7 +61,7 @@ describe('store: scripts and undo', () => {
 
   it('undoing a delete brings the object back with its blocks', () => {
     const s = useStore.getState()
-    s.remove('a')
+    s.remove(['a'])
     s.undo()
     expect(useStore.getState().scripts.a).toEqual(spin)
   })

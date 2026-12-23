@@ -1,7 +1,7 @@
-import { Vector2, Vector3 } from 'three'
+import { Box3, Vector2, Vector3 } from 'three'
 import { useStore } from './store'
-import type { PartShape, SceneObject, Vec3 } from './store'
-import type { Script } from './blocks/ast'
+import type { NewObject, PartShape, Vec3 } from './store'
+import { membersOf } from './groups'
 import { PART_DEFAULT_SCALE, PART_LABEL } from './scene/parts'
 import { MODEL_BY_ID } from './catalog/catalog'
 import { boundsOf, ndcFromClient, raycastWorld, registry, restingPosition, sceneApi } from './scene/sceneApi'
@@ -57,24 +57,53 @@ export function addModel(modelId: string, clientX?: number, clientY?: number) {
   })
 }
 
+type State = ReturnType<typeof useStore.getState>
+
+/** The selected pieces: a whole set, or one object. The leader comes first. */
+export function selectionIds(s: State = useStore.getState()): string[] {
+  const id = s.selectedId
+  if (!id || !s.objects[id]) return []
+  if (s.piece) return [id]
+  return [id, ...membersOf(s.objects, s.order, id).filter((m) => m !== id)]
+}
+
+/** The box around everything selected, or null while nothing is shown. */
+function selectionBounds(ids: readonly string[]): Box3 | null {
+  const all = new Box3()
+  for (const id of ids) {
+    const root = registry.get(id)
+    if (root) all.union(boundsOf(root))
+  }
+  return all.isEmpty() ? null : all
+}
+
+/** What a copy of the selection takes along. A lone piece of a set has no blocks. */
+function copyOf(s: State, ids: readonly string[]): NewObject[] {
+  return ids.map((id) => {
+    const { id: _id, group: _group, ...obj } = s.objects[id]
+    return {
+      obj: { ...obj, anchored: false },
+      scripts: s.piece && s.objects[id].group ? undefined : s.scripts[id],
+      paint: share(paintOf(s.objects[id], s.paints[id])),
+    }
+  })
+}
+
 export function duplicateSelected() {
   const s = useStore.getState()
-  const obj = s.selectedId ? s.objects[s.selectedId] : null
-  const root = obj && registry.get(obj.id)
-  if (!obj || !root) return
-  const size = boundsOf(root).getSize(half)
-  const { id: _id, ...rest } = obj
+  const ids = selectionIds(s)
+  const bounds = selectionBounds(ids)
+  if (!bounds) return
+  const up = bounds.getSize(half).y
   // The copy takes the blocks along (like Scratch); "este objeto" becomes the copy.
-  s.add(
-    { ...rest, position: [obj.position[0], obj.position[1] + size.y, obj.position[2]], anchored: false },
-    s.scripts[obj.id], share(paintOf(obj, s.paints[obj.id])),
+  s.addMany(
+    copyOf(s, ids).map((c) => ({ ...c, obj: { ...c.obj, position: [c.obj.position[0], c.obj.position[1] + up, c.obj.position[2]] } })),
+    ids.length > 1,
   )
 }
 
 // Ctrl+C / Ctrl+V: an in-memory copy (one world per tab, no system clipboard).
-let copied: Omit<SceneObject, 'id'> | null = null
-let copiedScripts: Script[] | undefined
-let copiedPaint: Paint | null = null
+let copied: NewObject[] = []
 
 /** A paint that is going to be in two places: whoever changes it clones it. */
 function share(paint: Paint | null): Paint | null {
@@ -84,12 +113,9 @@ function share(paint: Paint | null): Paint | null {
 
 export function copySelected(): boolean {
   const s = useStore.getState()
-  const obj = s.selectedId ? s.objects[s.selectedId] : null
-  if (!obj) return false
-  const { id: _id, ...rest } = obj
-  copied = { ...rest, anchored: false }
-  copiedScripts = s.scripts[obj.id]
-  copiedPaint = share(paintOf(obj, s.paints[obj.id]))
+  const ids = selectionIds(s)
+  if (!ids.length) return false
+  copied = copyOf(s, ids)
   return true
 }
 
@@ -100,22 +126,41 @@ export function cutSelected() {
 /** Pastes the copy right where the original was, selected, ready to move. */
 export function paste() {
   const s = useStore.getState()
-  if (!copied) return s.showToast(t('Primeiro clique num objeto e aperte Ctrl+C para copiar.'))
-  s.add({ ...copied }, copiedScripts, copiedPaint)
+  if (!copied.length) return s.showToast(t('Primeiro clique num objeto e aperte Ctrl+C para copiar.'))
+  s.addMany(copied, copied.length > 1)
 }
 
 export function deleteSelected() {
   const s = useStore.getState()
-  if (s.selectedId) s.remove(s.selectedId)
+  s.remove(selectionIds(s))
+}
+
+/** 🔒 locks or unlocks the whole set, even from one of its pieces. */
+export function toggleLock() {
+  const s = useStore.getState()
+  const obj = s.selectedId ? s.objects[s.selectedId] : null
+  if (!obj) return
+  const anchored = !obj.anchored
+  s.updateMany(Object.fromEntries(membersOf(s.objects, s.order, obj.id).map((id) => [id, { anchored }])))
+}
+
+/** G: start gluing pieces to the selection, or finish. */
+export function toggleGlue() {
+  const s = useStore.getState()
+  if (s.gluing) return s.setGluing(false)
+  if (!s.selectedId) return s.showToast(t('Primeiro clique numa peça. Depois aperte Grudar.'))
+  if (s.order.length < 2) return s.showToast(t('Coloque outra peça no mundo para grudar nela.'))
+  // Gluing from one piece of a set works on the set.
+  if (s.piece) useStore.setState({ piece: false, selectedId: s.objects[s.selectedId].group })
+  if (s.tool === 'sketch') s.setTool('select')
+  s.setGluing(true)
 }
 
 export function focusSelected() {
-  const s = useStore.getState()
-  const root = s.selectedId ? registry.get(s.selectedId) : null
   const cam = sceneApi.camera
-  if (!root || !cam) return
+  const b = selectionBounds(selectionIds())
+  if (!b || !cam) return
   stopCameraAnim()
-  const b = boundsOf(root)
   const center = b.getCenter(new Vector3())
   const radius = b.getSize(new Vector3()).length() / 2
   const dir = cam.getWorldDirection(new Vector3())
@@ -129,6 +174,7 @@ export function toggleAlign() {
   if (s.align) return s.setAlign(null)
   const obj = s.selectedId ? s.objects[s.selectedId] : null
   if (!obj) return s.showToast(t('Primeiro clique no objeto que você quer alinhar.'))
+  if (obj.group && !s.piece) return s.showToast(t('Para alinhar, clique de novo numa peça do conjunto.'))
   if (obj.anchored) return s.showToast(t('Esse objeto está travado 🔒. Destrave para alinhar.'))
   if (s.order.length < 2) return s.showToast(t('Coloque outro objeto no mundo para alinhar com ele.'))
   if (s.tool === 'sketch') s.setTool('select')

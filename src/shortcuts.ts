@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useStore } from './store'
 import type { Tool } from './store'
-import { copySelected, cutSelected, deleteSelected, duplicateSelected, paste, redo, toggleAlign, undo } from './actions'
+import { copySelected, cutSelected, deleteSelected, duplicateSelected, paste, redo, toggleAlign, toggleGlue, undo } from './actions'
 
 const TOOL_KEYS: Record<string, Tool> = { '1': 'select', '2': 'move', '3': 'rotate', '4': 'scale', '5': 'sketch' }
 
@@ -43,8 +43,12 @@ export function useShortcuts() {
       else if (k === 'delete' || k === 'backspace') { e.preventDefault(); deleteSelected() }
       else if (!ctrl && TOOL_KEYS[k]) s.setTool(TOOL_KEYS[k])
       else if (!ctrl && k === 'l') toggleAlign()
+      else if (!ctrl && k === 'g') toggleGlue()
+      // preventDefault: Enter on the focused Grudar button would start it again.
+      else if (k === 'enter' && s.gluing) { e.preventDefault(); s.setGluing(false) }
       else if (k === 'escape') {
-        if (s.align) s.setAlign(null)
+        if (s.gluing) s.setGluing(false)
+        else if (s.align) s.setAlign(null)
         else s.select(null)
       }
     }

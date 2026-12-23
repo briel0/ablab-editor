@@ -18,7 +18,8 @@ import type { Paint } from './paint/paints'
 // point at it by number; older files have none.
 // 3 -> 4 (22/12/2026): operators and variables (`variables`, and blocks plugged
 // into `inputs`); older files have none.
-const VERSION = 4
+// 4 -> 5 (23/12/2026): glued sets (`group` on each piece); older files have none.
+const VERSION = 5
 const DB_KEY = 'ablab:world'
 const SAVE_DELAY_MS = 800
 
@@ -144,6 +145,7 @@ export function parseWorld(data: unknown): ParsedWorld | null {
       rotation: vec(o.rotation, [0, 0, 0]),
       scale,
       anchored: o.anchored === true,
+      group: typeof o.group === 'string' && ID.test(o.group) ? o.group : undefined,
     }
     order.push(id)
     const list = parseScripts(o.scripts)
@@ -164,6 +166,16 @@ export function parseWorld(data: unknown): ParsedWorld | null {
     if (paint) paint.shared = true
     else loaded.set(key, (paint = createPaint(signature, layout, p.triangles!, p.data)))
     paints[id] = paint
+  }
+  // A set needs two pieces, and its leader must be one of them.
+  const sets = new Map<string, string[]>()
+  for (const id of order) {
+    const group = objects[id].group
+    if (group) sets.set(group, [...(sets.get(group) ?? []), id])
+  }
+  for (const [group, ids] of sets) {
+    const leader = ids.length < 2 ? undefined : ids.includes(group) ? group : ids[0]
+    for (const id of ids) objects[id].group = leader
   }
   const name = typeof f.name === 'string' ? f.name.trim().slice(0, WORLD_NAME_MAX) : ''
   return { objects, order, scripts, paints, variables: parseVariables(f.variables), dropped, name }

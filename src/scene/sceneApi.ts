@@ -33,13 +33,13 @@ export function ndcFromClient(clientX: number, clientY: number): Vector2 | null 
   return ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1)
 }
 
-/** Ray from the camera through a screen point, against ground + objects (minus one). */
-export function raycastWorld(point: Vector2, excludeId?: string): Intersection | null {
+/** Ray from the camera through a screen point, against ground + objects (minus some). */
+export function raycastWorld(point: Vector2, exclude: readonly string[] = []): Intersection | null {
   const { camera, ground } = sceneApi
   if (!camera || !ground) return null
   raycaster.setFromCamera(point, camera)
   const targets: Object3D[] = [ground]
-  for (const [id, o] of registry) if (id !== excludeId) targets.push(o)
+  for (const [id, o] of registry) if (!exclude.includes(id)) targets.push(o)
   const hits = raycaster.intersectObjects(targets, true)
   return hits[0] ?? null
 }

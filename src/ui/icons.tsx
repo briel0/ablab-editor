@@ -167,6 +167,21 @@ const Regua = () => (
   </Svg>
 )
 
+const Grudar = () => (
+  <Svg>
+    <rect x="10" y="34" width="50" height="32" rx="16" fill="none" strokeWidth={9} />
+    <rect x="40" y="34" width="50" height="32" rx="16" fill="none" strokeWidth={9} />
+  </Svg>
+)
+
+const Soltar = () => (
+  <Svg>
+    <rect x="4" y="34" width="36" height="32" rx="16" fill="none" strokeWidth={9} />
+    <rect x="60" y="34" width="36" height="32" rx="16" fill="none" strokeWidth={9} />
+    <path d="M50 14 V28 M50 72 V86" fill="none" strokeWidth={6} />
+  </Svg>
+)
+
 const Duplicar = () => (
   <Svg>
     <rect x="8" y="8" width="56" height="56" rx="12" fill="#a6d4ff" />
@@ -328,7 +343,7 @@ const Inicio = () => (
 export const Icon = {
   Selecionar, Mover, Girar, Escalar, Desenhar,
   Desfazer, Refazer, Grade, Olho, Novo, Abrir, Salvar, Buscar, Aviso,
-  Cadeado, Regua, Duplicar, Lixeira, Pecas, Inicio, Linhas, Retangulo, Circulo, Poligono,
+  Cadeado, Regua, Grudar, Soltar, Duplicar, Lixeira, Pecas, Inicio, Linhas, Retangulo, Circulo, Poligono,
 }
 
 export const SHAPE_ICONS = { block: Bloco, sphere: Esfera, cylinder: Cilindro, wedge: Cunha, sketch: Desenho }

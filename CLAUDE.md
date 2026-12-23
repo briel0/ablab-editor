@@ -136,10 +136,11 @@ no-op — **nunca coletar dados que identifiquem crianças** (LGPD).
 **Fora da v1:** seleção múltipla (o quadradinho), Explorer, vários
 mundos. Agrupar entrou como "Grudar" (abaixo).
 
-## Grudar (decidido em 23/12/2026, ainda não feito)
+## Grudar (decidido em 23/12/2026)
 
-Montar uma coisa com várias peças e mover, girar e copiar tudo junto. Plano
-no `BACKLOG.md`.
+Montar uma coisa com várias peças e mover, girar e copiar tudo junto. Lógica
+sem navegador em `src/groups.ts`; o "pivô" que move as peças juntas, em
+`src/scene/rig.ts`. A peça líder (`group` = id dela) guarda os blocos.
 
 - **🔗 Grudar**: com uma peça selecionada, aperta o botão e clica nas outras
   (elas acendem ao entrar). Enter ou clique no vazio termina. As peças não
@@ -160,6 +161,10 @@ no `BACKLOG.md`.
   blocos), travar, aparência nos blocos (um balão só), "câmera segue" e
   "outro objeto" (mesmo que antes apontassem para uma peça).
 - A pintura continua por peça, e cada peça conta no `MAX_OBJECTS`.
+- A "frente" do conjunto é a da peça líder. Com o conjunto inteiro
+  selecionado não há nome, cor, números nem Alinhar (só numa peça).
+- Desfazer um Grudar devolve cada pilha à peça de origem, sem apagar o que
+  foi editado nos blocos depois. Formato: versão 5.
 - Com o ▶ rodando não se gruda nem solta.
 - Depois: quadradinho do mouse, ímã de encaixe e juntas (rodas que giram).
 

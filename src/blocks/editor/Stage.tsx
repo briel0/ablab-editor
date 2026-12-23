@@ -3,6 +3,8 @@ import { useStore } from '../../store'
 import type { ScriptMap } from '../../store'
 import { MAX_THREADS, TICK_WORK_MS, TICKS_PER_SECOND } from '../../config'
 import { registry, sceneApi } from '../../scene/sceneApi'
+import { actorObject, Rig, rigs } from '../../scene/rig'
+import { leaderOf, membersOf } from '../../groups'
 import { frontOf } from '../../catalog/front'
 import { LOCALE, t } from '../../i18n'
 import { createRunner } from '../run'
@@ -65,25 +67,30 @@ function keepVariables() {
   live.clear()
 }
 
+/** The pieces an actor is made of (a glued set, or just itself). */
+const piecesOf = (id: string) => rigs.get(id)?.ids ?? [id]
+
 const host: Host = {
   scripts: (id) => useStore.getState().scripts[id] ?? EMPTY,
   actors: () => {
     const s = useStore.getState()
     return s.order.filter((id) => s.scripts[id]?.length)
   },
-  pose: (id) => {
-    const g = registry.get(id)
+  pose: (of) => {
+    // "Outro objeto" may point at a piece: it means the set.
+    const id = leaderOf(useStore.getState().objects, of)
+    const g = actorObject(id)
     if (!g) return null
     const o = useStore.getState().objects[id]
     if (!o) return null
     return {
       x: g.position.x, y: g.position.y, z: g.position.z, dir: -g.rotation.y / DEG - frontOf(o),
       rx: g.rotation.x / DEG, ry: g.rotation.y / DEG, rz: g.rotation.z / DEG,
-      size: (g.scale.x / o.scale[0]) * 100, visible: g.visible,
+      size: (rigs.has(id) ? g.scale.x : g.scale.x / o.scale[0]) * 100, visible: g.visible,
     }
   },
   setPose: (id, p) => {
-    const g = registry.get(id)
+    const g = actorObject(id)
     if (!g) return
     if (p.x !== undefined) g.position.x = p.x
     if (p.y !== undefined) g.position.y = p.y
@@ -93,8 +100,13 @@ const host: Host = {
     if (p.rx !== undefined) g.rotation.x = p.rx * DEG
     if (p.ry !== undefined) g.rotation.y = p.ry * DEG
     if (p.rz !== undefined) g.rotation.z = p.rz * DEG
-    if (p.size !== undefined && o) looks.resize(g, o.scale, p.size)
-    if (p.visible !== undefined) g.visible = p.visible
+    const rig = rigs.get(id)
+    if (p.size !== undefined && o) looks.resize(g, rig ? [1, 1, 1] : o.scale, p.size)
+    if (p.visible !== undefined) {
+      g.visible = p.visible
+      for (const piece of rig?.ids ?? []) registry.get(piece)!.visible = p.visible
+    }
+    rig?.apply()
     dirty = true
   },
   say: (id, text, think) => {
@@ -102,13 +114,15 @@ const host: Host = {
     dirty = true
   },
   color: (id, color) => {
-    const g = registry.get(id)
-    const o = useStore.getState().objects[id]
-    if (g && o) looks.tint(g, o.kind === 'part', color)
+    for (const piece of piecesOf(id)) {
+      const g = registry.get(piece)
+      const o = useStore.getState().objects[piece]
+      if (g && o) looks.tint(g, o.kind === 'part', color)
+    }
     dirty = true
   },
   follow: (id) => {
-    looks.follow(id)
+    looks.follow(id && leaderOf(useStore.getState().objects, id))
     dirty = true
   },
   keyDown: (k) => (k === 'any' ? held.size > 0 : held.has(k)),
@@ -139,8 +153,21 @@ function restore() {
     looks.untint(g)
   }
   looks.reset()
+  rigs.clear()
   paintMonitors()
   sceneApi.invalidate()
+}
+
+/** One rig per glued set, facing where its leader faces. */
+function buildRigs() {
+  const { objects, order } = useStore.getState()
+  for (const id of order) {
+    if (objects[id].group !== id) continue
+    const rig = new Rig(membersOf(objects, order, id))
+    rig.sync(registry.get(id)?.rotation.y ?? 0)
+    rig.record()
+    rigs.set(id, rig)
+  }
 }
 
 function tick() {
@@ -157,9 +184,10 @@ function go() {
   const s = useStore.getState()
   s.setTool('select') // the world is locked while running: no drawing, no align
   looks.begin()
+  buildRigs()
   runner = createRunner(host, { maxThreads: MAX_THREADS, workMs: TICK_WORK_MS })
   sceneApi.stageClick = (id) => {
-    if (registry.get(id)?.visible) runner?.click(id)
+    if (actorObject(id)?.visible) runner?.click(id)
   }
   clearInterval(timer)
   timer = setInterval(tick, 1000 / TICKS_PER_SECOND)

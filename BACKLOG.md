@@ -94,7 +94,18 @@ Item que estoura o orçamento de desempenho não entra, por mais pedido que seja
 
 0d. **Grudar peças** (23/12/2026). Decisões no CLAUDE.md, seção "Grudar".
    Fazer no `main`, **antes** da sala de aula (item 13, pausada), e adaptar a
-   sala a ele depois. Não começado.
+   sala a ele depois.
+   Feito em 23/12/2026 na `feat/grudar` (testado no navegador: grudar,
+   arrastar, girar, escalar, peça só, ▶ ■, recarregar, duplicar). JS inicial
+   331,3 → 334,05 KB. **Falta** o teste com as crianças e medir conjuntos
+   grandes num PC da escola.
+   **Medido (23/12/2026)** no mundo de estresse, PC dev. Sem limite de CPU,
+   tudo nos 48 Hz da tela (p95 21–22 ms). CPU 6× pelo script: girar,
+   arrastar e rodar blocos ficam como nas peças soltas; 300 peças em
+   conjuntos rodando = 8 ms de script por quadro. **Soltar o arrasto de um
+   conjunto de 300 trava ~0,4 s** (354–437 ms; de 100: 21–167 ms). Alças em
+   "Com arestas" passam de 33 ms (p95 39–66 ms), mas também com uma peça
+   solta: não vem do Grudar.
 
 1. **Primeira tela em "3G rápido"** (orçamento: ≤ 5 s) nunca foi medida.
 

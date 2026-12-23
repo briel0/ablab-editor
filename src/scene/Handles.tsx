@@ -20,7 +20,9 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { useStore } from '../store'
 import type { Tool } from '../store'
-import { sceneApi } from './sceneApi'
+import { registry, sceneApi } from './sceneApi'
+import { commitPose } from './rig'
+import type { Rig } from './rig'
 import { captureStart, hideReadout, showReadout } from './readout'
 import type { TransformStart } from './readout'
 import { t as tr } from '../i18n'
@@ -95,14 +97,15 @@ function closestT(p0: Vector3, d: Vector3, ray: Raycaster['ray']): number | null
 
 const snap = (v: number, step: number | null) => (step ? Math.round(v / step) * step : v)
 
-export function Handles({ target, id, tool }: { target: Object3D; id: string; tool: Kind }) {
+export function Handles({ target, id, tool, rig }: { target: Object3D; id: string; tool: Kind; rig?: Rig }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const gl = useThree((s) => s.gl)
   const size = useThree((s) => s.size)
   const invalidate = useThree((s) => s.invalidate)
 
-  const live = useRef({ target, id, tool })
-  live.current = { target, id, tool }
+  const live = useRef({ target, id, tool, rig })
+  live.current = { target, id, tool, rig }
+  const dragging = useRef(false)
 
   // Build the handle set for the current tool.
   const handles = useMemo(() => {
@@ -172,6 +175,8 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
 
   useFrame(() => {
     const t = live.current.target
+    // A set's stand-in follows its pieces, except while it is what moves them.
+    if (!dragging.current) live.current.rig?.sync()
     const w = size.width, h = size.height
     box.setFromObject(t)
     const center = box.getCenter(frame.current.center)
@@ -265,9 +270,8 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
       invalidate()
     }
 
-    let dragging = false
     const onHover = (e: PointerEvent) => {
-      if (!dragging && e.buttons === 0) setHover(pick(e))
+      if (!dragging.current && e.buttons === 0) setHover(pick(e))
     }
 
     const rayFrom = (e: PointerEvent) => {
@@ -283,13 +287,26 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
       if (!hd) return
       e.stopImmediatePropagation()
       e.stopPropagation()
-      dragging = true
+      dragging.current = true
       el.style.cursor = 'grabbing'
       const t = live.current.target
       const kind = live.current.tool
       const st = useStore.getState()
       const step = st.gridOn ? st.gridStep : null
       const rotStep = st.gridOn ? MathUtils.degToRad(st.rotateStepDeg) : null
+      const rig = live.current.rig
+      rig?.record()
+      let changed = false
+      // A set only scales as a whole (stretching turned pieces would skew them),
+      // and no piece may leave the size limits of a single object.
+      let lowK = 0
+      let highK = Infinity
+      for (const piece of rig?.ids ?? []) {
+        const sc = registry.get(piece)?.scale
+        if (!sc) continue
+        lowK = Math.max(lowK, 0.05 / Math.min(sc.x, sc.y, sc.z))
+        highK = Math.min(highK, 512 / Math.max(sc.x, sc.y, sc.z))
+      }
       const start: TransformStart = captureStart(t)
       const q0 = t.quaternion.clone()
       const center0 = frame.current.center.clone()
@@ -338,11 +355,11 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
           const t1 = closestT(center0, dir, ray)
           if (t1 === null) return
           let want = Math.max(MIN_SIZE, snap(size0[hd.axis] + (t1 - t0), step))
-          if (shift) {
+          if (shift || rig) {
             // Shift: keep proportions (Tinkercad-style). The dragged side's
             // opposite face stays put; no side may go under MIN_SIZE.
             const minK = MIN_SIZE / Math.min(size0.x, size0.y, size0.z)
-            const k = Math.max(minK, want / size0[hd.axis])
+            const k = Math.min(highK, Math.max(minK, lowK, want / size0[hd.axis]))
             want = size0[hd.axis] * k
             t.scale.copy(start.scale).multiplyScalar(k)
           } else {
@@ -351,7 +368,7 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
           }
           const grown = want - size0[hd.axis]
           t.position.copy(start.position).addScaledVector(dir, grown / 2)
-          if (shift && Math.abs(dir.y) < 0.5) {
+          if ((shift || rig) && Math.abs(dir.y) < 0.5) {
             // Growing sideways must not sink the object into the floor.
             box.setFromObject(t)
             t.position.y += bottom0 - box.min.y
@@ -360,9 +377,9 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
             t,
             'scale',
             start,
-            shift ? null : hd.axis.toUpperCase(),
+            shift || rig ? null : hd.axis.toUpperCase(),
             undefined,
-            shift ? tr('⇧ proporção mantida') : tr('⇧ Shift: manter proporção'),
+            rig ? undefined : shift ? tr('⇧ proporção mantida') : tr('⇧ Shift: manter proporção'),
           )
         } else {
           const a1 = angleOf(ray)
@@ -374,6 +391,8 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
           t.quaternion.copy(q0).premultiply(qTmp.setFromAxisAngle(n, d))
           showReadout(t, 'rotate', start, hd.axis.toUpperCase(), MathUtils.radToDeg(d))
         }
+        rig?.apply()
+        changed = true
         invalidate()
       }
       // Pressing/releasing Shift mid-drag switches mode right away.
@@ -387,15 +406,12 @@ export function Handles({ target, id, tool }: { target: Object3D; id: string; to
         window.removeEventListener('pointerup', onUp)
         window.removeEventListener('keydown', onShift)
         window.removeEventListener('keyup', onShift)
-        dragging = false
+        dragging.current = false
         el.style.cursor = ''
         hideReadout()
-        const { position: p, rotation: r, scale: s } = t
-        useStore.getState().update(live.current.id, {
-          position: [p.x, p.y, p.z],
-          rotation: [r.x, r.y, r.z],
-          scale: [s.x, s.y, s.z],
-        })
+        if (rig) {
+          if (changed) commitPose(rig.ids)
+        } else commitPose([live.current.id], t)
       }
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)

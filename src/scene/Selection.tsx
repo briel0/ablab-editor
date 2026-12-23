@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Box3, Vector3 } from 'three'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
@@ -8,6 +9,8 @@ import type { Object3D } from 'three'
 import { useStore } from '../store'
 import { registry } from './sceneApi'
 import { Handles } from './Handles'
+import { Rig } from './rig'
+import { membersOf } from '../groups'
 
 const SELECT_COLOR = '#3da5ff'
 const LOCKED_COLOR = '#ffb020'
@@ -36,8 +39,14 @@ export function Selection() {
   const aligning = useStore((s) => s.align !== null)
   const invalidate = useThree((s) => s.invalidate)
   const [target, setTarget] = useState<Object3D | null>(null)
+  // The pieces outlined: the whole set, unless working on one piece.
+  const ids = useStore(
+    useShallow((s) => (!s.selectedId ? [] : s.piece ? [s.selectedId] : membersOf(s.objects, s.order, s.selectedId))),
+  )
+  const rig = useMemo(() => (ids.length > 1 ? new Rig(ids) : undefined), [ids])
+  const gluing = useStore((s) => s.gluing)
 
-  useEffect(() => invalidate(), [selectedId, invalidate])
+  useEffect(() => invalidate(), [ids, invalidate])
 
   const size = useThree((s) => s.size)
   const outline = useMemo(() => {
@@ -69,19 +78,23 @@ export function Selection() {
     }
     outline.line.visible = !!t
     if (!t) return
-    outline.box.setFromObject(t)
+    outline.box.makeEmpty()
+    for (const id of ids) {
+      const g = registry.get(id)
+      if (g) outline.box.expandByObject(g)
+    }
     if (outline.box.equals(outline.last)) return
     outline.last.copy(outline.box)
     boxEdges(outline.box, outline.pts)
     outline.line.geometry.setPositions(outline.pts)
   })
 
-  const showGizmo = target && selectedId && !running && !anchored && !aligning && (tool === 'move' || tool === 'rotate' || tool === 'scale')
+  const showGizmo = target && selectedId && !running && !anchored && !aligning && !gluing && (tool === 'move' || tool === 'rotate' || tool === 'scale')
 
   return (
     <>
       <primitive object={outline.line} />
-      {showGizmo && <Handles target={target} id={selectedId} tool={tool} />}
+      {showGizmo && <Handles target={rig?.proxy ?? target} id={selectedId} tool={tool} rig={rig} />}
     </>
   )
 }
