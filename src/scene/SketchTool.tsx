@@ -59,6 +59,17 @@ const CLOSE_GRACE_MS = 1500
 const ADD_COLOR = 0xffd60a
 const CUT_COLOR = 0xff5a5a
 
+// Made once and never disposed: disposing the last material of a kind drops
+// its shader, and the next time the tool opens the browser compiles it again
+// (a visible hitch on weak PCs).
+const lineMat = new LineMaterial({ color: ADD_COLOR, linewidth: 4, depthTest: false, transparent: true })
+const dotMat = new PointsMaterial({ color: 0xffffff, size: 9, sizeAttenuation: false, depthTest: false, transparent: true })
+const firstMat = new PointsMaterial({ color: 0x34c759, size: 14, sizeAttenuation: false, depthTest: false, transparent: true })
+const fillMat = new MeshBasicMaterial({ color: 0x3da5ff, transparent: true, opacity: 0.35, depthWrite: false, side: DoubleSide })
+const edgeMat = new LineMaterial({ color: 0x1e6fd9, linewidth: 3, depthTest: false, transparent: true })
+const openMat = new LineMaterial({ color: ADD_COLOR, linewidth: 2, depthTest: false, transparent: true })
+const endMat = new PointsMaterial({ color: ADD_COLOR, size: 8, sizeAttenuation: false, depthTest: false, transparent: true })
+
 const MODE_KEYS: Record<string, SketchMode> = { l: 'lines', r: 'rect', c: 'circle', p: 'polygon' }
 
 /** What Ctrl+Z / Ctrl+Y walk through. */
@@ -91,22 +102,17 @@ function SketchSession() {
     const group = new Group()
     scene.add(group)
     // The shape being drawn.
-    const lineMat = new LineMaterial({ color: ADD_COLOR, linewidth: 4, depthTest: false, transparent: true })
     const line = new Line2(new LineGeometry(), lineMat)
     line.renderOrder = 999
     line.visible = false
-    const dotMat = new PointsMaterial({ color: 0xffffff, size: 9, sizeAttenuation: false, depthTest: false, transparent: true })
     const dots = new Points(new BufferGeometry(), dotMat)
     dots.renderOrder = 1000
-    const firstMat = new PointsMaterial({ color: 0x34c759, size: 14, sizeAttenuation: false, depthTest: false, transparent: true })
     const first = new Points(new BufferGeometry(), firstMat)
     first.renderOrder = 1001
     first.visible = false
     // The sketch so far: light blue fill + outline.
-    const fillMat = new MeshBasicMaterial({ color: 0x3da5ff, transparent: true, opacity: 0.35, depthWrite: false, side: DoubleSide })
     const fill = new Mesh(new BufferGeometry(), fillMat)
     fill.renderOrder = 997
-    const edgeMat = new LineMaterial({ color: 0x1e6fd9, linewidth: 3, depthTest: false, transparent: true })
     const edge = new LineSegments2(new LineSegmentsGeometry(), edgeMat)
     edge.renderOrder = 998
     edge.visible = false
@@ -114,11 +120,9 @@ function SketchSession() {
     const preview = new Mesh(undefined, materialFor(SHAPE_COLOR))
     preview.visible = false
     // Open lines, and their ends (where another line can connect).
-    const openMat = new LineMaterial({ color: ADD_COLOR, linewidth: 2, depthTest: false, transparent: true })
     const open = new LineSegments2(new LineSegmentsGeometry(), openMat)
     open.renderOrder = 998
     open.visible = false
-    const endMat = new PointsMaterial({ color: ADD_COLOR, size: 8, sizeAttenuation: false, depthTest: false, transparent: true })
     const ends = new Points(new BufferGeometry(), endMat)
     ends.renderOrder = 999
     group.add(fill, edge, open, ends, preview, line, dots, first)
@@ -786,13 +790,6 @@ function SketchSession() {
       edge.geometry.dispose()
       open.geometry.dispose()
       ends.geometry.dispose()
-      openMat.dispose()
-      endMat.dispose()
-      lineMat.dispose()
-      dotMat.dispose()
-      firstMat.dispose()
-      fillMat.dispose()
-      edgeMat.dispose()
       setSketchHistory(null)
       useStore.setState({ sketchHasShapes: false, sketchCanUndo: false, sketchCanRedo: false })
       hideReadout()
