@@ -351,6 +351,11 @@ Blocos (18/12/2026):
   blocos de evento (🐾), com orelhas que mexem só com o mouse em cima (cada
   uma sozinha, a que está sob o mouse). Fonte
   dos blocos igual à do Scratch no Windows (Segoe UI).
+- **Engasgo ao abrir o Desenhar** `7aa74a8` (relato: "travamento ao trocar de
+  ferramenta"): os materiais eram descartados ao sair e 3 shaders recompilavam a
+  cada abertura. No PC dev com CPU 6×, pior quadro de 208–375 ms antes e
+  146–333 ms depois (o resto ainda sem explicação). Falta confirmar com quem
+  relatou se era isso.
 
 ---
 
